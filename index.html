@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dapple</title>
-<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy and Murdoku">
+<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku and Delve">
 <meta name="theme-color" content="#16261F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47,6 +47,7 @@ h1 button:focus-visible{outline:3px solid var(--light);outline-offset:2px;border
 .game:nth-of-type(4){animation-delay:.36s}
 .game:nth-of-type(5){animation-delay:.48s}
 .game:nth-of-type(6){animation-delay:.6s}
+.game:nth-of-type(7){animation-delay:.72s}
 @keyframes rise{from{opacity:0;transform:translateY(30px) rotate(2deg)}}
 .game:active{--s:.97}
 .game:focus-visible{outline:3px solid var(--light);outline-offset:4px}
@@ -125,6 +126,20 @@ h1 button:focus-visible{outline:3px solid var(--light);outline-offset:2px;border
 #mwho{position:absolute;right:-8px;top:-2px;font-family:"Gaegu",cursive;font-weight:700;font-size:16px;background:#FFD23F;color:#2A1F1A;border:2.5px solid #2A1F1A;border-radius:999px;padding:0 8px;transform:rotate(7deg);white-space:nowrap;transition:background-color .3s}
 #mwho.hit{background:#E0483F;color:#fff}
 #mwho.bump{animation:jump .45s}
+/* Delve lid: a torchlit dungeon door that swings open on a fresh find, rarity glowing brighter each time until a Starforged drop */
+.dv{background-color:#16122A;color:#F5EEE2;border:3px solid #FFB547;background-image:radial-gradient(220px 150px at 18% 70%,rgba(255,181,71,.22),transparent 70%),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:auto,30px 15px,30px 15px}
+.dv h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;display:flex;flex-wrap:wrap;gap:0 .06em;align-items:center}
+.dv h2 span{color:#FFB547;text-shadow:0 0 14px rgba(255,181,71,.7)}
+.dv small{color:#FFB547}
+#dsvg{width:86px;overflow:visible}
+#ddoor{transform-origin:22px 50px;transition:transform .5s cubic-bezier(.5,0,.3,1.3)}
+#ddoor.open{transform:perspective(160px) rotateY(-75deg) scaleX(.35)}
+#dloot{transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .3s;transform-origin:50px 62px;transform:scale(.3);opacity:0}
+#dloot.on{transform:scale(1) translateY(-4px);opacity:1}
+#dglow{transition:fill .3s,opacity .4s;opacity:0}
+#dglow.on{opacity:.75}
+#drar{position:absolute;right:-10px;top:-2px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:#2B2549;color:#F5EEE2;border:2.5px solid #140F22;border-radius:999px;padding:1px 8px;transform:rotate(7deg) scale(0);transition:transform .35s cubic-bezier(.3,1.7,.5,1),background-color .3s;white-space:nowrap}
+#drar.on{transform:rotate(7deg) scale(1)}
 .dice{all:unset;pointer-events:auto;cursor:pointer;align-self:center;font-weight:700;font-size:16px;color:var(--floor);background:var(--light);border-radius:999px;padding:10px 20px;box-shadow:0 6px 0 #a89c4e;transition:transform .1s,box-shadow .1s}
 .dice:active{transform:translateY(4px);box-shadow:0 2px 0 #a89c4e}
 .dice:focus-visible{outline:3px solid var(--leaf);outline-offset:4px}
@@ -185,8 +200,19 @@ footer{color:var(--soft);font-size:15px;text-align:center;pointer-events:none}
       <g class="mt" id="mt0"><g filter="url(#mwob)"><circle r="9" fill="#F7C948" stroke="#2A1F1A" stroke-width="2.5"/><circle cx="-3" cy="-1" r="1.6" fill="#2A1F1A"/><circle cx="3" cy="-1" r="1.6" fill="#2A1F1A"/><path d="M-7 -8 L-5 -14 L0 -10 L5 -14 L7 -8Z" fill="#FFD23F" stroke="#2A1F1A" stroke-width="1.6"/></g></g><g class="mt" id="mt1"><g filter="url(#mwob)"><circle r="9" fill="#7EC8F2" stroke="#2A1F1A" stroke-width="2.5"/><circle cx="-3" cy="-1" r="1.6" fill="#2A1F1A"/><circle cx="3" cy="-1" r="1.6" fill="#2A1F1A"/><path d="M-8 -7 Q0 -16 8 -7Z" fill="#E0483F" stroke="#2A1F1A" stroke-width="1.6"/></g></g><g class="mt" id="mt2"><g filter="url(#mwob)"><circle r="9" fill="#FF8FB4" stroke="#2A1F1A" stroke-width="2.5"/><circle cx="-3" cy="-1" r="1.6" fill="#2A1F1A"/><circle cx="3" cy="-1" r="1.6" fill="#2A1F1A"/><path d="M-5 -14 L0 -6 L5 -14" fill="#fff" stroke="#2A1F1A" stroke-width="1.6"/></g></g></svg><span id="mwho">?</span></div>
     <div class="txt"><small>Whodunnit puzzle · solo or 2 players</small><h2>Murdo<em>ku</em></h2><p>Put every suspect on the map, one per row and column. Who was alone with the victim?</p><span class="go">Play <i>→</i></span></div>
   </a>
+  <a class="game dv" href="delve/" aria-label="Delve, a dungeon loot crawl">
+    <div class="art" aria-hidden="true"><svg id="dsvg" viewBox="0 0 100 112"><defs><clipPath id="darch"><path d="M22 104 V44 C22 24 34 12 50 12 C66 12 78 24 78 44 V104Z"/></clipPath></defs>
+      <path d="M12 108 V42 C12 16 30 4 50 4 C70 4 88 16 88 42 V108Z" fill="#433B68" stroke="#140F22" stroke-width="3.5"/>
+      <path d="M12 60 H24 M76 60 H88 M12 84 H24 M76 84 H88 M30 14 L36 24 M70 14 L64 24" stroke="#2B2549" stroke-width="3"/>
+      <path d="M22 104 V44 C22 24 34 12 50 12 C66 12 78 24 78 44 V104Z" fill="#0B0816"/>
+      <g clip-path="url(#darch)"><circle id="dglow" cx="50" cy="64" r="34" fill="#B8AE9C"/><g id="dloot"></g>
+      <g id="ddoor"><path d="M22 104 V44 C22 24 34 12 50 12 C66 12 78 24 78 44 V104Z" fill="#7A5131" stroke="#140F22" stroke-width="3"/><path d="M36 20 V104 M50 12 V104 M64 20 V104" stroke="#5B3A22" stroke-width="2.5"/><path d="M22 50 H78 M22 86 H78" stroke="#2A1A12" stroke-width="4"/><circle cx="68" cy="66" r="3.6" fill="#FFB547" stroke="#140F22" stroke-width="2"/></g></g>
+      <path d="M22 104 V44 C22 24 34 12 50 12 C66 12 78 24 78 44 V104" fill="none" stroke="#140F22" stroke-width="3.5"/>
+      <g transform="translate(90 30)"><rect x="-3" y="0" width="6" height="22" rx="2" fill="#7A5131" stroke="#140F22" stroke-width="2"/><path id="dflame" d="M0 -14 C7 -6 6 1 0 2 C-6 1 -7 -6 0 -14Z" fill="#FFB547" stroke="#140F22" stroke-width="1.8"/></g></svg><span id="drar">Dusty</span></div>
+    <div class="txt"><small>Dungeon loot crawl · solo</small><h2><span>D</span>elve</h2><p>Pick a door, read the foe, choose your move. Turn up the Danger for better loot.</p><span class="go">Play <i>→</i></span></div>
+  </a>
   <button class="dice" id="dice" type="button"><span>🎲</span> Can't decide? Pick for us</button>
-  <footer>Tap the light. Add Dapple to your home screen to keep all six games in one place.</footer>
+  <footer>Tap the light. Add Dapple to your home screen to keep all seven games in one place.</footer>
 </main>
 <script>
 (()=>{
@@ -309,6 +335,22 @@ function mTick(){const st=mStep++%4;if(st<3){mPlace(false);mwho.textContent='?';
   mwho.classList.remove('bump');void mwho.offsetWidth;mwho.classList.add('bump');}
 mPlace(true);mwho.textContent='Ivy did it!';mwho.classList.add('hit');
 if(!still){mStep=0;mTick();setInterval(mTick,1500);}
+
+/* Delve's loop: the door swings open on a find; each rarity glows brighter until a Starforged one, then it closes and starts again */
+const ddoor=document.getElementById('ddoor'),dloot=document.getElementById('dloot'),dglow=document.getElementById('dglow'),drar=document.getElementById('drar'),dflame=document.getElementById('dflame');
+const DR=[['Dusty','#B8AE9C'],['Polished','#74D98E'],['Gleaming','#5CB4FF'],['Radiant','#C68CFF'],['Starforged','#FF7EB6']];
+const DLOOT=[c=>`<path d="M62 40 L72 40 L72 50 L52 70 L46 64Z" fill="${c}" stroke="#140F22" stroke-width="2.6" stroke-linejoin="round"/><path d="M41 59 L51 69" stroke="#140F22" stroke-width="5" stroke-linecap="round"/><path d="M44 66 L36 74" stroke="#140F22" stroke-width="5" stroke-linecap="round"/>`,
+  c=>`<path d="M34 72 C34 54 40 46 50 46 C60 46 66 54 66 72Z" fill="${c}" stroke="#140F22" stroke-width="2.6"/><path d="M40 62 H60 V66 H53 V72 H47 V66 H40Z" fill="#140F22"/>`,
+  c=>`<circle cx="50" cy="66" r="9" fill="none" stroke="#140F22" stroke-width="7"/><circle cx="50" cy="66" r="9" fill="none" stroke="${c}" stroke-width="3.5"/><path d="M45 52 L50 46 L55 52 L50 57Z" fill="#fff" stroke="#140F22" stroke-width="2"/>`,
+  c=>`<path d="M36 76 L46 56 M46 56 C42 50 46 44 51 46" fill="none" stroke="#140F22" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="50" r="6" fill="${c}" stroke="#140F22" stroke-width="2.4"/>`];
+let dStep=0;
+function dTick(){const st=dStep++%3;
+  if(st===0){const k=Math.min(4,Math.floor(dStep/3)%6);const [n,c]=DR[k>4?4:k];dloot.innerHTML=DLOOT[Math.floor(Math.random()*DLOOT.length)](c);dglow.setAttribute('fill',c);ddoor.classList.add('open');
+    setTimeout(()=>{dloot.classList.add('on');dglow.classList.add('on');drar.textContent=n;drar.style.background=c;drar.style.color='#140F22';drar.classList.add('on');},350);}
+  else if(st===2){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.classList.remove('on');drar.classList.remove('on');}}
+let dfT=0;function dFlame(t){dflame.setAttribute('transform',`scale(${1+Math.sin(t/90)*.08} ${1+Math.sin(t/70)*.12})`);requestAnimationFrame(dFlame);}
+dloot.innerHTML=DLOOT[0]('#FF7EB6');dglow.setAttribute('fill','#FF7EB6');ddoor.classList.add('open');dloot.classList.add('on');dglow.classList.add('on');drar.textContent='Starforged';drar.style.background='#FF7EB6';drar.style.color='#140F22';drar.classList.add('on');
+if(!still){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.classList.remove('on');drar.classList.remove('on');dStep=0;setTimeout(()=>{dTick();setInterval(dTick,1300);},400);requestAnimationFrame(dFlame);}
 
 /* can't decide */
 const dice=document.getElementById('dice'),games=[...document.querySelectorAll('.game')];
