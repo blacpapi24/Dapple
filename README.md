@@ -1,6 +1,6 @@
 # Dapple
 
-One home for six games, made to be played on two phones.
+One home for seven games, most made to be played on two phones.
 
 - `index.html` – the Dapple home screen, where you pick a game.
 - `hue/` – **Hugh**, a colour matching game (duel, card swap, solo streak). Source of truth used to be the HueMatchMe repo.
@@ -10,6 +10,7 @@ One home for six games, made to be played on two phones.
 - `ispy/` – **ISpy**, a photo guessing game. Each round you both snap something, say what it is and write three clues, then guess the other's photo: 10 points with no clues, 2 less per clue, 0 for a wrong last guess. Best of 5. Photos go straight from phone to phone, are never uploaded, and delete themselves ten minutes after the game (or when you tap delete).
 
 - `murdoku/` – **Murdoku**, a whodunnit logic puzzle. Every case is a freshly generated 9×9 floor plan with differently shaped rooms (some carpeted, some outside), furniture, windows, and nine people with random names drawn from 36 hand-drawn characters. Put everyone on the map, one per row and column, using the witness statements; the killer is the one suspect alone in a room with the victim. Solo cases at three levels plus a daily case, or race a friend on two phones.
+- `delve/` – **Delve**, a solo dungeon loot crawl. Pick between two or three doors each room (fights, big foes, treasure that might bite, strange rooms with text-adventure choices, campfires). Battles are turn based: the foe shows what it will do next, and you choose Attack, Guard (staggers a heavy blow), Firebolt, Frost Lance, Mend, a potion or running away. Choose a Danger from ×1 to ×10 before you go in: tougher foes, better loot odds and item levels. After each boss, climb out with your loot or go a depth deeper at +1 Danger; fall and you lose your bag. Five rarities from Dusty to Starforged, temper your gear at camp.
 
 Each game is a self-contained page that pairs phones with a four-letter room code (PeerJS). Saved games and room codes are stored per game, so they never mix. Add Dapple to your home screen and all the games open inside the one app.
 
