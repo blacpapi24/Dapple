@@ -1,6 +1,6 @@
 # Dapple
 
-One home for six games, made to be played on two phones.
+One home for seven games, most made to be played on two phones.
 
 - `index.html` – the Dapple home screen, where you pick a game.
 - `hue/` – **Hugh**, a colour matching game (duel, card swap, solo streak). Source of truth used to be the HueMatchMe repo.
@@ -10,7 +10,15 @@ One home for six games, made to be played on two phones.
 - `ispy/` – **ISpy**, a photo guessing game. Each round you both snap something, say what it is and write three clues, then guess the other's photo: 10 points with no clues, 2 less per clue, 0 for a wrong last guess. Best of 5. Photos go straight from phone to phone, are never uploaded, and delete themselves ten minutes after the game (or when you tap delete).
 
 - `murdoku/` – **Murdoku**, a whodunnit logic puzzle. Every case is a freshly generated 9×9 floor plan with differently shaped rooms (some carpeted, some outside), furniture, windows, and nine people with random names drawn from 36 hand-drawn characters. Put everyone on the map, one per row and column, using the witness statements; the killer is the one suspect alone in a room with the victim. Solo cases at three levels plus a daily case, or race a friend on two phones.
+- `delve/` – **Delve**, a solo dungeon loot crawl. Pick between two or three doors each room (fights, big foes, treasure that might bite, strange rooms with text-adventure choices, campfires). Battles are turn based: the foe shows what it will do next, and you choose Attack, Guard (staggers a heavy blow), Firebolt, Frost Lance, Mend, a potion or running away. Choose a Danger from ×1 to ×10 before you go in: tougher foes, better loot odds and item levels. After each boss, climb out with your loot or go a depth deeper at +1 Danger; fall and you lose your bag. Five rarities from Dusty to Starforged, temper your gear at camp.
 
 Each game is a self-contained page that pairs phones with a four-letter room code (PeerJS). Saved games and room codes are stored per game, so they never mix. Add Dapple to your home screen and all the games open inside the one app.
+
+Shared files:
+
+- `fonts/` – every font the games use, served from here instead of Google, so pages open faster and look right offline. Each page links `../fonts/fonts.css`.
+- `sw.js` – keeps the games on the phone. Pages always come fresh from the site when there's a signal (after 2.5 seconds, or with no signal, the kept copy opens), so updates still arrive straight away. Fonts, icons and PeerJS come from the phone first: if one of those changes without changing its name, bump `FILES` in `sw.js`.
+
+When you change Murdoku or Delve, bump the `BUILD` line in its page so open copies refresh themselves.
 
 Hosted with GitHub Pages from the `main` branch root.

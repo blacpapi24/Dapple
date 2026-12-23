@@ -12,10 +12,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
+/* glide between the games and the front page where the browser can */
+@view-transition{navigation:auto}
 /* Layout: a dark modern cutting mat (Paddle Draft's navy chrome) with hand-inked cream stickers on it (Hugh's look).
    Each round puts one object on a cream chopping board in the middle of a single column. */
 :root{
@@ -32,12 +32,14 @@
 [hidden]{display:none!important}
 html,body{min-height:100%}
 body{margin:0;color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
-  background-color:var(--mat);
+  background:var(--mat);
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+/* the desk stays put on its own layer, so scrolling never repaints it */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;
   background-image:radial-gradient(900px 520px at 50% -8%,rgba(242,184,75,.12),transparent 62%),
     linear-gradient(rgba(147,195,240,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(147,195,240,.085) 1px,transparent 1px),
     linear-gradient(rgba(147,195,240,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(147,195,240,.04) 1px,transparent 1px);
-  background-size:auto,120px 120px,120px 120px,24px 24px,24px 24px;background-attachment:fixed;
-  padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  background-size:auto,120px 120px,120px 120px,24px 24px,24px 24px}
 body.online{padding-top:calc(56px + env(safe-area-inset-top,0px))}
 #app{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
@@ -116,10 +118,12 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-family:var(--displa
 .task .what svg{width:34px;height:34px;flex:none}
 .task .obj{font-family:var(--hand);font-weight:700;font-size:22px;color:var(--text)}
 .squig{display:block;width:150px;height:10px;margin:2px auto 0}
+.board:has(#mh){overflow:visible!important;margin-bottom:6px}
 .board{padding:0;overflow:hidden;background-color:var(--cream);
   background-image:linear-gradient(var(--pgrid) 1px,transparent 1px),linear-gradient(90deg,var(--pgrid) 1px,transparent 1px);background-size:20px 20px}
 .board canvas{display:block;width:100%;touch-action:none;cursor:crosshair;position:relative;z-index:1}
 .bhint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:var(--hand);font-weight:700;font-size:20px;color:var(--ink-soft);pointer-events:none;z-index:3;transition:opacity .3s}
+#mh{left:50%;right:auto;bottom:-15px;transform:translateX(-50%) rotate(-1.2deg);white-space:nowrap;font-size:17px;line-height:1.2;color:#1B1A2E;background:#F2B84B;border:2px solid #1B1A2E;border-radius:999px;padding:2px 12px;box-shadow:2px 2px 0 #1B1A2E}
 .ctrl{display:flex;justify-content:center;align-items:center;gap:14px}
 .nudge{appearance:none;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-family:var(--display);font-weight:800;font-size:26px;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .nudge:active{background:var(--line)}
@@ -452,7 +456,7 @@ function taskHTML(G,m){const t=taskWords(G,m);return `<div class="task"><span cl
   <span class="obj">${esc(t.obj)}</span></div>`;}
 
 /* ---------- drawing on canvas ---------- */
-function fitCanvas(cv,H,fixedW){const W=fixedW||Math.max(120,Math.round(cv.clientWidth||cv.parentElement.clientWidth||320)),dpr=Math.min(3,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,W,H};}
+function fitCanvas(cv,H,fixedW){const W=fixedW||Math.max(120,Math.round(cv.clientWidth||cv.parentElement.clientWidth||320)),dpr=Math.min(2.5,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,W,H};}
 function makeView(G,W,H,pad,withStraight){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ex=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;};
   const P=G.pts;
@@ -521,8 +525,14 @@ function drawFace(c,V,u,kind,o={}){
   else{const big=kind==='love'||kind==='happy';c.moveTo(-sz*(big?.24:.16),my);c.quadraticCurveTo(0,my+sz*(big?.34:.2),sz*(big?.24:.16),my);c.stroke();}
   if(kind==='nervous'){c.fillStyle='#8FD0F5';c.beginPath();const sx=sz*.95,sy=-sz*.55;c.moveTo(sx,sy-sz*.2);c.quadraticCurveTo(sx+sz*.14,sy,sx,sy+sz*.06);c.quadraticCurveTo(sx-sz*.14,sy,sx,sy-sz*.2);c.fill();}
   c.restore();}
-function drawPart(c,V,a,b,o={}){
-  const G=V.G;if(b-a<1e-4)return;
+/* A cut object is hundreds of little strokes, and most frames it hasn't changed. The second time the same picture is asked for it is kept, and stamped down from then on. */
+function drawPart(c,V,a,b,o={}){if(b-a<1e-4)return;
+  const key=[a,b,o.face,o.blink?1:0,Math.round((o.look||0)*4),o.faceMul||1].join();if(V.keptFor!==V.pts){V.keptFor=V.pts;V.kept=new Map();}
+  let k=V.kept.get(key);if(!k){if(V.kept.size>11)V.kept.delete(V.kept.keys().next().value);V.kept.set(key,1);return paintPart(c,V,a,b,o);}
+  if(k===1){const q=c.getTransform().a,m=Math.ceil(V.k)*2+24;k=document.createElement('canvas');k.width=(V.W+m*2)*q;k.height=(V.H+m*2)*q;k.m=m;const x=k.getContext('2d');x.setTransform(q,0,0,q,m*q,m*q);paintPart(x,V,a,b,o);V.kept.set(key,k);}
+  c.drawImage(k,-k.m,-k.m,V.W+k.m*2,V.H+k.m*2);}
+function paintPart(c,V,a,b,o={}){
+  const G=V.G;
   if(G.extras)G.extras(c,V,a,b,G);
   c.save();c.translate(3,4);tracePart(c,V,a,b,1.3);c.fillStyle='rgba(27,26,46,.92)';c.fill();c.restore();
   tracePart(c,V,a,b);c.fillStyle=G.body;c.fill();
@@ -586,8 +596,11 @@ function particles(){const list=[];return {add(x,y,n,cols,spd=3){for(let i=0;i<n
 const app=document.getElementById('app');
 let timers=[],loops=[];
 function later(fn,ms){timers.push(setTimeout(fn,RM?Math.min(ms,60):ms));}
-function loop(fn){const o={on:true,t0:performance.now()};const f=t=>{if(!o.on)return;try{fn(t-o.t0,t);}catch(e){console.error(e);o.on=false;return;}requestAnimationFrame(f);};requestAnimationFrame(f);loops.push(o);return o;}
-function show(html){document.querySelectorAll('.modal').forEach(m=>m.remove());timers.forEach(clearTimeout);timers=[];loops.forEach(l=>l.on=false);loops=[];app.innerHTML=html;window.scrollTo(0,0);}
+/* animate a canvas: runs only while it is on screen, and at most about 60 times a second so fast phones play at the same speed */
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const o=e.target._loop;if(!o)return;const v=e.isIntersecting;if(v&&!o.vis){o.vis=true;requestAnimationFrame(o.f);}else if(!v)o.vis=false;}),{rootMargin:'40px'});
+function loop(cv,fn){const o={on:true,vis:true,cv,t0:performance.now(),last:0};o.f=t=>{if(!o.on||!o.vis||t===o.last)return;if(t-o.last>=11||t<o.last){o.last=t;try{fn(t-o.t0,t);}catch(e){console.error(e);o.on=false;return;}}requestAnimationFrame(o.f);};
+  cv._loop=o;requestAnimationFrame(o.f);seen.observe(cv);loops.push(o);return o;}
+function show(html){document.querySelectorAll('.modal').forEach(m=>m.remove());timers.forEach(clearTimeout);timers=[];loops.forEach(l=>{l.on=false;seen.unobserve(l.cv);});loops=[];app.innerHTML=html;window.scrollTo(0,0);}
 const on=(sel,ev,fn)=>{const el=typeof sel==='string'?app.querySelector(sel):sel;if(el)el.addEventListener(ev,fn);return el;};
 const store={get(k,d){try{const v=localStorage.getItem('ghf:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('ghf:'+k,JSON.stringify(v));}catch(e){}}};
 function seg(id,opts,val){return `<div class="seg" id="${id}" role="group">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(val)}">${t}</button>`).join('')}</div>`;}
@@ -628,7 +641,7 @@ function cutScreen(o){
     <div class="board sticker ink"><canvas id="cv" aria-label="${glass?'The glass. Drag up and down to set how full it is.':'The '+esc(G.name.toLowerCase())+'. Tap or drag to place the knife.'}"></canvas><div class="bhint" id="bhint">${glass?'Drag up to pour':'Tap where you\'d cut'}</div></div>
     <div class="ctrl"><button class="nudge" id="nl" type="button" aria-label="${glass?'A drop less':'Nudge back'}" disabled>${glass?'−':'‹'}</button><button class="btn" id="lock" disabled>${glass?'That\'s half':'Slice it!'}</button><button class="nudge" id="nr" type="button" aria-label="${glass?'A drop more':'Nudge on'}" disabled>${glass?'+':'›'}</button></div>
     <p class="hint center">${glass?'Half full means half the drink it holds, not half the height. Fine-tune with − and +.':'Once it\'s placed, drag anywhere on the board to fine-tune, or use the arrows.'}</p>`);
-  const cv=app.querySelector('#cv'),H=glass?320:250,{c,W}=fitCanvas(cv,H);
+  const cv=app.querySelector('#cv'),H=Math.round(glass?clamp(innerHeight*.46,300,430):clamp(innerHeight*.34,230,310)),{c,W}=fitCanvas(cv,H);
   const V=makeView(G,W,H,glass?{l:20,r:20,t:18,b:14}:{l:22,r:22,t:74,b:28});
   let s=null,disp=0,locked=false,lockAt=0,wave=0,drag=null,lastBlink=0,blinkUntil=0;const fx=particles();
   const btn=app.querySelector('#lock'),hint=app.querySelector('#bhint'),nl=app.querySelector('#nl'),nr=app.querySelector('#nr');
@@ -648,7 +661,7 @@ function cutScreen(o){
   const lock=()=>{if(locked)return;if(s==null)setS(R(Math.random,.25,.75));locked=true;lockAt=performance.now();btn.disabled=true;nl.disabled=true;nr.disabled=true;
     btn.textContent=glass?'Poured!':'Chop!';later(()=>o.onLock(s),RM?60:900);};
   on('#lock','click',lock);
-  loop((t,now)=>{
+  loop(c.canvas,(t,now)=>{
     c.clearRect(0,0,W,H);
     if(now-lastBlink>2600+Math.random()*2000){lastBlink=now;blinkUntil=now+130;}
     const blink=now<blinkUntil,since=locked?now-lockAt:0;
@@ -685,18 +698,18 @@ function nearestS(V,x,y){const P=V.pts;let bi=0,bd=1e18;for(let i=0;i<P.length;i
   return best;}
 /* a still board: the object cut at s, halves pulled apart */
 function stillBoard(cv,obj,s,col,H=200){const G=build(obj),{c,W}=fitCanvas(cv,H),V=makeView(G,W,H,G.glass?{l:20,r:20,t:14,b:12}:{l:22,r:22,t:30,b:24});
-  loop(t=>{c.clearRect(0,0,W,H);if(G.glass){drawGlass(c,V,s,{t,wave:1.2,face:'happy'});return;}const p=V.at(s),sep=8+Math.sin(t*.003)*2;
+  loop(c.canvas,t=>{c.clearRect(0,0,W,H);if(G.glass){drawGlass(c,V,s,{t,wave:1.2,face:'happy'});return;}const p=V.at(s),sep=8+Math.sin(t*.003)*2;
     c.save();c.translate(-p.tx*sep/2,-p.ty*sep/2);drawPart(c,V,0,s,{face:'happy'});c.restore();c.save();c.translate(p.tx*sep/2,p.ty*sep/2);drawPart(c,V,s,1,{face:'happy'});c.restore();});}
 
 /* the little scene under each player's result: halves on a seesaw, on rulers, or the glass filling */
 function resultScene(cv,G,m,s,col,delay=0){
   const H=120,{c,W}=fitCanvas(cv,H),share=shareAt(G,m,s),h=halfAt(G,m);
   if(G.glass){const V=makeView(G,W,H,{l:10,r:10,t:8,b:6});
-    loop(t=>{c.clearRect(0,0,W,H);const k=easeOut((t-delay)/1100);drawGlass(c,V,s*k,{t,wave:k<1?3:1,stream:k>0&&k<1,face:t-delay>1300?moodFor(Math.abs(share-.5)*100):'wow',faceMul:.8});
+    loop(c.canvas,t=>{c.clearRect(0,0,W,H);const k=easeOut((t-delay)/1100);drawGlass(c,V,s*k,{t,wave:k<1?3:1,stream:k>0&&k<1,face:t-delay>1300?moodFor(Math.abs(share-.5)*100):'wow',faceMul:.8});
       if(t-delay>1300){cutLine(c,V,h,'#E8A21A',{dash:[5,4],lw:2.5,ext:4,halo:true});}});return;}
   const len=m==='length',V=makeView(G,W,H,{l:10,r:10,t:len?18:26,b:len?34:30},len);if(len){V.minW=2.6;V.project(0);}
   const tilt=clamp((1-2*share)*-3,-.34,.34);
-  loop(t=>{c.clearRect(0,0,W,H);const tt=t-delay;
+  loop(c.canvas,t=>{c.clearRect(0,0,W,H);const tt=t-delay;
     const sep=backOut((tt-100)/500)*10;
     if(len){V.project(easeOut((tt-500)/700));}
     const L=V.at(s);const pivotX=W/2;
@@ -740,14 +753,14 @@ function heroGlass(){
   let half=halfAt(G,'volume'),lv=0,slosh=4,face='happy',faceT=0;const fx=particles();
   cv.addEventListener('click',()=>{slosh=9;face='love';faceT=performance.now();const p=V.at(half);fx.add(p.x,p.y,14,['#F2B84B','#FFFFFF',G.liquid],3.2);
     if(Math.random()<.35){G=build({kind:'glass',seed:Math.floor(Math.random()*1e9)});V=makeView(G,W,H,{l:20,r:20,t:10,b:8});half=halfAt(G,'volume');lv=0;}});
-  loop((t,now)=>{c.clearRect(0,0,W,H);lv+=(half-lv)*.05;slosh=slosh*.985+.03;if(now-faceT>1400)face='happy';
+  loop(c.canvas,(t,now)=>{c.clearRect(0,0,W,H);lv+=(half-lv)*.05;slosh=slosh*.985+.03;if(now-faceT>1400)face='happy';
     drawGlass(c,V,lv,{t,wave:Math.min(9,slosh),stream:lv<half-.01,face});fx.draw(c);});
 }
 function tileLoops(){
   const a=app.querySelector('#t1'),b=app.querySelector('#t2');if(!a||!b)return;
   const A=fitCanvas(a,84),Gb=build({kind:'baguette',seed:777}),Va=makeView(Gb,A.W,84,{l:6,r:6,t:28,b:8});
   const B=fitCanvas(b,84),Gc=build({kind:'carrot',seed:4242}),Vb=makeView(Gc,B.W,84,{l:16,r:16,t:8,b:26});
-  loop(t=>{const c=A.c;c.clearRect(0,0,A.W,84);const ph=(t%3600)/3600,s=.5+.06*Math.sin(t*.0011),cut=ph>.45&&ph<.9,sep=cut?backOut((ph-.45)/.12)*8:0;
+  loop(A.c.canvas,t=>{const c=A.c;c.clearRect(0,0,A.W,84);const ph=(t%3600)/3600,s=.5+.06*Math.sin(t*.0011),cut=ph>.45&&ph<.9,sep=cut?backOut((ph-.45)/.12)*8:0;
     if(cut){const p=Va.at(s);c.save();c.translate(-sep/2,0);drawPart(c,Va,0,s,{face:'love',faceMul:.8});c.restore();c.save();c.translate(sep/2,0);drawPart(c,Va,s,1,{face:'love',faceMul:.8});c.restore();}
     else drawPart(c,Va,0,1,{face:'nervous',faceMul:.8});
     const k=ph<.45?0:ph<.5?easeOut((ph-.45)/.05):1;c.save();c.translate(0,-Math.sin(t*.006)*2*(1-k));c.scale(1,1);drawKnife(c,Va,s,'#FF7D6E',ph<.45?0:k*(ph<.9?1:0));c.restore();
@@ -810,7 +823,7 @@ function revealScreen(o){
       <div class="split" id="sp${p}">&nbsp;</div><div class="units" id="un${p}">&nbsp;</div><div class="score" id="sc${p}">–</div><div class="verdict" id="vd${p}">&nbsp;</div></div>`).join('')}</div>
     <div id="out"></div>`);
   const cv=app.querySelector('#main'),H=G.glass?260:190,{c,W}=fitCanvas(cv,H),V=makeView(G,W,H,G.glass?{l:30,r:30,t:14,b:40}:{l:22,r:22,t:34,b:34});const fx=particles();let spark=false;
-  loop(t=>{c.clearRect(0,0,W,H);
+  loop(c.canvas,t=>{c.clearRect(0,0,W,H);
     if(G.glass)drawGlass(c,V,t>2600?h*easeOut((t-2600)/700):0,{t,wave:1.5,face:t>3000?'love':'wow',stream:t>2600&&t<3300});else drawPart(c,V,0,1,{face:t>2900?'love':'wow'});
     [0,1].forEach(p=>{if(t>400+p*350)cutLine(c,V,o.picks[p],PCOL[p],{lw:3,flag:(o.names[p]||'?').slice(0,1).toUpperCase(),ext:10});});
     if(t>2600){const k=easeOut((t-2600)/400);c.globalAlpha=k;cutLine(c,V,h,'#E8A21A',{dash:[8,5],lw:4,halo:true,ext:16});c.globalAlpha=1;
@@ -878,7 +891,7 @@ function soloReveal(obj,s){
     <div class="results" style="grid-template-columns:1fr"><div class="rcard sticker ink"><canvas id="rc0"></canvas><div class="split" id="sp">&nbsp;</div><div class="units" id="un">&nbsp;</div><div class="score" id="sc">–</div><div class="verdict" id="vd">&nbsp;</div></div></div>
     <div id="out"></div>`);
   const cv=app.querySelector('#main'),H=G.glass?240:170,{c,W}=fitCanvas(cv,H),V=makeView(G,W,H,G.glass?{l:30,r:30,t:14,b:36}:{l:22,r:22,t:30,b:30});const fx=particles();let spark=false;
-  loop(t=>{c.clearRect(0,0,W,H);if(G.glass)drawGlass(c,V,t>1500?h*easeOut((t-1500)/600):0,{t,wave:1.5,face:t>1700?moodFor(j.err):'wow',stream:t>1500&&t<2100});else drawPart(c,V,0,1,{face:t>1700?moodFor(j.err):'wow'});
+  loop(c.canvas,t=>{c.clearRect(0,0,W,H);if(G.glass)drawGlass(c,V,t>1500?h*easeOut((t-1500)/600):0,{t,wave:1.5,face:t>1700?moodFor(j.err):'wow',stream:t>1500&&t<2100});else drawPart(c,V,0,1,{face:t>1700?moodFor(j.err):'wow'});
     cutLine(c,V,s,PCOL[0],{lw:3,flag:'★',ext:10});
     if(t>1500){c.globalAlpha=easeOut((t-1500)/400);cutLine(c,V,h,'#E8A21A',{dash:[8,5],lw:4,halo:true,ext:16});c.globalAlpha=1;if(!spark){spark=true;const p=V.at(h);fx.add(p.x,p.y,18,['#F2B84B','#FFE7A3','#FFFFFF'],3.2);app.querySelector('#mh').style.opacity=1;}}
     fx.draw(c);});
@@ -921,7 +934,7 @@ function practice(last){
       <div class="results" style="grid-template-columns:1fr"><div class="rcard sticker ink"><canvas id="rc0"></canvas><div class="split" id="sp">&nbsp;</div><div class="units" id="un">&nbsp;</div><div class="score" id="sc">–</div><div class="verdict" id="vd">&nbsp;</div></div></div>
       <div class="row c"><button class="btn" id="again">Another one</button><button class="btn ghost" id="home">Home</button></div>`);
     const cv=app.querySelector('#main'),H=G.glass?240:170,{c,W}=fitCanvas(cv,H),V=makeView(G,W,H,G.glass?{l:30,r:30,t:14,b:10}:{l:22,r:22,t:30,b:20});
-    loop(t=>{c.clearRect(0,0,W,H);if(G.glass)drawGlass(c,V,t>1600?h*easeOut((t-1600)/600):0,{t,wave:1.5});else drawPart(c,V,0,1,{face:t>1800?moodFor(j.err):'wow'});
+    loop(c.canvas,t=>{c.clearRect(0,0,W,H);if(G.glass)drawGlass(c,V,t>1600?h*easeOut((t-1600)/600):0,{t,wave:1.5});else drawPart(c,V,0,1,{face:t>1800?moodFor(j.err):'wow'});
       cutLine(c,V,s,PCOL[0],{lw:3,flag:'Y',ext:10});if(t>1600){c.globalAlpha=easeOut((t-1600)/400);cutLine(c,V,h,'#E8A21A',{dash:[8,5],lw:4,halo:true,ext:16});c.globalAlpha=1;}});
     resultScene(app.querySelector('#rc0'),G,obj.measure,s,PCOL[0],300);
     const sh=j.share,m=obj.measure;
@@ -1157,6 +1170,10 @@ home=function(){homeBase();if(!NET.active)return;NET.away=true;const box=app.que
 window.__ghf={KINDS,build,shareAt,halfAt,judgeCut,newObj,cutScreen,revealScreen,duelOver,soloSetup,ouch,blobSVG};
 bootOnline()||home();
 })();
+</script>
+<script>
+/* keep the games on the phone: they open straight away, and the solo ones work with no signal */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
