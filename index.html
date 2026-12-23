@@ -129,7 +129,7 @@ h1 button:focus-visible{outline:3px solid var(--light);outline-offset:2px;border
 #mwho{position:absolute;right:-8px;top:-2px;font-family:"Gaegu",cursive;font-weight:700;font-size:16px;background:#FFD23F;color:#2A1F1A;border:2.5px solid #2A1F1A;border-radius:999px;padding:0 8px;transform:rotate(7deg);white-space:nowrap;transition:background-color .3s}
 #mwho.hit{background:#E0483F;color:#fff}
 #mwho.bump{animation:jump .45s}
-/* Delve lid: a torchlit dungeon door that swings open on a fresh find, rarity glowing brighter each time until a Starforged drop */
+/* Delve lid: a torchlit dungeon door that swings open on a fresh find, rarity glowing brighter each time until a Olympian drop */
 .dv{background-color:#16122A;color:#F5EEE2;border:3px solid #FFB547;background-image:radial-gradient(220px 150px at 18% 70%,rgba(255,181,71,.22),transparent 70%),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:auto,30px 15px,30px 15px}
 .dv h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;display:flex;flex-wrap:wrap;gap:0 .06em;align-items:center}
 .dv h2 span{color:#FFB547;text-shadow:0 0 14px rgba(255,181,71,.7)}
@@ -214,8 +214,8 @@ footer{color:var(--soft);font-size:15px;text-align:center;pointer-events:none}
       <g clip-path="url(#darch)"><circle id="dglow" cx="50" cy="64" r="34" fill="#B8AE9C"/><g id="dloot"></g>
       <g id="ddoor"><path d="M22 104 V44 C22 24 34 12 50 12 C66 12 78 24 78 44 V104Z" fill="#7A5131" stroke="#140F22" stroke-width="3"/><path d="M36 20 V104 M50 12 V104 M64 20 V104" stroke="#5B3A22" stroke-width="2.5"/><path d="M22 50 H78 M22 86 H78" stroke="#2A1A12" stroke-width="4"/><circle cx="68" cy="66" r="3.6" fill="#FFB547" stroke="#140F22" stroke-width="2"/></g></g>
       <path d="M22 104 V44 C22 24 34 12 50 12 C66 12 78 24 78 44 V104" fill="none" stroke="#140F22" stroke-width="3.5"/>
-      <g transform="translate(90 30)"><rect x="-3" y="0" width="6" height="22" rx="2" fill="#7A5131" stroke="#140F22" stroke-width="2"/><path id="dflame" d="M0 -14 C7 -6 6 1 0 2 C-6 1 -7 -6 0 -14Z" fill="#FFB547" stroke="#140F22" stroke-width="1.8"/></g></svg><span id="drar">Dusty</span></div>
-    <div class="txt"><small>Dungeon loot crawl · solo</small><h2><span>D</span>elve</h2><p>Pick a door, read the foe, choose your move. Turn up the Danger for better loot.</p><span class="go">Play <i>→</i></span></div>
+      <g transform="translate(90 30)"><rect x="-3" y="0" width="6" height="22" rx="2" fill="#7A5131" stroke="#140F22" stroke-width="2"/><path id="dflame" d="M0 -14 C7 -6 6 1 0 2 C-6 1 -7 -6 0 -14Z" fill="#FFB547" stroke="#140F22" stroke-width="1.8"/></g></svg><span id="drar">Mortal</span></div>
+    <div class="txt"><small>Dungeon loot crawl · solo</small><h2><span>D</span>elve</h2><p>Brave the Greek underworld. Level up, choose your loot, and turn up the Danger.</p><span class="go">Play <i>→</i></span></div>
   </a>
   <button class="dice" id="dice" type="button"><span>🎲</span> Can't decide? Pick for us</button>
   <footer>Tap the light. Add Dapple to your home screen to keep all seven games in one place.</footer>
@@ -366,9 +366,9 @@ function mTick(){const st=mStep++%4;if(st<3){mPlace(false);mwho.textContent='?';
 mPlace(true);mwho.textContent='Ivy did it!';mwho.classList.add('hit');
 if(!still){mStep=0;mTick();every(card('mk'),1500,mTick);}
 
-/* Delve's loop: the door swings open on a find; each rarity glows brighter until a Starforged one, then it closes and starts again */
+/* Delve's loop: the door swings open on a find; each rarity glows brighter until a Olympian one, then it closes and starts again */
 const ddoor=document.getElementById('ddoor'),dloot=document.getElementById('dloot'),dglow=document.getElementById('dglow'),drar=document.getElementById('drar');
-const DR=[['Dusty','#B8AE9C'],['Polished','#74D98E'],['Gleaming','#5CB4FF'],['Radiant','#C68CFF'],['Starforged','#FF7EB6']];
+const DR=[['Mortal','#B8AE9C'],['Heroic','#74D98E'],['Blessed','#5CB4FF'],['Divine','#C68CFF'],['Olympian','#FF7EB6']];
 const DLOOT=[c=>`<path d="M62 40 L72 40 L72 50 L52 70 L46 64Z" fill="${c}" stroke="#140F22" stroke-width="2.6" stroke-linejoin="round"/><path d="M41 59 L51 69" stroke="#140F22" stroke-width="5" stroke-linecap="round"/><path d="M44 66 L36 74" stroke="#140F22" stroke-width="5" stroke-linecap="round"/>`,
   c=>`<path d="M34 72 C34 54 40 46 50 46 C60 46 66 54 66 72Z" fill="${c}" stroke="#140F22" stroke-width="2.6"/><path d="M40 62 H60 V66 H53 V72 H47 V66 H40Z" fill="#140F22"/>`,
   c=>`<circle cx="50" cy="66" r="9" fill="none" stroke="#140F22" stroke-width="7"/><circle cx="50" cy="66" r="9" fill="none" stroke="${c}" stroke-width="3.5"/><path d="M45 52 L50 46 L55 52 L50 57Z" fill="#fff" stroke="#140F22" stroke-width="2"/>`,
@@ -378,7 +378,7 @@ function dTick(){const st=dStep++%3;
   if(st===0){const k=Math.min(4,Math.floor(dStep/3)%6);const [n,c]=DR[k>4?4:k];dloot.innerHTML=DLOOT[Math.floor(Math.random()*DLOOT.length)](c);dglow.setAttribute('fill',c);ddoor.classList.add('open');
     setTimeout(()=>{dloot.classList.add('on');dglow.classList.add('on');drar.textContent=n;drar.style.background=c;drar.style.color='#140F22';drar.classList.add('on');},350);}
   else if(st===2){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.classList.remove('on');drar.classList.remove('on');}}
-dloot.innerHTML=DLOOT[0]('#FF7EB6');dglow.setAttribute('fill','#FF7EB6');ddoor.classList.add('open');dloot.classList.add('on');dglow.classList.add('on');drar.textContent='Starforged';drar.style.background='#FF7EB6';drar.style.color='#140F22';drar.classList.add('on');
+dloot.innerHTML=DLOOT[0]('#FF7EB6');dglow.setAttribute('fill','#FF7EB6');ddoor.classList.add('open');dloot.classList.add('on');dglow.classList.add('on');drar.textContent='Olympian';drar.style.background='#FF7EB6';drar.style.color='#140F22';drar.classList.add('on');
 if(!still){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.classList.remove('on');drar.classList.remove('on');dStep=0;every(card('dv'),1300,dTick,-900);}
 
 /* can't decide */
