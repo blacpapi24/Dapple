@@ -14,4 +14,11 @@ One home for seven games, most made to be played on two phones.
 
 Each game is a self-contained page that pairs phones with a four-letter room code (PeerJS). Saved games and room codes are stored per game, so they never mix. Add Dapple to your home screen and all the games open inside the one app.
 
+Shared files:
+
+- `fonts/` – every font the games use, served from here instead of Google, so pages open faster and look right offline. Each page links `../fonts/fonts.css`.
+- `sw.js` – keeps the games on the phone. Pages always come fresh from the site when there's a signal (after 2.5 seconds, or with no signal, the kept copy opens), so updates still arrive straight away. Fonts, icons and PeerJS come from the phone first: if one of those changes without changing its name, bump `FILES` in `sw.js`.
+
+When you change Murdoku or Delve, bump the `BUILD` line in its page so open copies refresh themselves.
+
 Hosted with GitHub Pages from the `main` branch root.

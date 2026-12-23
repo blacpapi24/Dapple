@@ -12,10 +12,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Gaegu:wght@400;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
+/* glide between the games and the front page where the browser can */
+@view-transition{navigation:auto}
 /* Layout: a detective's desk at night. Case files are manila folders with typewritten notes and red pins,
    the floor plan is a pastel blueprint, and suspects are little blobs you drop into rooms (the Dapple family look). */
 :root{
@@ -33,11 +33,13 @@
 [hidden]{display:none!important}
 html,body{min-height:100%}
 body{margin:0;color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
-  background-color:var(--desk);
+  background:var(--desk);
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+/* the backdrop stays put on its own layer, so scrolling never repaints it */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;
   background-image:radial-gradient(640px 460px at 85% -10%,rgba(255,210,63,.13),transparent 62%),radial-gradient(600px 480px at 0% 45%,rgba(224,72,63,.08),transparent 60%),
     linear-gradient(rgba(175,192,201,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(175,192,201,.05) 1px,transparent 1px);
-  background-size:auto,auto,26px 26px,26px 26px;background-attachment:fixed;
-  padding:calc(18px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  background-size:auto,auto,26px 26px,26px 26px}
 body.online{padding-top:calc(56px + env(safe-area-inset-top,0px))}
 #app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
@@ -81,7 +83,7 @@ p{margin:0}
 .hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 #heroBoard{width:min(300px,82vw);display:block;overflow:visible;cursor:pointer;touch-action:manipulation}
 #heroBoard .tok{transition:transform .7s cubic-bezier(.4,1.5,.5,1)}
-#heroBoard .chalkfig{animation:breathe 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#heroBoard .chalkfig{animation:breathe 2.6s steps(5) infinite;transform-box:fill-box;transform-origin:center}
 @keyframes breathe{50%{opacity:.55}}
 .logo{font-size:clamp(52px,15vw,78px);display:flex;justify-content:center;align-items:baseline;line-height:.95;margin-top:2px}
 .logo span{display:inline-block;animation:drop .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*55ms)}
@@ -125,7 +127,13 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-family:var(--displa
 .story{padding:14px 16px 14px;font-size:16px}
 .story p{font-family:var(--type);font-size:15px;line-height:1.5}
 .story .who{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.boardwrap{position:relative;filter:drop-shadow(4px 6px 0 #0B1218)}
+.boardwrap{position:relative}
+/* The map is four sheets on top of each other: floor, shading, walls and furniture, then the people. Only the shading and the people change as you play. */
+.bd{position:relative;border-radius:8px;box-shadow:4px 6px 0 #0B1218}
+.bd svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.bd svg:first-child{position:relative;height:auto}
+.bd .bfix,.bd #board{will-change:transform}
+.bd #board{pointer-events:auto}
 #board{width:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:10px;overflow:visible}
 #board .cell{cursor:pointer}
 #board .tok{transform-box:fill-box;transform-origin:center}
@@ -139,10 +147,27 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-family:var(--displa
 @keyframes ripple{from{transform:scale(.3);opacity:.9}to{transform:scale(1.25);opacity:0}}
 #board .room-hl{animation:roomhl 1.1s ease-out forwards;pointer-events:none}
 @keyframes roomhl{0%{opacity:.75}100%{opacity:0}}
+/* the map and the line-up stay in view while you scroll through the clues, when the screen is tall enough for both */
+.desk{display:flex;flex-direction:column;gap:9px}
+@media (min-height:700px) and (max-width:480px),(min-height:960px){
+  .desk{position:sticky;top:0;z-index:12;margin:0 -14px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 9px;background:var(--desk);border-radius:0 0 20px 20px;box-shadow:0 14px 16px -12px rgba(0,0,0,.65)}
+  body.online .desk{top:calc(46px + env(safe-area-inset-top,0px));padding-top:8px}
+}
+.desk .tray{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.desk .chip{flex-direction:column;gap:0;padding:3px 0 4px;border-radius:12px;font-size:11px;line-height:1.15;min-width:0;letter-spacing:-.01em}
+.desk .chip svg{width:100%;max-width:38px;height:auto;aspect-ratio:1}
+.desk .chip span{max-width:100%;overflow:hidden;white-space:nowrap}
+.desk .chip .long{font-size:9.5px;letter-spacing:-.03em;line-height:12.6px}
+.desk .compass{top:-7px}
+.desk .status{font-size:14px;line-height:1.3;min-height:1.3em}
+.desk .chip.victim span{color:#FF9C93}.desk .chip.victim.sel span{color:inherit}
+.desk .chip.sel{transform:translateY(-4px) rotate(-2deg) scale(1.06)}
+.nb{white-space:nowrap}
+.rn{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#FFF8EA;border:1.8px solid var(--ink);font:normal 800 10.5px/1 var(--display);color:var(--ink);vertical-align:1px;margin-left:3px}
 .compass{position:absolute;right:-6px;top:-14px;width:38px;height:38px;background:var(--manila);border-radius:50%;box-shadow:2px 3px 0 #0B1218;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:12px;color:var(--ink);z-index:2;pointer-events:none}
 .compass svg{width:30px;height:30px}
-.legend{display:flex;flex-wrap:wrap;gap:6px}
-.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px 3px 4px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:5px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 9px 2px 4px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);cursor:pointer}
 .legend i{width:16px;height:16px;border-radius:5px;display:inline-block;border:2px solid var(--ink)}
 .tray{display:flex;flex-wrap:wrap;gap:8px}
 .chip{appearance:none;font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:999px;border:2px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:14px;transition:transform .15s,background .2s,opacity .2s}
@@ -151,8 +176,8 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-family:var(--displa
 .chip.placed{opacity:.5}
 .chip.placed.sel{opacity:1}
 .chip.locked{opacity:.4;cursor:default}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tool{appearance:none;font:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:14px}
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tool{appearance:none;font:inherit;cursor:pointer;display:inline-flex;gap:5px;align-items:center;justify-content:center;flex:1 1 auto;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:14px;white-space:nowrap}
 .tool.on{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
 .tool:disabled{opacity:.4;cursor:default}
 .tool b{font-family:var(--display);font-size:17px}
@@ -222,8 +247,6 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-family:var(--displa
 .objs div small{font-weight:500;color:var(--ink-soft);font-size:12px}
 .objs svg{width:42px;height:42px}
 .dot{width:120px;cursor:pointer;touch-action:manipulation}
-.dot .lid{transform-box:fill-box;transform-origin:50% 0;animation:blink 4.8s infinite}
-@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
 .dot .look{transition:transform .18s ease-out}
 .dot.jump{animation:jumpy .55s cubic-bezier(.3,1.5,.5,1)}
 @keyframes jumpy{35%{transform:translateY(-16px) rotate(-6deg)}70%{transform:translateY(0) scale(1.05,.95)}}
@@ -679,12 +702,13 @@ function hashSeed(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeA
 
 /* ---------- clue text ---------- */
 function nm(P,p){const c=CHARS[P.people[p].ci].col;return `<b style="--hl:${c}99">${esc(P.people[p].first)}</b>`;}
-function rm(P,k){return `the ${esc(P.roomNames[k])}`;}
+/* a room by name with the number it has on the map, and the full stop kept beside it */
+function rm(P,k){const i=roomOrder(P).indexOf(k)+1,w=esc(P.roomNames[k]).split(' '),last=w.pop();return `the ${w.map(x=>x+' ').join('')}<span class="nb">${last}<i class="rn" title="Room ${i} on the map">${i}</i>.</span>`;}
 function clueText(P,cl){
   const a=cl.p!=null?nm(P,cl.p):'',b=cl.q!=null?nm(P,cl.q):'',on=OBJ_NAMES[cl.o];
   switch(cl.t){
-    case 'in':return `${a} was in ${rm(P,cl.room)}.`;
-    case 'notin':return `${a} was not in ${rm(P,cl.room)}.`;
+    case 'in':return `${a} was in ${rm(P,cl.room)}`;
+    case 'notin':return `${a} was not in ${rm(P,cl.room)}`;
     case 'on':return cl.o==='chair'?`${a} was sitting on a chair.`:cl.o==='sofa'?`${a} was lounging on a sofa.`:cl.o==='bed'?`${a} was lying on a bed.`:cl.o==='rug'?`${a} was standing on a rug.`:cl.o==='bench'?`${a} was sitting on a bench.`:`${a} was standing in a flower bed.`;
     case 'by':return `${a} was right next to a ${on}.`;
     case 'win':return `${a} was by a window.`;
@@ -699,8 +723,8 @@ function clueText(P,cl){
     case 'west':return `${a} was somewhere west of ${b}.`;
     case 'diag':return `${a} was diagonally next to ${b}.`;
     case 'alone':return `${a} was the only person in their room.`;
-    case 'empty':return `Nobody was in ${rm(P,cl.room)}.`;
-    case 'count':return `Exactly ${WORDS[cl.k]} people were in ${rm(P,cl.room)}.`;
+    case 'empty':return `Nobody was in ${rm(P,cl.room)}`;
+    case 'count':return `Exactly ${WORDS[cl.k]} people were in ${rm(P,cl.room)}`;
   }
   return '';
 }
@@ -709,13 +733,18 @@ const cluePeople=cl=>[cl.p,cl.q].filter(x=>x!=null);
 const CELL=100;
 function roomTint(P,k){const kd=P.kind[k];if(kd==='out')return '#B9DE9A';if(kd==='carpet')return CARPET_TINTS[k%CARPET_TINTS.length];return ROOM_TINTS[k%ROOM_TINTS.length];}
 function roomOrder(P){const seen=[];P.room.forEach(k=>{if(!seen.includes(k))seen.push(k);});return seen;} // rooms numbered in reading order
+const sheet=(P,cls,inner,attrs='aria-hidden="true"')=>`<svg class="${cls}" viewBox="-14 -14 ${P.n*CELL+28} ${P.n*CELL+28}" ${attrs}>${inner}</svg>`;
+/* where a piece of furniture sits in its square: shrunk into the corner once someone stands there */
+const furnAt=(P,c,taken)=>{const x=(c%P.n)*CELL,y=Math.floor(c/P.n)*CELL;return taken?`translate(${x+54} ${y+56}) scale(.44)`:`translate(${x+9} ${y+9}) scale(.82)`;};
+const taken=(S,o)=>new Set((o.pos||S.pos).filter(c=>c>=0));
 function boardSVG(P,S,o={}){
-  const n=P.n,W=n*CELL,num={};roomOrder(P).forEach((k,i)=>num[k]=i+1);
-  const pos=o.pos||S.pos,occ=new Map();pos.forEach((c,p)=>{if(c>=0)occ.set(c,p);});
-  const rowsU=new Set(),colsU=new Set();pos.forEach(c=>{if(c>=0){rowsU.add(Math.floor(c/n));colsU.add(c%n);}});
-  const clash=new Set();pos.forEach((c,p)=>{if(c<0)return;pos.forEach((d,q)=>{if(q!==p&&d>=0&&(Math.floor(c/n)===Math.floor(d/n)||c%n===d%n)){clash.add(p);}});});
-  let s=`<svg id="board" viewBox="-14 -14 ${W+28} ${W+28}" role="img" aria-label="Floor plan, ${n} by ${n}">
-  <defs><pattern id="carpet" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="none"/><path d="M0 0 V14" stroke="rgba(255,255,255,.22)" stroke-width="5"/></pattern>
+  return `<div class="bd">${sheet(P,'bfloor',floorG(P))}${sheet(P,'bshade',shadeG(P,S,o))}${sheet(P,'bfix',fixedG(P,taken(S,o)))}${sheet(P,'bpeople',peopleG(P,S,o),`id="board" role="img" aria-label="Floor plan, ${P.n} by ${P.n}"`)}</div>`;}
+/* after a move: redo the shading and the people, nudge any furniture that gained or lost a visitor, leave the rest alone */
+function boardUpdate(bd,P,S,o){const t=taken(S,o);bd.querySelector('.bshade').innerHTML=shadeG(P,S,o);bd.querySelector('.bpeople').innerHTML=peopleG(P,S,o);
+  bd.querySelectorAll('.furn').forEach(g=>{const c=+g.dataset.c,v=furnAt(P,c,t.has(c));if(g.getAttribute('transform')!==v)g.setAttribute('transform',v);});}
+function floorG(P){
+  const n=P.n,W=n*CELL;
+  let s=`<defs><pattern id="carpet" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="none"/><path d="M0 0 V14" stroke="rgba(255,255,255,.22)" stroke-width="5"/></pattern>
   <pattern id="grass" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M10 20 l3 -8 l3 8 M33 42 l3 -8 l3 8 M38 12 l2 -6 l2 6" fill="none" stroke="#6FAE55" stroke-width="2.5" stroke-linecap="round"/></pattern>
   <pattern id="blk" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V18" stroke="rgba(21,32,42,.55)" stroke-width="6"/></pattern>
   <pattern id="boards" width="100" height="25" patternUnits="userSpaceOnUse"><path d="M0 24.5 H100 M40 0 V25" stroke="rgba(42,31,26,.07)" stroke-width="2"/></pattern></defs>
@@ -723,9 +752,15 @@ function boardSVG(P,S,o={}){
   for(let c=0;c<n*n;c++){const x=(c%n)*CELL,y=Math.floor(c/n)*CELL,k=P.room[c],kd=P.kind[k];
     s+=`<rect x="${x}" y="${y}" width="${CELL+.5}" height="${CELL+.5}" fill="${roomTint(P,k)}"/>`;
     s+=`<rect x="${x}" y="${y}" width="${CELL+.5}" height="${CELL+.5}" fill="url(#${kd==='out'?'grass':kd==='carpet'?'carpet':'boards'})"/>`;}
+  return s;}
+function shadeG(P,S,o){const n=P.n;let s='';
+  const pos=o.pos||S.pos,occ=new Map();pos.forEach((c,p)=>{if(c>=0)occ.set(c,p);});
+  const rowsU=new Set(),colsU=new Set();pos.forEach(c=>{if(c>=0){rowsU.add(Math.floor(c/n));colsU.add(c%n);}});
   // helper: shade the free cells in rows and columns someone already stands in
   if(o.helper!==false){let sh='';for(let c=0;c<n*n;c++){if(occ.has(c))continue;if(rowsU.has(Math.floor(c/n))||colsU.has(c%n))sh+=`<rect x="${(c%n)*CELL}" y="${Math.floor(c/n)*CELL}" width="${CELL}" height="${CELL}"/>`;}
     s+=`<g fill="rgba(21,32,42,.5)">${sh}</g><g fill="url(#blk)">${sh}</g>`;}
+  return s;}
+function fixedG(P,occ){const n=P.n,W=n*CELL,num={};roomOrder(P).forEach((k,i)=>num[k]=i+1);let s='';
   // thin cell lines
   let g='';for(let i=1;i<n;i++){g+=`M${i*CELL} 0 V${W} M0 ${i*CELL} H${W} `;}
   s+=`<path d="${g}" stroke="rgba(42,31,26,.18)" stroke-width="1.5" stroke-dasharray="4 6"/>`;
@@ -744,17 +779,19 @@ function boardSVG(P,S,o={}){
     if(w&1)wn+=`<rect x="${x+22}" y="${y-5}" width="56" height="10" rx="2"/>`;if(w&4)wn+=`<rect x="${x+22}" y="${y+CELL-5}" width="56" height="10" rx="2"/>`;
     if(w&8)wn+=`<rect x="${x-5}" y="${y+22}" width="10" height="56" rx="2"/>`;if(w&2)wn+=`<rect x="${x+CELL-5}" y="${y+22}" width="10" height="56" rx="2"/>`;}
   s+=`<g fill="#9FD8F7" stroke="${INK}" stroke-width="3">${wn}</g>`;
+  // furniture
+  for(let c=0;c<n*n;c++){const ob=P.obj[c];if(ob)s+=`<g class="furn" data-c="${c}" transform="${furnAt(P,c,occ.has(c))}"><g filter="url(#wob)">${objG(ob)}</g></g>`;}
+  // room numbers
+  roomOrder(P).forEach(k=>{const c=P.room.indexOf(k),x=(c%n)*CELL,y=Math.floor(c/n)*CELL;s+=`<g class="rno"><circle cx="${x+17}" cy="${y+17}" r="13" fill="#FFF8EA" stroke="${INK}" stroke-width="2.5"/><text x="${x+17}" y="${y+23}" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="800" font-size="17" fill="${INK}">${num[k]}</text></g>`;});
+  return s;}
+function peopleG(P,S,o){const n=P.n,W=n*CELL;let s='';
+  const pos=o.pos||S.pos,occ=new Map();pos.forEach((c,p)=>{if(c>=0)occ.set(c,p);});
+  const clash=new Set();pos.forEach((c,p)=>{if(c<0)return;pos.forEach((d,q)=>{if(q!==p&&d>=0&&(Math.floor(c/n)===Math.floor(d/n)||c%n===d%n)){clash.add(p);}});});
   // marks
   if(S.marks)S.marks.forEach((m,c)=>{if(m&&!occ.has(c)&&!ENGINE.BLOCK.has(P.obj[c])){const x=(c%n)*CELL,y=Math.floor(c/n)*CELL;s+=`<path d="M${x+32} ${y+32} L${x+68} ${y+68} M${x+68} ${y+32} L${x+32} ${y+68}" stroke="#B0473F" stroke-width="7" stroke-linecap="round" opacity=".75"/>`;}});
-  // furniture
-  for(let c=0;c<n*n;c++){const ob=P.obj[c];if(!ob)continue;const x=(c%n)*CELL,y=Math.floor(c/n)*CELL;
-    if(occ.has(c))s+=`<g transform="translate(${x+54} ${y+56}) scale(.44)" opacity=".95"><g filter="url(#wob)">${objG(ob)}</g></g>`;
-    else s+=`<g transform="translate(${x+9} ${y+9}) scale(.82)"><g filter="url(#wob)">${objG(ob)}</g></g>`;}
   // a line along each placed person's row and column, so it's clear nobody else fits there
   if(o.helper!==false){let ln='';pos.forEach(c=>{if(c<0)return;const x=(c%n)*CELL+50,y=Math.floor(c/n)*CELL+50;ln+=`M0 ${y} H${W} M${x} 0 V${W} `;});
     if(ln)s+=`<path d="${ln}" stroke="rgba(21,32,42,.45)" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/>`;}
-  // room numbers
-  roomOrder(P).forEach(k=>{const c=P.room.indexOf(k),x=(c%n)*CELL,y=Math.floor(c/n)*CELL;s+=`<g class="rno"><circle cx="${x+17}" cy="${y+17}" r="13" fill="#FFF8EA" stroke="${INK}" stroke-width="2.5"/><text x="${x+17}" y="${y+23}" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="800" font-size="17" fill="${INK}">${num[k]}</text></g>`;});
   if(o.hl!=null){P.room.forEach((k,c)=>{if(k===o.hl)s+=`<rect class="room-hl" x="${(c%n)*CELL}" y="${Math.floor(c/n)*CELL}" width="${CELL}" height="${CELL}" fill="#FFD23F"/>`;});}
   // pencilled-in maybes: small faded faces in a 3x3 grid inside the square
   const V=n-1;
@@ -768,8 +805,7 @@ function boardSVG(P,S,o={}){
     s+=`<g transform="translate(${x} ${y}) scale(.74)"><g class="${cls}">${clash.has(p)?`<circle class="ring" r="50" fill="none" stroke="${INK}"/>`:''}${charG(P.people[p].ci,{chalk:p===V,mood:o.killer===p?'smug':o.solved&&p<V?'happy':undefined})}${lock?`<g transform="translate(30 32)"><circle r="12" fill="#FFD23F" stroke="${INK}" stroke-width="3"/><path d="M-4 -1 a4 4 0 1 1 6 3 l5 5" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`:''}</g></g>`;});
   if(o.ripple!=null){const c=o.ripple;s+=`<circle class="ripple" cx="${(c%n)*CELL+50}" cy="${Math.floor(c/n)*CELL+50}" r="46" fill="none" stroke="#FFD23F" stroke-width="8"/>`;}
   if(!o.static)for(let c=0;c<n*n;c++)s+=`<rect class="cell" data-c="${c}" x="${(c%n)*CELL}" y="${Math.floor(c/n)*CELL}" width="${CELL}" height="${CELL}" fill="transparent"/>`;
-  return s+'</svg>';
-}
+  return s;}
 function legendHTML(P){const num={};roomOrder(P).forEach((k,i)=>num[k]=i+1);
   return `<div class="legend">${roomOrder(P).map(k=>`<span data-k="${k}"><i style="background:${roomTint(P,k)}"></i>${num[k]} ${esc(P.roomNames[k])}${P.kind[k]==='carpet'?' <small>· carpet</small>':P.kind[k]==='out'?' <small>· outside</small>':''}</span>`).join('')}</div>`;}
 function storyHTML(P){const V=P.n-1,v=P.people[V];
@@ -784,20 +820,24 @@ function playCase(P,S,o){
   const n=P.n,V=n-1;if(!S.notes)S.notes=new Array(n*n).fill(0);let sel=-1,mode='place',undo=[],bad=[],fresh=-1,ripple=null,hl=null,lockTimer=null;
   show(`<div class="casebar"><button class="btn ghost small" id="back">‹ ${o.race?'Room':'Cases'}</button><div class="t"><h3>${esc(o.title)}</h3><div class="sub">${esc(o.sub||'')}</div></div><span class="clock" id="clock">0:00</span></div>
     ${o.race?'<div id="opp"></div>':''}
-    <details class="file story" ${S.storySeen?'':'open'}><summary class="type" style="cursor:pointer;font-size:14px;color:var(--ink-soft)">Case notes: ${esc(P.house)}</summary>${storyHTML(P)}</details>
-    <div class="boardwrap"><div id="bwrap"></div><div class="compass" aria-hidden="true"><svg viewBox="-20 -20 40 40"><path d="M0 -15 L5 0 L0 3 L-5 0Z" fill="#E0483F" stroke="${INK}" stroke-width="1.5"/><path d="M0 15 L5 0 L0 -3 L-5 0Z" fill="#fff" stroke="${INK}" stroke-width="1.5"/><text y="-9" x="9" font-size="9" font-weight="800" font-family="system-ui" fill="${INK}">N</text></svg></div></div>
-    ${legendHTML(P)}
-    <p class="status" id="status"></p>
+    <details class="file story" ${S.storySeen||S.pos.some(c=>c>=0)||Object.keys(stats()).length?'':'open'}><summary class="type" style="cursor:pointer;font-size:14px;color:var(--ink-soft)">Case notes: ${esc(P.house)}</summary>${storyHTML(P)}</details>
+    <div class="desk"><div class="boardwrap"><div id="bwrap"></div><div class="compass" aria-hidden="true"><svg viewBox="-20 -20 40 40"><path d="M0 -15 L5 0 L0 3 L-5 0Z" fill="#E0483F" stroke="${INK}" stroke-width="1.5"/><path d="M0 15 L5 0 L0 -3 L-5 0Z" fill="#fff" stroke="${INK}" stroke-width="1.5"/><text y="-9" x="9" font-size="9" font-weight="800" font-family="system-ui" fill="${INK}">N</text></svg></div></div>
     <div class="tray" id="tray"></div>
+    <p class="status" id="status"></p></div>
     <div class="tools"><button class="tool" id="note" aria-pressed="false"><b>✎</b> Pencil</button><button class="tool" id="mark" aria-pressed="false"><b>✕</b> Cross off</button><button class="tool" id="undo"><b>↶</b> Undo</button>${o.hints!==false?'<button class="tool" id="hint"><b>🔍</b> Hunch</button>':''}<button class="tool" id="clear">Clear</button></div>
-    <div class="accuse"><button class="btn red wide" id="accuse">Name the killer</button><p class="hint" id="ahint"></p></div>
+    ${legendHTML(P)}
     <section class="file clues tab" data-tab="Witness statements"><span class="pin"></span><h3>Clues <small>tap one to tick it off</small></h3><div id="clues"></div></section>
+    <div class="accuse"><button class="btn red wide" id="accuse">Name the killer</button><p class="hint" id="ahint"></p></div>
     <section class="file rules tab" data-tab="Rules" style="padding:16px"><ol style="margin-top:0">
       <li>Every person, the victim too, stands in their own row and their own column.</li>
       <li>Nobody can stand on a table, plant, bookcase, piano, clock, tree, pond or statue. Chairs, sofas, beds, rugs, benches and flower beds are fine.</li>
       <li>"Next to" means the square beside them, not diagonal. North is up the map.</li>
       <li>The killer is the one suspect alone in a room with the victim.</li></ol></section>`);
-  const bwrap=$('#bwrap'),status=$('#status');
+  const bwrap=$('#bwrap'),status=$('#status');bwrap.innerHTML=boardSVG(P,S,{});
+  $('#tray').innerHTML=P.people.map((pp,p)=>`<button class="chip${p===V?' victim':''}" data-p="${p}" aria-label="${esc(pp.first)}${p===V?', the victim':''}">${charSVG(pp.ci,{chalk:p===V})}<span${pp.first.length>5?` class="long"${pp.first.length>6?' style="font-size:8.6px"':''}`:''}>${esc(pp.first)}</span></button>`).join('');
+  $('#clues').innerHTML=P.clues.map((cl,i)=>`<button class="clue" data-i="${i}"><span class="no">${i+1}</span><span class="faces">${cluePeople(cl).map(p=>charSVG(P.people[p].ci,{chalk:p===V})).join('')}</span><span class="txt">${clueText(P,cl)}</span></button>`).join('')
+    +`<div class="clue rule"><span class="no">★</span><span class="txt">The killer was alone in a room with ${nm(P,V)}.</span></div>`;
+  const chips=[...document.querySelectorAll('#tray .chip')],notes=[...document.querySelectorAll('#clues .clue[data-i]')];
   on('#back','click',()=>{save();o.onBack();});
   on('details.story','toggle',e=>{S.storySeen=!e.target.open;save();});
   const save=()=>{if(!o.race&&!S.done)S.ms=o.clock();o.save&&o.save(S);};
@@ -806,10 +846,9 @@ function playCase(P,S,o){
   function cellInfo(c){const k=P.room[c],ob=P.obj[c],bits=[`<b>${esc(P.roomNames[k])}</b>${P.kind[k]==='carpet'?' (carpeted)':P.kind[k]==='out'?' (outside)':''}`];
     if(ob)bits.push(OBJ_SHORT[ob]+(ENGINE.BLOCK.has(ob)?', nobody can stand here':''));if(P.win[c])bits.push('by a window');return bits.join(' · ');}
   function draw(){
-    bwrap.innerHTML=boardSVG(P,S,{sel,fresh,ripple,hl});fresh=-1;ripple=null;hl=null;
-    $('#tray').innerHTML=P.people.map((pp,p)=>`<button class="chip${p===sel?' sel':''}${S.pos[p]>=0?' placed':''}${S.locked.includes(p)?' locked':''}" data-p="${p}" aria-pressed="${p===sel}">${charSVG(pp.ci,{chalk:p===V})}${esc(pp.first)}${p===V?' <small style="font-weight:500;opacity:.8">victim</small>':''}</button>`).join('');
-    $('#clues').innerHTML=P.clues.map((cl,i)=>`<button class="clue${S.struck[i]?' done':''}${bad.includes(i)?' bad':''}" data-i="${i}"><span class="no">${i+1}</span><span class="faces">${cluePeople(cl).map(p=>charSVG(P.people[p].ci,{chalk:p===V})).join('')}</span><span class="txt">${clueText(P,cl)}</span></button>`).join('')
-      +`<div class="clue rule"><span class="no">★</span><span class="txt">The killer was alone in a room with ${nm(P,V)}.</span></div>`;
+    boardUpdate(bwrap.firstChild,P,S,{sel,fresh,ripple,hl});fresh=-1;ripple=null;hl=null;
+    chips.forEach((b,p)=>{b.classList.toggle('sel',p===sel);b.classList.toggle('placed',S.pos[p]>=0);b.classList.toggle('locked',S.locked.includes(p));b.setAttribute('aria-pressed',p===sel);});
+    notes.forEach((b,i)=>{b.classList.toggle('done',!!S.struck[i]);b.classList.toggle('bad',bad.includes(i));});
     const placed=S.pos.filter(c=>c>=0).length,lockLeft=o.lockUntil?o.lockUntil()-Date.now():0;
     const acc=$('#accuse');acc.disabled=placed<n||S.done||lockLeft>0;
     $('#ahint').textContent=lockLeft>0?`Wrong accusation. You can accuse again in ${Math.ceil(lockLeft/1000)}s.`:placed<n?`${placed} of ${n} placed. Place everyone, then accuse.`:'Everyone is placed. Who did it?';
@@ -1220,7 +1259,7 @@ home=function(){homeBase();if(!NET.active)return;NET.away=true;NET.ctrl=null;con
    Phones can keep an old copy of the page for a while. On opening (and on coming back to the app) it fetches the page
    fresh and compares build stamps. Straight after opening it just reloads; later it offers a button, so nobody is
    pulled out of a case. Everything is saved, so a reload never loses progress. */
-const BUILD='2026-11-16f';
+const BUILD='2026-12-23a';
 let updShown=false;
 async function checkUpdate(boot){
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);
@@ -1235,6 +1274,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.__mdk={ENGINE,genCase,dress,NET,CHARS,freshState,samePos};
 if(!bootOnline())home();
 })();
+</script>
+<script>
+/* keep the games on the phone: they open straight away, and the solo ones work with no signal */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

@@ -12,10 +12,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IM+Fell+English:ital@0;1&display=swap">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
+/* glide between the games and the front page where the browser can */
+@view-transition{navigation:auto}
 /* Look: a torchlit stone dungeon at night. Indigo stone, warm torchlight that follows your finger, drifting embers,
    storybook narration in an old printed face, and chunky Dapple-style blob monsters with faces. */
 :root{
@@ -30,9 +30,17 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{margin:0;color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden;background:var(--stone);
+html{overflow-x:clip}
+body{margin:0;color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:clip;background:var(--stone);
   padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
-#torch{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* The torchlight is one soft picture that slides after your finger, and the embers are plain CSS: the phone's graphics chip moves both, so they cost next to nothing. */
+#torch{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict;color:var(--torch);transition:color .6s}
+#torch .glow{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;transition:transform .7s cubic-bezier(.2,.7,.3,1);will-change:transform}
+#torch .glow i{position:absolute;inset:0;background:radial-gradient(closest-side,currentColor,transparent);opacity:.16;animation:gutter 1.9s ease-in-out infinite}
+@keyframes gutter{0%,100%{opacity:.16}22%{opacity:.13}35%{opacity:.17}58%{opacity:.14}74%{opacity:.175}}
+#torch .em{position:absolute;left:var(--x);bottom:-8px;width:var(--d);height:var(--d);border-radius:50%;background:currentColor;opacity:0;animation:ember var(--t) linear var(--w) infinite}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}6%{opacity:.7}50%{transform:translate(var(--s),-45vh)}100%{transform:translate(0,-92vh);opacity:0}}
+body.away *{animation-play-state:paused!important}
 #app{position:relative;z-index:1;max-width:520px;margin:0 auto}
 .back{position:relative;z-index:1;text-align:center;margin:26px 0 0;font-size:15px}
 .back a{color:var(--soft);text-underline-offset:4px}
@@ -56,7 +64,6 @@ h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @keyframes shake{20%{transform:translateX(-9px) rotate(-3deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes flick{0%,100%{opacity:1}45%{opacity:.86}60%{opacity:.95}}
 .in{animation:rise .45s cubic-bezier(.3,1.3,.5,1) both}
 
@@ -107,7 +114,7 @@ details.help p{margin:8px 0 0;font-size:15px;color:var(--soft)}
 .stack{display:flex;flex-direction:column;gap:12px}
 
 /* run */
-.hud{position:relative;top:calc(4px + env(safe-area-inset-top,0px));z-index:5;background:rgba(22,18,42,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid var(--line);border-radius:18px;padding:8px 10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.hud{position:relative;top:calc(4px + env(safe-area-inset-top,0px));z-index:5;background:rgba(22,18,42,.94);border:2px solid var(--line);border-radius:18px;padding:8px 10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .hud .r1{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .pips{display:flex;gap:5px;align-items:center}
 .pip{width:13px;height:13px;border-radius:50%;background:var(--surface2);border:2px solid var(--line)}
@@ -119,7 +126,7 @@ details.help p{margin:8px 0 0;font-size:15px;color:var(--soft)}
 .hpbar i{position:absolute;inset:0;width:100%;background:linear-gradient(#7CF0B6,#33B979);transform-origin:left;transition:transform .35s ease-out}
 .hpbar i.lag{background:#FFE1A8;transition:transform .9s .25s ease-out}
 .hpbar.low i:not(.lag){background:linear-gradient(#FF8D8D,#D93C4B)}
-.hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;line-height:14px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
 .mana{display:flex;gap:4px;align-items:center}
 .mana i{width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1B2240;border:2px solid var(--mana)}
 .mana i.on{background:radial-gradient(circle at 40% 40%,#D6ECFF,var(--mana));box-shadow:0 0 8px var(--mana)}
@@ -150,15 +157,29 @@ details.help p{margin:8px 0 0;font-size:15px;color:var(--soft)}
 .intent b{font-size:24px;line-height:1.1}
 .intent span{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
 .intent small{font-family:var(--display);font-size:20px;font-weight:800;line-height:1.05}
-.foe{height:116px;display:grid;place-items:center;position:relative}
-.foe .mon{width:122px;height:122px;animation:bob 2.2s ease-in-out infinite}
-.foe .mon.boss{width:140px;height:140px}
+.foe{--m:clamp(118px,calc(100svh - 646px),232px);height:var(--m);display:grid;place-items:center;position:relative}
+.foe .mon{width:var(--m);height:var(--m);animation:bob 2.2s ease-in-out infinite;will-change:transform;position:relative;z-index:1;margin-bottom:-6px}
+.foe .mon.boss{width:calc(var(--m)*1.14);height:calc(var(--m)*1.14)}
+.foe .mon svg{display:block;width:100%;height:100%}
+/* the room behind the foe: brick courses, a flagstone floor and a torch on each wall */
+.stage{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.stage::before{content:"";position:absolute;inset:0 0 34%;opacity:.5;background:linear-gradient(rgba(0,0,0,.34) 2px,transparent 2px) 0 0/100% 24px,linear-gradient(90deg,rgba(0,0,0,.3) 2px,transparent 2px) 0 0/58px 48px,linear-gradient(90deg,rgba(0,0,0,.3) 2px,transparent 2px) 29px 24px/58px 48px;
+  -webkit-mask:linear-gradient(transparent 12%,#000 60%);mask:linear-gradient(transparent 12%,#000 60%)}
+.stage::after{content:"";position:absolute;left:-30%;right:-30%;bottom:0;height:34%;background:radial-gradient(50% 90% at 50% 8%,var(--glow),transparent),repeating-linear-gradient(90deg,rgba(0,0,0,.3) 0 2px,transparent 2px 64px),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.25));transform:perspective(220px) rotateX(38deg);transform-origin:50% 0;border-top:3px solid rgba(0,0,0,.4)}
+.sconce{position:absolute;bottom:42%;width:8px;height:26px;border-radius:3px;background:#5B3A22;border:2px solid var(--ink)}
+.sconce::before{content:"";position:absolute;left:50%;top:-6px;width:110px;height:110px;margin:-58px 0 0 -55px;background:radial-gradient(closest-side,rgba(255,181,71,.34),transparent);animation:flick 1.7s infinite}
+.sconce::after{content:"";position:absolute;left:-5px;top:-19px;width:14px;height:20px;background:radial-gradient(circle at 50% 75%,#FFF1B0 0 22%,#FFB547 45%,#FF6B3D);border:2px solid var(--ink);border-radius:50% 50% 50% 50%/70% 70% 34% 34%;transform-origin:50% 100%;animation:lick .5s ease-in-out infinite alternate}
+.sconce.l{left:16px}.sconce.r{right:16px}.sconce.r::after,.sconce.r::before{animation-delay:-.27s}
+@keyframes lick{0%{transform:scale(.92,1.08) rotate(-3deg)}50%{transform:scale(1.08,.94)}100%{transform:scale(.96,1.06) rotate(4deg)}}
+.arena>:not(.stage){position:relative;z-index:1}
+.arena>.float{position:absolute;z-index:6}
+.fx{position:absolute;left:0;top:0;z-index:5;pointer-events:none;will-change:transform,opacity}
 .foe.hit .mon{animation:shake .4s}
 .foe.hit .mon svg{filter:brightness(2.2) saturate(.2)}
 .foe.die .mon{transition:transform .6s cubic-bezier(.5,0,.8,.4),opacity .6s;transform:scale(.2) rotate(30deg) translateY(40px);opacity:0;animation:none}
 .foe.atk .mon{animation:none;transition:transform .16s;transform:scale(1.18) translateY(14px)}
-.foe .mon .ey{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
-.foe .mon .ey:nth-child(2){animation-delay:.08s}
+.foe .mon .ey{transform-box:fill-box;transform-origin:center}
+.foe .mon.wink .ey{transform:scaleY(.1)}
 .ehp{margin-top:2px}
 .ehp .hpbar i:not(.lag){background:linear-gradient(#FF8D8D,#D93C4B)}
 .block{position:absolute;right:8px;top:-4px;font-weight:800;font-size:13px;background:#9FB3D9;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:0 7px;animation:pop .3s}
@@ -208,7 +229,7 @@ body.hurt::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:non
 .typed .cur{display:inline-block;width:.5em;animation:flick .6s infinite;color:var(--torch)}
 
 /* loot */
-.lootwrap{position:relative;display:grid;place-items:center;min-height:200px}
+.lootwrap{position:relative;display:grid;place-items:center;min-height:max(200px,34svh)}
 .rays{position:absolute;width:420px;height:420px;left:50%;top:50%;margin:-210px 0 0 -210px;background:repeating-conic-gradient(from 0deg,var(--rc) 0 8deg,transparent 8deg 24deg);border-radius:50%;
   -webkit-mask:radial-gradient(circle,#000 0,transparent 66%);mask:radial-gradient(circle,#000 0,transparent 66%);opacity:0;animation:rays 9s linear infinite;transition:opacity .6s}
 .rays.on{opacity:.45}
@@ -256,7 +277,7 @@ body.hurt::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:non
 </style>
 </head>
 <body>
-<canvas id="torch" aria-hidden="true"></canvas>
+<div id="torch" aria-hidden="true"><div class="glow"><i></i></div></div>
 <main id="app" aria-live="polite"></main>
 <p class="back"><a href="../">‹ All games on Dapple</a></p>
 <script>
@@ -448,6 +469,24 @@ function setBar(id,cur,max){const el=document.getElementById(id);if(!el)return;c
 function floatAt(el,txt,col,crit){if(!el)return;const host=el.closest('.arena')||el.closest('.me')||app;const hr=host.getBoundingClientRect(),r=el.getBoundingClientRect();
   const f=document.createElement('div');f.className='float'+(crit?' crit':'');f.textContent=txt;f.style.color=col||'#fff';
   f.style.left=(r.left-hr.left+r.width/2+rnd(-24,24))+'px';f.style.top=(r.top-hr.top+r.height*.3)+'px';if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(f);setTimeout(()=>f.remove(),1100);}
+/* Attack effects: a handful of short-lived shapes moved by the browser's own animator, gone as soon as they finish. */
+function fx(kind){const ar=$('.arena'),m=$('#foe .mon');if(STILL||!ar||!m||!m.animate||window.DLV_FAST)return Promise.resolve();
+  const A=ar.getBoundingClientRect(),M=m.getBoundingClientRect(),cx=M.left-A.left+M.width/2,cy=M.top-A.top+M.height*.52,H=A.height,z=M.width/120;
+  const bit=(css,frames,ms,delay=0,ease='ease-out')=>{const d=document.createElement('i');d.className='fx';d.style.cssText=css;ar.appendChild(d);const an=d.animate(frames,{duration:ms,delay,easing:ease,fill:'both'});an.onfinish=()=>d.remove();return an.finished;};
+  const at=(x,y,more='')=>`translate(${x}px,${y}px) ${more}`;
+  const burst=(n,cols,shape,ms=520,far=80)=>{for(let i=0;i<n;i++){const a=R()*6.28,q=rnd(.35,1)*far*z,s=rnd(5,12)*z;bit(`width:${s}px;height:${s}px;margin:${-s/2}px;background:${pick(cols)};${shape}`,[{transform:at(cx,cy,'scale(1)'),opacity:1},{transform:at(cx+Math.cos(a)*q,cy+Math.sin(a)*q*.8+(shape.includes('clip')?26*z:0),`rotate(${ri(-200,200)}deg) scale(.2)`),opacity:0}],ms*rnd(.7,1.15));}};
+  if(kind==='atk'||kind==='twin'){const s=170*z,tw=kind==='twin'?-1:1;bit(`width:${s}px;height:${s*.3}px;margin:${-s*.15}px ${-s/2}px;border-radius:50%;border-bottom:${9*z}px solid #fff`,[{transform:at(cx-46*z*tw,cy-40*z,`rotate(${38*tw}deg) scaleX(.1)`),opacity:0},{transform:at(cx,cy,`rotate(${38*tw}deg) scaleX(1)`),opacity:1,offset:.45},{transform:at(cx+30*z*tw,cy+26*z,`rotate(${38*tw}deg) scaleX(.7)`),opacity:0}],260);
+    setTimeout(()=>burst(7,['#fff','#FFE1A8'],'border-radius:2px',380,70),110);return sleep(110);}
+  if(kind==='fire'){const s=34*z;bit(`width:${s}px;height:${s}px;margin:${-s/2}px;border-radius:50%;background:radial-gradient(circle,#FFF6C8 0 25%,#FFB547 50%,#FF6B3D 75%,transparent);box-shadow:0 0 ${26*z}px #FF8A3D`,[{transform:at(cx*.5,H+20,'scale(.6)')},{transform:at(cx,cy,'scale(1.25)')}],250,0,'ease-in');
+    setTimeout(()=>{burst(15,['#FFF1B0','#FFB547','#FF6B3D','#FF5F3D'],'border-radius:50%',620,92);const g=150*z;bit(`width:${g}px;height:${g}px;margin:${-g/2}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,181,71,.8),transparent)`,[{transform:at(cx,cy,'scale(.3)'),opacity:1},{transform:at(cx,cy,'scale(1.4)'),opacity:0}],420);},240);return sleep(250);}
+  if(kind==='frost'){for(let i=-1;i<2;i++)bit(`width:${14*z}px;height:${62*z}px;margin:${-31*z}px ${-7*z}px;background:linear-gradient(#fff,#9FD8FF 40%,#5CB4FF);clip-path:polygon(50% 0,100% 40%,60% 100%,40% 100%,0 40%)`,[{transform:at(cx+i*90*z,H+30,`rotate(${-i*26}deg)`),opacity:.6},{transform:at(cx+i*14*z,cy+8*z,`rotate(${-i*14}deg)`),opacity:1}],210,(i+1)*45,'ease-in');
+    setTimeout(()=>burst(13,['#fff','#CFEFFF','#8FD0FF'],'clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)',600,86),250);return sleep(250);}
+  if(kind==='dust')burst(16,['#B8AFD2','#8A7FB0','#fff'],'border-radius:50%',700,96);
+  if(kind==='gold')for(let i=0;i<9;i++){const x=cx+rnd(-70,70)*z;bit(`width:${13*z}px;height:${13*z}px;margin:${-6*z}px;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(circle at 35% 35%,#FFF1B0,#F2B53A 60%,#B9781C)`,[{transform:at(cx,cy,'scale(.4)'),opacity:1},{transform:at((cx+x)/2,cy-70*z,'scale(1.1)'),offset:.4,opacity:1},{transform:at(x,cy+58*z,'scale(1)'),opacity:1,offset:.85},{transform:at(x,cy+58*z,'scale(.6)'),opacity:0}],820,i*25);}
+  return Promise.resolve();}
+/* sparkles rising off your own character when you heal or raise your guard */
+function selfFx(cols){const me=$('#me'),av=$('#me .av');if(STILL||!me||!av||!av.animate||window.DLV_FAST)return;const A=me.getBoundingClientRect(),V=av.getBoundingClientRect();me.style.position='relative';
+  for(let i=0;i<9;i++){const d=document.createElement('i'),s=rnd(4,9),x=V.left-A.left+rnd(0,V.width),y=V.bottom-A.top-6;d.className='fx';d.style.cssText=`width:${s}px;height:${s}px;border-radius:50%;background:${pick(cols)}`;me.appendChild(d);d.animate([{transform:`translate(${x}px,${y}px)`,opacity:0},{opacity:1,offset:.25},{transform:`translate(${x+rnd(-10,10)}px,${y-rnd(36,62)}px) scale(.3)`,opacity:0}],{duration:rnd(500,850),delay:i*35,fill:'both'}).onfinish=()=>d.remove();}}
 function hurtFlash(){if(STILL)return;document.body.classList.remove('hurt');void document.body.offsetWidth;document.body.classList.add('hurt');setTimeout(()=>document.body.classList.remove('hurt'),520);}
 function quake(){if(STILL)return;app.classList.remove('quake');void app.offsetWidth;app.classList.add('quake');}
 function itemCard(it,cmp){const c=RAR[it.r].c;let li='';
@@ -640,6 +679,7 @@ function elemMul(f,el){const d=FOES[f.key];return d.weak===el?1.5:d.res===el?.6:
 function predict(kind){const f=S.run.fight,hs=HS();const base=kind==='atk'?hs.atk:kind==='fire'?hs.mag*1.7:hs.mag*1;const el=kind==='atk'?'phys':kind;return Math.max(1,Math.round(base*elemMul(f,el)*(f.pweak?.6:1)*(f.intent==='stag'?1.3:1)));}
 function fightScene(){const r=S.run,f=r.fight,d=FOES[f.key],b=biomeOf(r),hs=HS();
   app.innerHTML=hud()+`<div class="arena" style="--b1:${b.b1};--b2:${b.b2};--glow:${b.glow}">
+    <div class="stage" aria-hidden="true"><i class="sconce l"></i><i class="sconce r"></i></div>
     <div class="foeTop"><div style="min-width:0"><h2>${esc(f.name)}</h2><div class="tags">${f.kind==='elite'?'<span class="chip" style="color:#FF5F6D">Elite</span>':''}${f.kind==='boss'?'<span class="chip" style="color:#FF5F6D">Boss</span>':''}${d.weak?`<span class="chip">Weak ${ELEMIC[d.weak]}</span>`:''}${d.res?`<span class="chip">Resists ${ELEMIC[d.res]}</span>`:''}</div></div><div id="intent"></div></div>
     <div class="foe" id="foe"><div class="mon ${f.kind==='boss'?'boss':''}">${monSVG(d)}</div><span id="blk"></span></div>
     <div class="ehp">${hpBar(f.hp,f.max,'ehp')}</div><div class="status" id="est"></div></div>
@@ -688,14 +728,14 @@ async function act(a){if(busy)return;const r=S.run,f=r.fight;if(!f)return;const 
   const hitWith=(base,el,mult,col)=>{const crit=R()<hs.crit/100;let v=base*mult*rnd(.9,1.1)*elemMul(f,el)*weak*stagBonus*(crit?1.8:1);const dealt=dmgFoe(v,{crit,col});
     if(crit&&hs.gl.includes('critheal'))healMe(hs.hp*.08);if(hs.leech&&dealt)healMe(dealt*hs.leech/100);return{dealt,crit};};
   const spellCost=c=>{if(f.free){f.free=false;return;}f.mana-=c;};
-  if(a==='atk'){f.nAtk++;const{dealt,crit}=hitWith(hs.atk,'phys',1);say(`You strike for <i>${dealt}</i>${crit?', a critical hit':''}${elemMul(f,'phys')>1?'. It is weak to steel!':elemMul(f,'phys')<1?'. It shrugs off much of it.':'.'}`);
-    if(hs.gl.includes('twin')&&f.nAtk%3===0&&f.hp>0){await sleep(260);const t=hitWith(hs.atk,'phys',1);say(`Your Starforged weapon strikes again for <i>${t.dealt}</i>.`);}
+  if(a==='atk'){f.nAtk++;await fx('atk');const{dealt,crit}=hitWith(hs.atk,'phys',1);say(`You strike for <i>${dealt}</i>${crit?', a critical hit':''}${elemMul(f,'phys')>1?'. It is weak to steel!':elemMul(f,'phys')<1?'. It shrugs off much of it.':'.'}`);
+    if(hs.gl.includes('twin')&&f.nAtk%3===0&&f.hp>0){await sleep(260);await fx('twin');const t=hitWith(hs.atk,'phys',1);say(`Your Starforged weapon strikes again for <i>${t.dealt}</i>.`);}
     if(hs.burn&&f.hp>0&&R()<hs.burn/100){f.burn=Math.max(f.burn,2);f.burnD=Math.max(f.burnD,Math.round(hs.mag*.35+hs.atk*.15));say('Sparks catch. It is <i>scorched</i>.');}}
-  else if(a==='guard'){guarding=true;const g=1+(hs.gl.includes('tide')?1:0);f.mana=Math.min(hs.mana,f.mana+g);say(`You raise your guard${g>1?' and the tide fills your Mana':''}.`);}
-  else if(a==='fire'){spellCost(2);const{dealt}=hitWith(hs.mag,'fire',1.7,'#FFB547');f.burn=3;f.burnD=Math.max(1,Math.round(hs.mag*.35));say(`Your Firebolt hits for <i>${dealt}</i> and sets it alight${elemMul(f,'fire')>1?'. It hates fire!':elemMul(f,'fire')<1?'. It barely singes.':'.'}`);}
-  else if(a==='frost'){spellCost(1);const{dealt}=hitWith(hs.mag,'frost',1,'#9FD8FF');f.chill=1;say(`A Frost Lance for <i>${dealt}</i>. Its next blow will be half as strong.`);}
-  else if(a==='mend'){spellCost(2);const n=healMe(hs.mag*1.6+hs.hp*.08);say(`Warm light knits you back together. <i>+${n}</i> Health.`);}
-  else if(a==='pot'){r.pots--;const n=healMe(hs.hp*.4);say(`You gulp a potion. <i>+${n}</i> Health.`);}
+  else if(a==='guard'){guarding=true;selfFx(['#9FB3D9','#fff']);const g=1+(hs.gl.includes('tide')?1:0);f.mana=Math.min(hs.mana,f.mana+g);say(`You raise your guard${g>1?' and the tide fills your Mana':''}.`);}
+  else if(a==='fire'){spellCost(2);await fx('fire');const{dealt}=hitWith(hs.mag,'fire',1.7,'#FFB547');f.burn=3;f.burnD=Math.max(1,Math.round(hs.mag*.35));say(`Your Firebolt hits for <i>${dealt}</i> and sets it alight${elemMul(f,'fire')>1?'. It hates fire!':elemMul(f,'fire')<1?'. It barely singes.':'.'}`);}
+  else if(a==='frost'){spellCost(1);await fx('frost');const{dealt}=hitWith(hs.mag,'frost',1,'#9FD8FF');f.chill=1;say(`A Frost Lance for <i>${dealt}</i>. Its next blow will be half as strong.`);}
+  else if(a==='mend'){spellCost(2);selfFx(['#5EE0A0','#D6FFE9']);const n=healMe(hs.mag*1.6+hs.hp*.08);say(`Warm light knits you back together. <i>+${n}</i> Health.`);}
+  else if(a==='pot'){r.pots--;selfFx(['#FF8FB4','#FFD6E4']);const n=healMe(hs.hp*.4);say(`You gulp a potion. <i>+${n}</i> Health.`);}
   else if(a==='flee'){if(R()<fleeChance(f)){say('You turn and run, and it does not follow.');save();await sleep(700);busy=false;r.fight=null;afterRoom();toast('You got away');return;}say('You try to run, but it cuts you off!');}
   updFight();save();await sleep(420);
   if(f.hp<=0){await win();busy=false;return;}
@@ -724,8 +764,8 @@ async function enemyTurn(guarding){const r=S.run,f=r.fight,hs=HS(),n=f.name;cons
   else if(it==='enrage'){f.enr=1;f.atk*=1.3;f.hp=Math.min(f.max,f.hp+Math.round(f.max*.08));say(`${Th(n)} is <i>enraged</i>! It hits harder from now on.`);quake();}
   if(f.chill&&['hit','heavy','multi','poison','drain','curse'].includes(it))f.chill=0;
   updFight();save();await sleep(300);}
-async function win(){const r=S.run,f=r.fight;const foe=$('#foe');if(foe)foe.classList.add('die');say(`${Th(f.name)} ${pick(['crumples','collapses in a heap','bursts into dust','flops over'])}.`);
-  S.kills++;r.kills++;const mult=f.kind==='elite'?2:f.kind==='boss'?5:f.kind==='mimic'?3:1;const g=gld(mult);r.gold+=g;await sleep(700);
+async function win(){const r=S.run,f=r.fight;const foe=$('#foe');if(foe){foe.classList.add('die');fx('dust');}say(`${Th(f.name)} ${pick(['crumples','collapses in a heap','bursts into dust','flops over'])}.`);
+  S.kills++;r.kills++;const mult=f.kind==='elite'?2:f.kind==='boss'?5:f.kind==='mimic'?3:1;const g=gld(mult);r.gold+=g;fx('gold');await sleep(700);
   if(f.kind==='boss'){queueLoot(2,4,2,2);}else if(f.kind==='elite'){queueLoot(1,2,0,1);}else if(f.kind==='mimic'){queueLoot(2,2,0,1);}else if(R()<.65)queueLoot(1,0);
   toast(`+${g} gold`);r.fight=null;if(r.loot.length){r.phase='loot';r.after='after';save();render();}else afterRoom();}
 async function die(){const r=S.run;r.phase='dead';save();await sleep(500);render();}
@@ -778,22 +818,18 @@ function render(){closeSheet();const r=S.run;
   if(!r.doors)newFloor(false);r.phase='fork';fork();}
 
 /* ---------- torchlight ---------- */
-const cv=$('#torch'),cx=cv.getContext('2d');let W,H,dpr;const ptr={x:.5,y:.3,tx:.5,ty:.3};const embers=[];let tcol='#FFB547';
-function torchHue(c){tcol=c||'#FFB547';}
-function sz(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);}
-function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`;}
-function frame(t){cx.clearRect(0,0,W,H);ptr.x+=(ptr.tx-ptr.x)*.06;ptr.y+=(ptr.ty-ptr.y)*.06;const fl=1+Math.sin(t/90)*.03+Math.sin(t/37)*.02;
-  const px=ptr.x*W,py=ptr.y*H,g=cx.createRadialGradient(px,py,0,px,py,Math.max(W,H)*.55*fl);g.addColorStop(0,hexA(tcol,.16));g.addColorStop(.5,hexA(tcol,.05));g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  if(embers.length<26&&R()<.25)embers.push({x:R()*W,y:H+10,vx:rnd(-.3,.3),vy:rnd(-.5,-1.3),r:rnd(1,2.6),l:1});
-  for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.x+=e.vx+Math.sin(t/600+i)*.3;e.y+=e.vy;e.l-=.0025;cx.fillStyle=hexA(tcol,Math.max(0,e.l)*.7);cx.beginPath();cx.arc(e.x,e.y,e.r,0,7);cx.fill();if(e.y<-10||e.l<=0)embers.splice(i,1);}
-  if(!STILL)requestAnimationFrame(frame);}
-sz();addEventListener('resize',sz);requestAnimationFrame(frame);
-addEventListener('pointermove',e=>{ptr.tx=e.clientX/W;ptr.ty=e.clientY/H;},{passive:true});addEventListener('pointerdown',e=>{ptr.tx=e.clientX/W;ptr.ty=e.clientY/H;},{passive:true});
+const torch=$('#torch'),glow=torch.firstElementChild;
+function torchHue(c){torch.style.color=c||'';}
+if(!STILL){for(let i=0;i<16;i++){const e=document.createElement('i');e.className='em';e.style.cssText=`--x:${R()*100}%;--d:${rnd(2,5).toFixed(1)}px;--t:${rnd(9,17).toFixed(1)}s;--w:${-rnd(0,17).toFixed(1)}s;--s:${ri(-26,26)}px`;torch.appendChild(e);}
+  const aim=(x,y)=>{glow.style.transform=`translate(${Math.round(x-innerWidth/2)}px,${Math.round(y-innerHeight/2)}px)`;};aim(innerWidth/2,innerHeight*.3);
+  let aimed=0;addEventListener('pointermove',e=>{if(e.timeStamp-aimed>60){aimed=e.timeStamp;aim(e.clientX,e.clientY);}},{passive:true});addEventListener('pointerdown',e=>aim(e.clientX,e.clientY),{passive:true});
+  setInterval(()=>{if(document.hidden)return;const m=$('.foe .mon');if(m){m.classList.add('wink');setTimeout(()=>m.classList.remove('wink'),130);}},3200);} // blinking by hand: a monster is only redrawn when it blinks
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('away',document.hidden));
 
 /* ---------- stay up to date ----------
    Phones can keep an old copy of the page. On opening (and coming back) it fetches the page fresh and compares
    build stamps: straight after opening it just reloads, later it offers a button. Everything is saved, so a reload loses nothing. */
-const BUILD='2026-12-03a';
+const BUILD='2026-12-23a';
 let updShown=false;
 async function checkUpdate(boot){
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);
@@ -808,6 +844,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.__dlv={get S(){return S;},set S(v){S=v;},render,genItem,heroStats,power,startFight,act,FOES,BIOMES};
 render();
 })();
+</script>
+<script>
+/* keep the games on the phone: they open straight away, and the solo ones work with no signal */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
