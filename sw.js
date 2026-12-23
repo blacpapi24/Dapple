@@ -3,7 +3,7 @@
    than 2.5 seconds, or there's no signal, the copy on the phone opens instead.
    Fonts, icons and the connection library never change under the same name, so they come from the phone first.
    Change FILES only when one of those files changes without changing its name. */
-const PAGES = 'dapple-pages-1', FILES = 'dapple-files-1';
+const PAGES = 'dapple-pages-1', FILES = 'dapple-files-2';
 const GAMES = ['', 'hue/', 'paddle/', 'glass/', 'angle/', 'ispy/', 'murdoku/', 'delve/'];
 const EXTRAS = ['fonts/fonts.css', 'fonts/bricolage-grotesque.woff2', 'fonts/dm-sans.woff2', 'fonts/gaegu-700.woff2', 'fonts/gaegu.woff2', 'fonts/patrick-hand.woff2',
   'fonts/im-fell-english.woff2', 'fonts/im-fell-english-italic.woff2', 'fonts/special-elite.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];

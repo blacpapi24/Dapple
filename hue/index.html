@@ -113,13 +113,18 @@ p{margin:0}
 :focus-visible{outline:2px solid var(--p2);outline-offset:3px}
 
 /* home */
-.logo{display:flex;justify-content:center;gap:8px;margin-top:10px}
-.logo span{font-family:var(--display);font-weight:700;font-size:clamp(44px,11.5vw,68px);line-height:1;color:#282742;width:1.3em;height:1.3em;display:grid;place-items:center;border-radius:.28em;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-@media(hover:hover){.logo span:hover{transform:translateY(-6px)}}
-.logo span:nth-child(1){background:#FF9E8A}
-.logo span:nth-child(2){background:#FFD966}
-.logo span:nth-child(3){background:#8FD6A8}
-.logo span:nth-child(4){background:#93C3F0}
+/* the letters are strokes of paint: where two overlap, their colours mix. The u is Hugh. */
+.logo{display:flex;justify-content:center;margin-top:6px}
+.logo svg{width:min(78vw,330px);height:auto;overflow:visible;isolation:isolate}
+.logo .lt{mix-blend-mode:multiply;cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;animation:logoIn .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*80ms)}
+.logo .lt path{fill:none;stroke:var(--c);stroke-width:32;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s}
+.logo .hop{animation:logoHop .5s cubic-bezier(.3,1.5,.5,1)}
+.logo .eyes{pointer-events:none;transform-box:fill-box;transform-origin:50% 100%;animation:logoIn .5s .35s cubic-bezier(.3,1.5,.5,1) both}
+.logo .eye{transform-box:fill-box;transform-origin:center;animation:logoBlink 5.2s 2s infinite}
+.logo .pu{transition:transform .18s ease-out}
+@keyframes logoIn{from{opacity:0;transform:translateY(-26px) scale(.8)}}
+@keyframes logoHop{30%{transform:translateY(-12px) scale(.94,1.08)}65%{transform:scale(1.08,.92)}}
+@keyframes logoBlink{0%,3.4%,100%{transform:none}1.7%{transform:scaleY(.08)}}
 .tag{font-size:18px;text-align:center}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
 .mode{appearance:none;font:inherit;width:100%;color:var(--ink);text-align:left;cursor:pointer;padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;transition:transform .15s}
@@ -438,9 +443,35 @@ function matchScreen(o){
   return ctl;
 }
 
+/* ---------- logo ---------- */
+const LOGO=[['#FF8A73','M22 22V112M76 22V112M22 67H76'],['#FFD24A','M98 62V84a27 27 0 0 0 54 0V62'],
+  ['#6FCF97','M228 62V122a27 27 0 0 1-27 27h-16M228 85a27 27 0 1 1-54 0a27 27 0 1 1 54 0'],['#6CB4F5','M250 22V112M250 85a27 27 0 0 1 54 0V112']];
+const PAINTS=['#FF8A73','#FFD24A','#6FCF97','#6CB4F5','#C49BF2','#FF9CC2','#5FD0CF','#FFB25E'];
+function logoHTML(){
+  const eye=x=>`<g class="eye"><circle cx="${x}" cy="50" r="19" fill="#fff" stroke="#282742" stroke-width="4"/><g class="pu"><circle cx="${x}" cy="51" r="9.5" fill="#282742"/><circle cx="${x+3.4}" cy="47.6" r="2.8" fill="#fff"/></g></g>`;
+  return `<div class="logo"><svg viewBox="4 2 318 166" role="img" aria-label="Hugh">${LOGO.map(([c,d],i)=>`<g class="lt" style="--i:${i};--c:${c}"><path d="${d}"/></g>`).join('')}<g class="eyes">${eye(98)}${eye(152)}</g></svg></div>`;
+}
+/* tap a letter for a fresh colour; Hugh watches your finger */
+function bindLogo(){
+  const svg=app.querySelector('.logo svg'),lts=[...svg.querySelectorAll('.lt')],eyes=svg.querySelector('.eyes'),pus=[...svg.querySelectorAll('.pu')];
+  lts.forEach((g,i)=>g.addEventListener('click',()=>{
+    const used=lts.map(l=>l.style.getPropertyValue('--c')),free=PAINTS.filter(c=>!used.includes(c));
+    g.style.setProperty('--c',free[Math.floor(Math.random()*free.length)]);
+    for(const e of i===1?[g,eyes]:[g]){e.style.animation='none';e.classList.remove('hop');void e.getBoundingClientRect();e.style.animation='';e.classList.add('hop');}
+  }));
+  let raf=0;
+  const look=ev=>{
+    if(!svg.isConnected){removeEventListener('pointermove',look);removeEventListener('pointerdown',look);return;}
+    if(raf)return;const X=ev.clientX,Y=ev.clientY;
+    raf=requestAnimationFrame(()=>{raf=0;const b=svg.getBoundingClientRect(),k=318/b.width;
+      pus.forEach((p,i)=>{const dx=(X-b.left)*k+4-(i?152:98),dy=(Y-b.top)*k+2-50,d=Math.hypot(dx,dy)||1,m=Math.min(6.5,d/9);p.style.transform=`translate(${(dx/d*m).toFixed(1)}px,${(dy/d*m).toFixed(1)}px)`;});});
+  };
+  addEventListener('pointermove',look,{passive:true});addEventListener('pointerdown',look,{passive:true});
+}
+
 /* ---------- home ---------- */
 function home(){
-  show(`<div class="logo" aria-label="Hugh"><span>H</span><span>u</span><span>g</span><span>h</span></div>
+  show(`${logoHTML()}
   <p class="tag">a colour matching duel for two</p>
   <section class="sticker ink online-box"><h3>Play on two phones</h3>
     <p>One of you starts a room and the other joins with its four-letter code. You each play on your own phone, anywhere with internet.</p>
@@ -457,7 +488,7 @@ function home(){
   <div class="row c"><button class="link" id="open">Got a code from your partner? Open it here</button></div>
   <div class="note sticker ink"><b>How close is close?</b><p>Hugh measures the gap between two colours with CIEDE2000 (ΔE), the colour-difference formula print shops use. A ΔE under about 2.3 is a difference most eyes can't see. A perfect match scores 100, ΔE 5 scores about 83, ΔE 10 about 63, and ΔE 20 about 32.</p></div>`);
   on('#m-vs','click',vsSetup);on('#m-ex','click',exSetup);on('#m-solo','click',soloSetup);on('#open','click',()=>pasteScreen());
-  on('#host','click',()=>roomName(true));on('#join','click',()=>roomName(false));
+  on('#host','click',()=>roomName(true));on('#join','click',()=>roomName(false));bindLogo();
 }
 
 /* ---------- Colour Duel ---------- */
@@ -593,9 +624,13 @@ async function drawShare(o,mixes){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const INK='#282742',SOFT='#696882',D='700 $px "Bricolage Grotesque", sans-serif',B='$px "DM Sans", sans-serif';
   x.fillStyle='#F7F7F9';x.fillRect(0,0,W,H);
-  [['H','#FF9E8A'],['u','#FFD966'],['g','#8FD6A8'],['h','#93C3F0']].forEach(([ch,col],i)=>{
-    x.save();x.translate(W/2+(i-1.5)*112,130);cardBox(x,-49,-49,98,98,27,col,false);
-    x.fillStyle=INK;x.font=D.replace('$',70);x.textAlign='center';x.textBaseline='middle';x.fillText(ch,0,4);x.restore();});
+  // the logo mixes on its own sheet first, so the paper doesn't tint it
+  const lc=document.createElement('canvas'),lk=1.12;lc.width=360;lc.height=190;const l=lc.getContext('2d');
+  l.scale(lk,lk);l.translate(-4,0);l.lineWidth=32;l.lineCap=l.lineJoin='round';l.globalCompositeOperation='multiply';
+  LOGO.forEach(([col,d])=>{l.strokeStyle=col;l.stroke(new Path2D(d));});l.globalCompositeOperation='source-over';
+  const dot=(cx,cy,r,f)=>{l.fillStyle=f;l.beginPath();l.arc(cx,cy,r,0,7);l.fill();};
+  [98,152].forEach(X=>{dot(X,50,21,INK);dot(X,50,17,'#fff');dot(X+2,52,9.5,INK);dot(X+5,48.6,2.8,'#fff');});
+  x.drawImage(lc,W/2-180,14);
   x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=INK;x.font=fitText(x,o.title,W-120,50,D);x.fillText(o.title,W/2,262);
   const items=mixes.length===2?[mixes[0],null,mixes[1]]:[null,...mixes],n=items.length;
   const cw=n===3?292:400,chh=Math.round(cw*4/3),gap=n===3?44:70,x0=(W-(n*cw+(n-1)*gap))/2,y0=320;
