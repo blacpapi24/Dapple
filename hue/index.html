@@ -251,12 +251,39 @@ textarea{resize:vertical;min-height:120px;font-size:15px;word-break:break-all}
   .xrow{grid-template-columns:auto 1fr;}
   .xrow .xscore{grid-column:2}
 }
-/* computer screens: all three games side by side */
+/* Snap Match: a square photo with a ring round the colour to match */
+.shot{position:relative;width:var(--sw,200px);max-width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--line);flex:none}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.shot.ok img{opacity:1}
+.ring{position:absolute;width:9%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,18,40,.7);pointer-events:none}
+.shot .ring{visibility:hidden}
+.shot.ok .ring{visibility:visible}
+.shot .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font-size:14px;color:var(--ink-soft)}
+.shot.ok .ph,.shot.lost .ph{display:none}
+.shot.flipped img,.shot.flipped .ring{visibility:hidden}
+.shot.flipped{background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--line2);background-image:repeating-linear-gradient(45deg,transparent 0 9px,var(--grid) 9px 11px),repeating-linear-gradient(-45deg,transparent 0 9px,var(--grid) 9px 11px)!important}
+.shot.mini{--sw:52px;border:0}
+.shot.mini .ph{display:none}
+.shot.mini .ring{width:22%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(20,18,40,.7)}
+.chip{width:var(--sw,200px);max-width:100%;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.aim{position:relative;width:fit-content;max-width:100%;margin:0 auto;touch-action:none;cursor:crosshair;border-radius:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.aim img{display:block;max-width:100%;max-height:44svh;border-radius:12px;pointer-events:none}
+.aim .bub{position:absolute;left:50%;bottom:calc(100% + 26px);width:58px;height:58px;margin-left:-29px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(20,18,40,.45),0 2px 8px rgba(20,18,40,.35);scale:0;transition:scale .15s}
+.aim.held .bub{scale:1}
+.aim.low .bub{bottom:auto;top:calc(100% + 26px)}
+.camin{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+label:has(>.camin:focus-visible){outline:2px solid var(--p2);outline-offset:3px}
+.snapstart{padding:32px 22px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.snaprow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:stretch}
+.pair{display:flex;height:100%;min-height:72px;border-radius:12px;overflow:hidden}
+.pair i{flex:1;display:flex;align-items:flex-end;padding:6px 8px;font-style:normal;font-size:13px;font-weight:600}
+.mode .art svg.snapart{height:92px;width:auto}
+/* computer screens: the games two by two */
 @media (min-width:900px){
-  #app:has(>.logo){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:3vh}
+  #app:has(>.logo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:3vh}
   #app:has(>.logo)>*{grid-column:1/-1}
   #app:has(>.logo)>.modes{display:contents}
-  #app:has(>.logo)>#m-solo{grid-column:3;grid-row:5}
+  #app:has(>.logo)>#m-solo{grid-column:auto}
   #app:has(>.logo)>.online-box{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
   #app:has(>.logo)>.online-box h3{width:100%}
   #app:has(>.logo)>.online-box p{flex:1;max-width:62ch}
@@ -414,8 +441,9 @@ function matchScreen(o){
   show(`<div class="topbar"><span class="pill ${o.colVar==='--p1'?'p1':'p2'}">${esc(o.who)}</span><span class="pill">${o.top}</span></div>
     <div id="hurry" class="sticker ink hurry" hidden role="timer"></div>
     <div class="duo">
-      <div>${cardHTML({hex:o.card.hex,label:o.card.label,kind:'idle',nameOnly,id:'tcard',extra:'cardin',cw:Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">The card</div><div class="timer" id="timer"></div></div>
-      <div>${cardHTML({hex:'#999999',label:'',id:'mine',cw:Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">Your mix</div><div class="timer"></div></div>
+      ${o.shot?`<div style="--sw:${Math.min(240,Math.floor((innerWidth-50)*.62))}px">${shotHTML(o.shot,{id:'tcard'})}${o.view==='look'?`<div class="chip" style="background:${o.card.hex}"></div>`:''}<div class="cap">${esc(o.card.label)}</div><div class="timer" id="timer"></div></div>`
+      :`<div>${cardHTML({hex:o.card.hex,label:o.card.label,kind:'idle',nameOnly,id:'tcard',extra:'cardin',cw:Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">The card</div><div class="timer" id="timer"></div></div>`}
+      <div>${cardHTML({hex:'#999999',label:'',id:'mine',cw:o.shot?Math.min(170,Math.floor((innerWidth-50)*.36)):Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">Your mix</div><div class="timer"></div></div>
     </div>
     <div class="picker" id="picker"></div>
     <div class="row c"><button class="btn" id="lock">${o.button||'Lock it in'}</button></div>`);
@@ -424,8 +452,10 @@ function matchScreen(o){
   let light=null;
   mountPicker(app.querySelector('#picker'),hex=>{cur=hex;mine.style.background=hex;const l=isLight(hex);if(l!==light){light=l;mine.innerHTML=faceSVG('idle',l?'#282742':'#FFFFFF');}});
   const ms=VIEW_MS[o.view];
-  if(ms){let left=Math.ceil(ms/1000);const t=app.querySelector('#timer');t.textContent=left+'…';
-    const tick=()=>{left--;if(left<=0){t.textContent='Card hidden. From memory!';app.querySelector('#tcard').classList.add('flipped');}else{t.textContent=left+'…';later(tick,1000);}};later(tick,1000);}
+  const countdown=()=>{let left=Math.ceil(ms/1000);const t=app.querySelector('#timer');t.textContent=left+'…';
+    const tick=()=>{left--;if(left<=0){t.textContent=o.shot?'Hidden. From memory!':'Card hidden. From memory!';app.querySelector('#tcard').classList.add('flipped');}else{t.textContent=left+'…';later(tick,1000);}};later(tick,1000);};
+  if(ms&&!o.shot)countdown();
+  if(o.shot)fillPhotos(ms?countdown:null); // a glimpse starts when the photo is there to be seen
   let locked=false,hurrying=false;
   const lock=()=>{if(locked)return;locked=true;o.onLock(cur);};
   on('#lock','click',lock);
@@ -482,12 +512,14 @@ function home(){
       <h3>Colour Duel</h3><p>You both get the same card and mix it from scratch. Closest mix lands a hit. The bigger the gap, the harder it hurts.</p></button>
     <button class="mode sticker ink" id="m-ex"><div class="art">${cardHTML({hex:'#7FC8A9',cw:58,kind:'love'})}${cardHTML({hex:'#B07CC6',cw:58,kind:'happy'})}${cardHTML({hex:'#F06C7E',cw:58,kind:'wow'})}</div>
       <h3>Card Swap</h3><p>Each of you makes a little deck of colour cards for the other. Whoever matches the other's deck best wins.</p></button>
+    <button class="mode sticker ink" id="m-snap"><div class="art">${SNAPART}${cardHTML({hex:'#F28C38',cw:58,kind:'love'})}</div>
+      <h3>Snap Match</h3><p>Take a photo of a colour you've found and put the ring on it. The other player has to mix it, while you mix theirs.</p></button>
   </div>
   <button class="mode sticker ink" id="m-solo"><div class="art">${cardHTML({hex:'#5FB3C9',cw:58,kind:'happy'})}${blobSVG('--p1','love')}<span class="pill" style="align-self:center">best ${Math.max(store.get('best:look',0),store.get('best:glimpse',0),store.get('best:flash',0))}</span></div>
     <h3>Solo Streak</h3><p>Just you. Match colour after colour until your hearts run out. The further off you are, the more it hurts, and it hurts more every five levels.</p></button>
   <div class="row c"><button class="link" id="open">Got a code from your partner? Open it here</button></div>
   <div class="note sticker ink"><b>How close is close?</b><p>Hugh measures the gap between two colours with CIEDE2000 (ΔE), the colour-difference formula print shops use. A ΔE under about 2.3 is a difference most eyes can't see. A perfect match scores 100, ΔE 5 scores about 83, ΔE 10 about 63, and ΔE 20 about 32.</p></div>`);
-  on('#m-vs','click',vsSetup);on('#m-ex','click',exSetup);on('#m-solo','click',soloSetup);on('#open','click',()=>pasteScreen());
+  on('#m-vs','click',vsSetup);on('#m-ex','click',exSetup);on('#m-snap','click',snapSetup);on('#m-solo','click',soloSetup);on('#open','click',()=>pasteScreen());
   on('#host','click',()=>roomName(true));on('#join','click',()=>roomName(false));bindLogo();
 }
 
@@ -781,18 +813,208 @@ function exReveal(players,again,extraHTML=''){
   let w=T[0].total>T[1].total+0.05?0:T[1].total>T[0].total+0.05?1:-1;
   if(w<0&&T[0].nailed!==T[1].nailed)w=T[0].nailed>T[1].nailed?0:1;
   const max=players[0].res.length*100;
-  show(`${w>=0?confetti():''}<div class="sticker ink banner pop">${w>=0?`<h3>${esc(players[w].name)} wins the swap!</h3>`:'<h3>Dead heat!</h3>'}
+  show(`${w>=0?confetti():''}<div class="sticker ink banner pop">${w>=0?`<h3>${esc(players[w].name)} wins ${players.snap?'Snap Match':'the swap'}!</h3>`:'<h3>Dead heat!</h3>'}
     <p>${players.map((p,i)=>`${esc(p.name)} ${T[i].total.toFixed(1)}`).join(' vs ')} (out of ${max}).</p></div>
     <div class="cols">${players.map((p,i)=>`<section class="sticker ink xcol">
       <div class="row" style="justify-content:space-between">${blobSVG(PV[i],i===w?'love':w<0?'happy':'sad',i===w?'win':'')}<div style="text-align:right"><div class="pname">${esc(p.name)}</div>
       <div class="score">${T[i].total.toFixed(1)}</div><div class="de">${T[i].nailed} of ${p.res.length} nailed (${NAILED}+)</div></div></div>
-      ${T[i].rows.map((r,k)=>`<button type="button" class="xrow cardin" style="animation-delay:${0.3+k*0.18}s" ${mvAttr({title:`Card Swap · ${p.name}`,target:r.t,label:r.n,mixes:[{who:p.name,hex:r.p}]})}><div class="duo2"><div class="mini" style="background:${r.t}" title="The card"></div><div class="mini" style="background:${r.p}" title="${esc(p.name)}'s mix"></div></div>
+      ${T[i].rows.map((r,k)=>`<button type="button" class="xrow cardin" style="animation-delay:${0.3+k*0.18}s" ${mvAttr({title:`${players.snap?'Snap Match':'Card Swap'} · ${p.name}`,target:r.t,label:r.n,mixes:[{who:p.name,hex:r.p}]})}><div class="duo2">${r.shot?shotHTML(r.shot,{cls:'mini'}):''}<div class="mini" style="background:${r.t}" title="The card"></div><div class="mini" style="background:${r.p}" title="${esc(p.name)}'s mix"></div></div>
         <div class="xname">${esc(r.n)}<br><span class="de">ΔE ${r.dE.toFixed(1)} · ${verdict(r.dE)}</span></div><div class="xscore">${r.score.toFixed(1)}</div></button>`).join('')}
     </section>`).join('')}</div>
-    <p class="hint center">In each row the left square is the card and the right one is the mix. Tap a row to open it and share it. Winner has the highest total; a tie goes to whoever nailed more cards.</p>
+    <p class="hint center">${players.snap?'Each row is the photo, its colour, then the mix.':'In each row the left square is the card and the right one is the mix.'} Tap a row to open it and share it. Winner has the highest total; a tie goes to whoever nailed more ${players.snap?'colours':'cards'}.</p>
     ${extraHTML}
-    <div class="row c">${again?'<button class="btn" id="again">Swap again</button>':''}${players.online?'<button class="btn plain" id="room">Back to the room</button>':''}<button class="btn plain" id="home">Home</button></div>`);
+    <div class="row c">${again?`<button class="btn" id="again">${players.snap?'Play again':'Swap again'}</button>`:''}${players.online?'<button class="btn plain" id="room">Back to the room</button>':''}<button class="btn plain" id="home">Home</button></div>`);
   if(again)on('#again','click',again);on('#home','click',home);on('#room','click',backToRoom);
+}
+
+/* ---------- Snap Match: photograph a colour, and the other player mixes it ----------
+   A round: each player takes a photo and puts a ring on one spot, then mixes the colour inside the other's ring.
+   Both games (one phone and two) use the same shape, G:
+   {gid, mode:'snap', rounds, view, round, shots:[s,s], picks:[hex,hex], ready, hist:[{shots,picks}], over, endedAt, wiped}
+   where shots[p] is {hex,name,x,y}: what player p found, and where the ring sits on their photo (0 to 1).
+   picks[p] is player p's mix of the OTHER player's colour. The photo itself is never in G; it's kept under photoKey. */
+const RING=.045; // the ring's radius, as a share of the photo's short side; the colour is the average inside it
+const SNAPART=`<svg class="snapart" viewBox="0 0 92 92" aria-hidden="true"><rect x=".5" y=".5" width="91" height="91" rx="12" fill="#BFE0EC"/><path d="M0 64 H92 V80 a12 12 0 0 1 -12 12 H12 a12 12 0 0 1 -12 -12Z" fill="#7C9A8B"/><circle cx="42" cy="50" r="24" fill="#F28C38"/><path d="M42 27 q3 -9 14 -9 q-3 9 -14 9Z" fill="#4E8A54"/><circle cx="48" cy="54" r="8" fill="none" stroke="#282742" stroke-width="4.5"/><circle cx="48" cy="54" r="8" fill="none" stroke="#fff" stroke-width="2.4"/></svg>`;
+const SNAP_VIEWS=[['photo','Photo only'],['look','Photo and colour'],['glimpse','Glimpse (5 s)']];
+const SNAP_HINT='Photo only shows the picture with a ring on the colour. Photo and colour shows the exact shade too, which is easier. Glimpse hides the photo after five seconds.';
+const newSnap=(gid,o)=>({gid,mode:'snap',rounds:[1,3,5].includes(+o.rounds)?+o.rounds:3,view:SNAP_VIEWS.some(v=>v[0]===o.pview)?o.pview:'photo',round:1,shots:[null,null],picks:[null,null],ready:[false,false],hist:[],over:false,endedAt:0,wiped:false});
+const newGid=()=>Math.random().toString(36).slice(2,10);
+const snapDone=G=>!!(G.picks[0]&&G.picks[1]);
+const frac=n=>Number.isFinite(+n)?clamp(+n):.5;
+/* one player's move. Returns whether anything changed */
+function snapMove(G,seat,it){
+  if(it.k==='wipe'&&G.over&&!G.wiped){G.wiped=true;return true;}
+  if(it.round!==G.round)return false;
+  if(it.k==='shot'&&!G.shots[seat]&&hexOk(it.hex)){G.shots[seat]={hex:it.hex,name:String(it.name||'').slice(0,32),x:frac(it.x),y:frac(it.y)};return true;}
+  if(it.k==='mix'&&G.shots[0]&&G.shots[1]&&!G.picks[seat]&&hexOk(it.hex)){
+    G.picks[seat]=it.hex;
+    if(snapDone(G)){G.hist.push({shots:G.shots.slice(),picks:G.picks.slice()});if(G.round>=G.rounds){G.over=true;G.endedAt=Date.now();}}
+    return true;}
+  if(it.k==='ready'&&snapDone(G)&&!G.over&&!G.ready[seat]){
+    G.ready[seat]=true;
+    if(G.ready[0]&&G.ready[1]){G.round++;G.shots=[null,null];G.picks=[null,null];G.ready=[false,false];}
+    return true;}
+  return false;
+}
+
+/* photos: shrunk on the phone that took them, sent straight to the other phone, never uploaded. They're kept in this
+   tab only (session storage, so a reload keeps them), and wiped ten minutes after the game, when a new one starts,
+   when the room closes, or when either player taps "Delete them now". */
+const TTL=10*60*1000,PH=new Map(),LOST=new Set();
+let SN=null; // the one-phone game
+const photoKey=(G,round,seat)=>`${G.gid}-${round}-${seat}`;
+const sess={get(k){try{return JSON.parse(sessionStorage.getItem('hugh:'+k));}catch(e){return null;}},set(k,v){try{v==null?sessionStorage.removeItem('hugh:'+k):sessionStorage.setItem('hugh:'+k,JSON.stringify(v));}catch(e){}}};
+function getPhoto(k){if(!PH.has(k)){const v=sess.get('ph:'+k);if(v)PH.set(k,v);}return PH.get(k)||null;}
+function putPhoto(k,data){if(typeof data!=='string'||!data.startsWith('data:image/jpeg'))return;PH.set(k,data);sess.set('ph:'+k,data);}
+const photosGone=G=>G.wiped||(G.over&&Date.now()>G.endedAt+TTL);
+function tidyPhotos(){
+  const live=[SN,NET.doc&&NET.doc.game].filter(G=>G&&G.mode==='snap'&&!photosGone(G)).map(G=>G.gid+'-'),old=k=>!live.some(g=>k.startsWith(g));
+  for(const k of [...PH.keys()])if(old(k))PH.delete(k);
+  try{for(const k of Object.keys(sessionStorage))if(k.startsWith('hugh:ph:')&&old(k.slice(8)))sessionStorage.removeItem(k);}catch(e){}
+  const d=sess.get('draft');if(d&&old(d.id))sess.set('draft',null);
+}
+/* a photo's place on the page. fillPhotos puts the picture in, asking the other phone for it if it isn't here yet */
+const shotOf=(G,round,seat,s)=>({k:photoKey(G,round,seat),hex:s.hex,x:frac(s.x),y:frac(s.y),gone:photosGone(G)});
+function shotHTML(s,{id='',cls=''}={}){return `<div class="shot ${cls}" ${id?`id="${id}"`:''} data-k="${s.gone?'':esc(s.k)}" data-hex="${s.hex}" ${s.gone?`style="background:${s.hex}"`:''}><img alt=""><span class="ring" style="left:${s.x*100}%;top:${s.y*100}%"></span>${s.gone?'':'<div class="ph">Photo on its way…</div>'}</div>`;}
+let onPhoto=null;
+function fillPhotos(ready){
+  if(ready!==undefined)onPhoto=ready;
+  const seen=()=>{const f=onPhoto;onPhoto=null;if(f)f();};
+  app.querySelectorAll('.shot[data-k]').forEach(el=>{const k=el.dataset.k,img=el.querySelector('img');if(!k||img.src)return;
+    const d=getPhoto(k);
+    if(d){img.onload=()=>{el.classList.remove('lost');el.style.background='';el.classList.add('ok');if(el.id==='tcard')seen();};img.src=d;}
+    else if(LOST.has(k)){if(!el.classList.contains('lost')){el.classList.add('lost');el.style.background=el.dataset.hex;if(el.id==='tcard')seen();}} // the photo is gone from both phones: play on with its colour
+    else askFor(k);});
+}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=src;});}
+function canvasOf(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await loadImg(url),w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,900/Math.max(w,h));if(!w||!h)throw new Error('size');
+    const c=canvasOf(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',.88);
+  }finally{URL.revokeObjectURL(url);}
+}
+/* the average colour inside the ring, mixed as light so it matches what the eye blends */
+function sampleSpot(ctx,w,h,fx,fy){
+  const r=Math.max(1,RING*Math.min(w,h)),cx=fx*w,cy=fy*h,x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),x1=Math.min(w,Math.ceil(cx+r)),y1=Math.min(h,Math.ceil(cy+r));
+  const W=x1-x0,d=ctx.getImageData(x0,y0,W,y1-y0).data,sum=[0,0,0];let n=0;
+  for(let i=0;i<d.length;i+=4){const px=x0+(i/4)%W+.5,py=y0+Math.floor(i/4/W)+.5;if((px-cx)**2+(py-cy)**2>r*r)continue;n++;for(let c=0;c<3;c++)sum[c]+=Math.pow(d[i+c]/255,2.2);}
+  return rgbToHex(sum.map(v=>Math.round(255*Math.pow(v/Math.max(1,n),1/2.2))));
+}
+/* what gets sent: a square cut from the photo with the ring as near the middle as it can be */
+function cutSquare(cv,fx,fy){
+  const w=cv.width,h=cv.height,side=Math.min(w,h),X=clamp(fx*w-side/2,0,w-side),Y=clamp(fy*h-side/2,0,h-side),S=Math.min(560,side),c=canvasOf(S,S);
+  c.getContext('2d').drawImage(cv,X,Y,side,side,0,0,S,S);
+  return {photo:c.toDataURL('image/jpeg',.88),x:(fx*w-X)/side,y:(fy*h-Y)/side};
+}
+
+/* take a photo and put the ring on a colour. o: {id, who, them, colVar, top, view, keep (save the draft for reloads), onShot(shot, photo)} */
+let DRAFT=null;
+function snapScreen(o){
+  if(!DRAFT||DRAFT.id!==o.id){const d=sess.get('draft');DRAFT=d&&d.id===o.id?d:{id:o.id,photo:null,x:.5,y:.5,name:''};}
+  const dr=DRAFT,save=()=>{if(o.keep)sess.set('draft',dr);},scr='snap:'+o.id;
+  const bar=`<div class="topbar"><span class="pill ${o.colVar==='--p1'?'p1':'p2'}">${esc(o.who)}</span><span class="pill">${o.top}</span></div>`;
+  const inputs=`<div class="row c"><label class="btn${dr.photo?' plain small':''}">${dr.photo?'Retake':'Take a photo'}<input class="camin" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn plain${dr.photo?' small':''}">Choose a photo<input class="camin" type="file" accept="image/*"></label></div><p class="err" id="err" role="alert"></p>`;
+  const wire=()=>{CUR=scr;app.querySelectorAll('.camin').forEach(i=>i.addEventListener('change',async()=>{const f=i.files&&i.files[0];if(!f)return;
+    try{const p=await shrink(f);if(DRAFT!==dr)return;Object.assign(dr,{photo:p,x:.5,y:.5});save();if(CUR===scr)snapScreen(o);} // if the screen changed while the camera was open, the draft is waiting when it comes back
+    catch(e){const el=app.querySelector('#err');if(el&&CUR===scr)el.textContent='Hugh couldn\'t open that photo. Try another one.';}}));};
+  if(!dr.photo){
+    show(`${bar}<section class="sticker ink snapstart">${SNAPART.replace('class="snapart"','width="120"')}<h2>Find a colour for ${esc(o.them)}</h2>
+      <p class="muted">Look around you and take a photo of something with a colour you like. You choose the exact spot next.</p>${inputs}</section>`);
+    wire();return;
+  }
+  const cw=Math.min(110,Math.floor(innerWidth*.26));
+  show(`${bar}<div class="center"><h2>Put the ring on a colour</h2><p class="muted">Drag on the photo. ${esc(o.them)} has to mix what's inside the ring.</p></div>
+    <div class="aim" id="aim" tabindex="0" role="application" aria-label="Your photo. Drag, or use the arrow keys, to move the ring."><img alt="Your photo" id="aimg"><span class="ring" id="ring"><span class="bub"></span></span></div>
+    <div class="picker"><div class="row" style="flex-wrap:nowrap;align-items:center">${cardHTML({hex:'#999999',id:'sc',cw,kind:'happy'})}
+      <label class="f">Name your colour<input type="text" id="cname" maxlength="32" placeholder="e.g. grandma's teacup" value="${esc(dr.name)}"><span class="hint" style="font-weight:400">Leave it empty and Hugh names it.</span></label></div>
+    <div class="row c"><button class="btn" id="send" disabled>Send it to ${esc(o.them)}</button></div>${inputs}</div>`);
+  wire();
+  const aim=app.querySelector('#aim'),img=app.querySelector('#aimg'),ring=app.querySelector('#ring'),nm=app.querySelector('#cname'),sw=app.querySelector('#sc .swatch');
+  let cv,ctx,hex='';
+  nm.addEventListener('input',()=>{dr.name=nm.value;save();});
+  img.onerror=()=>{dr.photo=null;save();if(CUR===scr)snapScreen(o);};
+  img.onload=()=>{
+    const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);cv=canvasOf(w,h);ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+    ring.style.width=RING*2*m/w*100+'%';
+    const put=(x,y)=>{dr.x=clamp(x,RING*m/w,1-RING*m/w);dr.y=clamp(y,RING*m/h,1-RING*m/h);hex=sampleSpot(ctx,w,h,dr.x,dr.y);
+      ring.style.left=dr.x*100+'%';ring.style.top=dr.y*100+'%';ring.firstElementChild.style.background=hex;aim.classList.toggle('low',dr.y*aim.clientHeight<90);
+      sw.style.background=hex;sw.innerHTML=faceSVG('happy',isLight(hex)?'#282742':'#FFFFFF');};
+    put(dr.x,dr.y);app.querySelector('#send').disabled=false;
+    aim.addEventListener('pointerdown',e=>{e.preventDefault();aim.focus({preventScroll:true});aim.classList.add('held');try{aim.setPointerCapture(e.pointerId);}catch(_){}
+      const mv=ev=>{const b=aim.getBoundingClientRect();put((ev.clientX-b.left)/b.width,(ev.clientY-b.top)/b.height);};
+      const end=()=>{aim.classList.remove('held');['pointerup','pointercancel'].forEach(t=>aim.removeEventListener(t,end));aim.removeEventListener('pointermove',mv);save();};
+      mv(e);aim.addEventListener('pointermove',mv);['pointerup','pointercancel'].forEach(t=>aim.addEventListener(t,end));});
+    aim.addEventListener('keydown',e=>{const k={ArrowLeft:[-.015,0],ArrowRight:[.015,0],ArrowUp:[0,-.015],ArrowDown:[0,.015]}[e.key];if(!k)return;e.preventDefault();put(dr.x+k[0],dr.y+k[1]);save();});
+  };
+  img.src=dr.photo;
+  on('#send','click',()=>{if(!hex)return;const cut=cutSquare(cv,dr.x,dr.y),name=nm.value.trim()||nameFor(hex);DRAFT=null;sess.set('draft',null);o.onShot({hex,name,x:cut.x,y:cut.y},cut.photo);});
+}
+/* mix the colour in the other player's photo */
+function snapMatch(G,names,me,onLock){
+  const s=G.shots[1-me];
+  return matchScreen({who:names[me],colVar:PV[me],top:`${esc(names[1-me])}'s photo · round ${G.round} of ${G.rounds}`,card:{hex:s.hex,label:s.name},shot:shotOf(G,G.round,1-me,s),view:G.view,onLock});
+}
+/* a round's result: each photo, with the colour and the mix of it touching */
+function snapReveal(G,names,next){
+  const R=G.hist[G.hist.length-1],n=G.hist.length,res=[0,1].map(p=>judge(R.shots[1-p].hex,R.picks[p])),d=res[0].score-res[1].score,w=Math.abs(d)<.05?-1:d>0?0:1;
+  const tot=[0,1].map(p=>G.hist.reduce((a,h)=>a+judge(h.shots[1-p].hex,h.picks[p]).score,0));
+  const fg=h=>isLight(h)?'#282742':'#FFFFFF';
+  show(`<div class="topbar"><span class="pill">Round ${n} of ${G.rounds}</span><span class="pill">Total ${tot.map(t=>t.toFixed(1)).join(' to ')}</span></div>
+    <div class="sticker ink banner pop"><h3>${w<0?'A perfect tie!':`${esc(names[w])} takes the round!`}</h3><p>${res.map((r,p)=>`${esc(names[p])} ${r.score.toFixed(1)}`).join(' vs ')}</p></div>
+    <div class="cols">${[0,1].map(p=>{const s=R.shots[1-p],mix=R.picks[p];return `<section class="sticker ink xcol cardin" style="animation-delay:${.2+p*.3}s">
+      <div class="row" style="flex-wrap:nowrap;justify-content:space-between"><div style="min-width:0"><div class="xname"><b>${esc(names[p])}</b> mixed ${esc(names[1-p])}'s “${esc(s.name)}”</div><div class="de">ΔE ${res[p].dE.toFixed(1)} · ${verdict(res[p].dE)}</div></div><div class="score">${res[p].score.toFixed(1)}</div></div>
+      <div class="snaprow" style="--sw:${Math.min(150,Math.floor(innerWidth*.34))}px">${shotHTML(shotOf(G,n,1-p,s))}<div class="pair"><i style="background:${s.hex};color:${fg(s.hex)}">Photo</i><i style="background:${mix};color:${fg(mix)}">Mix</i></div></div>
+      <div class="row c"><button class="link" ${mvAttr({title:`Snap Match · round ${n}`,target:s.hex,label:s.name,mixes:[{who:names[p],hex:mix}]})}>Open and share</button></div></section>`;}).join('')}</div>
+    <div class="row c"><button class="btn" id="next">${G.over?'See who won':'Next round'}</button></div>`);
+  fillPhotos(null);on('#next','click',next);
+}
+/* the end: Card Swap's score sheet with the photos in it, and the photos' countdown */
+let fuseT=0;
+function snapOver(G,names,online,again,wipe){
+  const players=[0,1].map(p=>({name:names[p],res:G.hist.map((h,i)=>({t:h.shots[1-p].hex,n:h.shots[1-p].name,p:h.picks[p],shot:shotOf(G,i+1,1-p,h.shots[1-p])}))}));
+  players.snap=true;players.online=online;
+  exReveal(players,again,'<section class="note sticker ink center" id="fuse"></section>');fillPhotos(null);
+  const fuse=app.querySelector('#fuse');clearInterval(fuseT);
+  const tick=()=>{
+    if(!fuse.isConnected){clearInterval(fuseT);return;}
+    if(photosGone(G)){clearInterval(fuseT);tidyPhotos();fuse.textContent='The photos have been deleted. Only the colours are left.';
+      app.querySelectorAll('.shot').forEach(el=>{el.dataset.k='';el.classList.remove('ok');el.classList.add('lost');el.style.background=el.dataset.hex;el.querySelector('img').removeAttribute('src');});return;}
+    const left=Math.max(0,Math.ceil((G.endedAt+TTL-Date.now())/1000)),t=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+    if(!fuse.firstChild){fuse.innerHTML='The photos delete themselves in <span id="fleft"></span>. <button class="link" id="wipe">Delete them now</button>';on('#wipe','click',()=>{wipe();tick();});}
+    app.querySelector('#fleft').textContent=t;};
+  tick();if(!photosGone(G))fuseT=setInterval(tick,1000);
+}
+/* on one phone */
+function snapSetup(){
+  const n=store.get('names',['','']),o={rounds:3,pview:'photo'};
+  show(`<h2>Snap Match</h2><section class="sticker ink panel">
+    <p>Each round you both take a photo of a colour, then mix the one the other player found. Highest total wins.</p>
+    <div class="row"><label class="f">Player one<input type="text" id="n1" maxlength="18" placeholder="Player 1" value="${esc(n[0])}"></label>
+    <label class="f">Player two<input type="text" id="n2" maxlength="18" placeholder="Player 2" value="${esc(n[1])}"></label></div>
+    ${snapOpts(o)}
+    <p class="hint">Photos stay on this phone and delete themselves after the game.</p>
+    <div class="row"><button class="btn" id="start">Start</button><button class="link" id="back">Back</button></div></section>`);
+  bindSnapOpts(o,()=>{});on('#back','click',home);
+  on('#start','click',()=>{const v=['#n1','#n2'].map(q=>app.querySelector(q).value.trim());store.set('names',v);snapLocal(v.map((x,i)=>x||`Player ${i+1}`),o);});
+}
+const snapOpts=o=>`<div class="stack"><span class="seg-label">Rounds</span>${seg('rounds',[['1','1'],['3','3'],['5','5']],String(o.rounds))}</div>
+  <div class="stack"><span class="seg-label">What the other player sees</span>${seg('pview',SNAP_VIEWS,o.pview)}<p class="hint">${SNAP_HINT}</p></div>`;
+function bindSnapOpts(o,save){bindSeg('rounds',v=>{o.rounds=+v;save();});bindSeg('pview',v=>{o.pview=v;save();});}
+function snapLocal(names,opts){
+  const G=SN=newSnap(newGid(),opts);tidyPhotos();
+  const move=(seat,it)=>snapMove(G,seat,{...it,round:G.round});
+  const snap=(p,line,then)=>passScreen(names[p],PV[p],line,()=>snapScreen({id:photoKey(G,G.round,p),who:names[p],them:names[1-p],colVar:PV[p],top:`Round ${G.round} of ${G.rounds}`,
+    onShot:(s,photo)=>{PH.set(photoKey(G,G.round,p),photo);move(p,{k:'shot',...s});then();}}));
+  const mix=(p,then)=>snapMatch(G,names,p,hex=>{move(p,{k:'mix',hex});then();});
+  const round=()=>{const a=(G.round-1)%2,b=1-a; // taking turns to go first; the second player snaps and mixes in one go
+    snap(a,`Find a colour for ${esc(names[b])}. ${esc(names[b])}, look away!`,()=>
+      snap(b,`Your turn to find a colour, then you mix ${esc(names[a])}'s. ${esc(names[a])}, look away!`,()=>
+        mix(b,()=>passScreen(names[a],PV[a],`${esc(names[b])} has a colour for you to mix.`,()=>
+          mix(a,()=>snapReveal(G,names,()=>{if(G.over)snapOver(G,names,false,()=>snapLocal(names,opts),()=>{G.wiped=true;});else{move(0,{k:'ready'});move(1,{k:'ready'});round();}}))))));};
+  round();
 }
 
 /* ---------- codes for sending by message ---------- */
@@ -857,7 +1079,7 @@ const PEER_PREFIX='huematchme-r5t8-';
 const peerOpts=()=>Object.assign({debug:0},window.HUGH_PEER_SERVER||{});
 const DEVICE=(()=>{let d=store.get('device','');if(!d){d='d'+Math.random().toString(36).slice(2,12);store.set('device',d);}return d;})();
 const NET={peer:null,conn:null,host:false,code:null,active:false,rejoin:null,doc:null,intents:{},pend:{},key:'',overSeen:''};
-const LOBBY={opts:Object.assign({mode:'duel',hp:100,view:'look',hurry:20,count:5,sview:'look'},store.get('opts',{}))};
+const LOBBY={opts:Object.assign({mode:'duel',hp:100,view:'look',hurry:20,count:5,sview:'look',rounds:3,pview:'photo'},store.get('opts',{}))};
 const ME=()=>NET.host?0:1;
 const up=()=>!!(NET.conn&&NET.conn.open);
 const saveDoc=()=>store.set('doc:'+NET.code,NET.doc);
@@ -880,11 +1102,29 @@ function loadScript(src){if(!libs[src])libs[src]=new Promise((res,rej)=>{const s
 const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:4},()=>LETTERS[Math.floor(Math.random()*LETTERS.length)]).join('');
 function raw(m,c=NET.conn){if(c&&c.open){try{c.send(JSON.stringify(m));}catch(e){}}}
+/* photos travel in 12k pieces, so no phone's connection chokes on one big message */
+const CH=12000,INB={},asked={};
+const liveKey=k=>{const G=NET.doc&&NET.doc.game;return typeof k==='string'&&!!G&&G.mode==='snap'&&k.startsWith(G.gid+'-')&&!photosGone(G);};
+function sendPhoto(k){const d=getPhoto(k);if(!d||!up())return;const n=Math.ceil(d.length/CH);for(let i=0;i<n;i++)raw({t:'pc',k,i,n,s:d.slice(i*CH,(i+1)*CH)});}
+function askFor(k){if(!NET.active||!up()||!liveKey(k))return;const t=Date.now();if(t-(asked[k]||0)<3000)return;asked[k]=t;raw({t:'need',k});}
+/* ask for any photo of this game that this phone should have and doesn't */
+function wantPhotos(){const G=NET.doc&&NET.doc.game;if(!NET.active||!G||G.mode!=='snap'||photosGone(G))return;
+  [...G.hist.map(h=>h.shots),...(snapDone(G)?[]:[G.shots])].forEach((sh,i)=>sh.forEach((s,p)=>{const k=photoKey(G,i+1,p);if(s&&!getPhoto(k)&&!LOST.has(k))askFor(k);}));}
+function photoMsg(m){
+  if(!['need','pc','nophoto'].includes(m.t))return false;
+  if(!liveKey(m.k))return true;
+  if(m.t==='need'){if(getPhoto(m.k))sendPhoto(m.k);else raw({t:'nophoto',k:m.k});}
+  else if(m.t==='nophoto'){if(!getPhoto(m.k)){LOST.add(m.k);fillPhotos();}}
+  else if(typeof m.s==='string'&&m.n>0&&m.n<100&&m.i>=0&&m.i<m.n&&!getPhoto(m.k)){
+    const b=INB[m.k]&&INB[m.k].n===m.n?INB[m.k]:(INB[m.k]={n:m.n,p:[],got:0});if(b.p[m.i]==null){b.p[m.i]=m.s;b.got++;}
+    if(b.got===b.n){delete INB[m.k];putPhoto(m.k,b.p.join(''));fillPhotos();}}
+  return true;
+}
 function wireConn(conn){
   conn.on('open',()=>{
     if(NET.host){/* the guest says hello first */}
-    else{NET.conn=conn;raw({t:'hello',id:DEVICE,name:store.get('me','')});Object.values(NET.intents).forEach(it=>raw({t:'intent',it}));}
-    keepAwake();netStatus();
+    else{NET.conn=conn;raw({t:'hello',id:DEVICE,name:store.get('me',''),snap:1});Object.values(NET.intents).forEach(it=>raw({t:'intent',it}));}
+    keepAwake();netStatus();setTimeout(wantPhotos,500);
   });
   conn.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d;}catch(e){return;}if(m&&typeof m==='object')(NET.host?hostGot:guestGot)(conn,m);});
   conn.on('close',()=>{if(NET.conn===conn){NET.conn=null;netStatus();renderOnline();scheduleRejoin();}});
@@ -928,7 +1168,7 @@ document.addEventListener('visibilitychange',()=>{
   if(NET.host){if(!NET.peer||NET.peer.destroyed)hostRoom();else if(NET.peer.disconnected){try{NET.peer.reconnect();}catch(e){}}}
   else if(!up())scheduleRejoin(0);
 });
-setInterval(()=>{if(document.visibilityState!=='visible'||!NET.active)return;if(NET.host){if(!NET.peer||NET.peer.destroyed)hostRoom();}else if(!up())scheduleRejoin();},6000);
+setInterval(()=>{tidyPhotos();if(document.visibilityState!=='visible'||!NET.active)return;wantPhotos();if(NET.host){if(!NET.peer||NET.peer.destroyed)hostRoom();}else if(!up())scheduleRejoin();},6000);
 
 /* host: owns the room document */
 function hostGot(conn,m){
@@ -936,17 +1176,19 @@ function hostGot(conn,m){
   if(m.t==='hello'){
     if(d.guest&&d.guest!==m.id){raw({t:'full'},conn);setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
     if(NET.conn&&NET.conn!==conn){const old=NET.conn;NET.conn=null;try{old.close();}catch(e){}}
-    NET.conn=conn;conn.guestId=m.id;
-    if(!d.guest||d.names[1]!==String(m.name||'').slice(0,18)){d.guest=m.id;d.names[1]=String(m.name||'Partner').slice(0,18)||'Partner';commit();}
+    NET.conn=conn;conn.guestId=m.id;const snap=!!m.snap,news=!!d.guestSnap!==snap;d.guestSnap=snap; // an older copy of Hugh can't play Snap Match
+    if(news||!d.guest||d.names[1]!==String(m.name||'').slice(0,18)){d.guest=m.id;d.names[1]=String(m.name||'Partner').slice(0,18)||'Partner';commit();}
     else raw({t:'doc',doc:d});
     netStatus();return;
   }
   if(conn!==NET.conn||conn.guestId!==d.guest)return;
+  if(photoMsg(m))return;
   if(m.t==='intent'&&m.it)apply(1,m.it);
 }
 function commit(){NET.doc.v++;saveDoc();raw({t:'doc',doc:NET.doc});netStatus();renderOnline();}
 function newGame(o){
-  const gid=Math.random().toString(36).slice(2,10);
+  const gid=newGid();
+  if(o.mode==='snap')return newSnap(gid,o);
   if(o.mode==='swap')return {gid,mode:'swap',count:[3,5,7].includes(+o.count)?+o.count:5,view:['look','glimpse','name'].includes(o.sview)?o.sview:'look',decks:[null,null],res:[null,null]};
   const hp=[60,100,160].includes(+o.hp)?+o.hp:100,target=randomColour();
   return {gid,mode:'duel',hurry:[0,10,20,30].includes(+o.hurry)?+o.hurry:20,view:['look','glimpse','flash'].includes(o.view)?o.view:'look',max:hp,hp:[hp,hp],hpBefore:[hp,hp],round:1,target,label:nameFor(target),picks:[null,null],revealed:false,ready:[false,false],history:[],over:false};
@@ -957,6 +1199,7 @@ function apply(seat,it){
   if(it.k==='leave'&&seat===1){d.guest=null;d.names[1]='';d.game=null;return commit();}
   if(it.k==='lobby'&&g&&(seat===0||finished(g))){d.game=null;return commit();}
   if(!g||it.gid!==g.gid)return;
+  if(g.mode==='snap'){if(snapMove(g,seat,it))commit();return;}
   if(g.mode==='duel'){
     if(it.k==='pick'&&it.round===g.round&&!g.revealed&&!g.picks[seat]&&hexOk(it.hex)){
       g.picks[seat]=it.hex;
@@ -975,10 +1218,11 @@ function apply(seat,it){
     if(it.k==='res'&&!g.res[seat]&&validRes(it.res)&&it.res.length===g.count){g.res[seat]=it.res.map(r=>({t:r.t,n:String(r.n||'').slice(0,32),p:r.p}));return commit();}
   }
 }
-const finished=g=>g.mode==='duel'?g.over:!!(g.res[0]&&g.res[1]);
+const finished=g=>g.mode!=='swap'?g.over:!!(g.res[0]&&g.res[1]);
 
 /* guest: mirrors the host's document */
 function guestGot(conn,m){
+  if(photoMsg(m))return;
   if(m.t==='doc'&&m.doc&&Array.isArray(m.doc.names)){
     if(!NET.doc||m.doc.v>=NET.doc.v||m.doc.code!==NET.doc.code){NET.doc=m.doc;saveDoc();pruneIntents();netStatus();renderOnline();}
     if(NET.joinWait){const w=NET.joinWait;NET.joinWait=null;w();}
@@ -991,6 +1235,7 @@ function pruneIntents(){ // drop moves the host's copy already shows
   for(const k of Object.keys(NET.intents)){const it=NET.intents[k];
     if(k==='start'||k==='leave'||!g||it.gid!==g.gid){if(k!=='leave'){delete NET.intents[k];ch=true;}continue;}
     if(g.mode==='duel'&&(it.round<g.round||(k==='pick'&&g.picks[1]))){delete NET.intents[k];ch=true;}
+    if(g.mode==='snap'&&k!=='lobby'&&(k==='wipe'?g.wiped:it.round<g.round||(k==='shot'&&g.shots[1])||(k==='mix'&&g.picks[1])||(k==='ready'&&g.ready[1]))){delete NET.intents[k];ch=true;}
     if(g.mode==='swap'&&((k==='deck'&&g.decks[1])||(k==='res'&&g.res[1]))){delete NET.intents[k];ch=true;}
   }
   if(ch)saveIntents();
@@ -1007,7 +1252,7 @@ const pending=k=>{const it=NET.intents[k],g=NET.doc&&NET.doc.game;return it&&g&&
 function setRoom(code,host){NET.away=false;NET.code=code;NET.host=host;NET.active=true;NET.key='';store.set('room',{code,host});NET.intents=store.get('intents:'+code,{});}
 function clearRoom(){
   const c=NET.conn,p=NET.peer,code=NET.code;NET.conn=null;NET.peer=null;NET.active=false;clearTimeout(NET.rejoin);NET.rejoin=null;
-  NET.doc=null;NET.intents={};NET.key='';store.set('room',null);if(code){store.set('doc:'+code,null);store.set('intents:'+code,null);}
+  NET.doc=null;NET.intents={};NET.key='';store.set('room',null);if(code){store.set('doc:'+code,null);store.set('intents:'+code,null);}tidyPhotos();
   setTimeout(()=>{try{c&&c.close();}catch(e){}try{p&&p.destroy();}catch(e){}},300);netStatus();
 }
 function leaveRoom(){
@@ -1018,7 +1263,7 @@ function bootOnline(){
   const r=store.get('room',null);if(!r||!r.code)return false;
   setRoom(r.code,!!r.host);NET.doc=store.get('doc:'+r.code,null);
   if(NET.host&&!NET.doc){clearRoom();return false;}
-  netStatus();
+  tidyPhotos();netStatus();
   if(NET.doc&&NET.doc.game&&finished(NET.doc.game)){NET.away=true;home();}else renderOnline();
   if(NET.host)hostRoom();else scheduleRejoin(0);
   return true;
@@ -1057,16 +1302,30 @@ function renderOnline(){
   if(!NET.active)return;
   const d=NET.doc,me=ME(),them=1-me;
   let key,draw,post=null;
-  if(!NET.host&&!up()&&(NET.fails||0)>=2){const hn=esc(d&&d.names[0]||'your partner');key='gone';draw=()=>{show(`<section class="sticker ink pass pop">${blobSVG('--p2','sad')}<h2>Can't reach ${hn}'s room</h2>
+  // opening the camera often drops the link for a moment, so a lost link never interrupts someone who is snapping or mixing
+  const sg=d&&d.game&&d.game.mode==='snap'?d.game:null,busy=!!sg&&(snapDone(sg)||!(sg.shots[me]||pending('shot'))||(!!sg.shots[them]&&!(sg.picks[me]||pending('mix'))));
+  if(!NET.host&&!up()&&(NET.fails||0)>=2&&!busy){const hn=esc(d&&d.names[0]||'your partner');key='gone';draw=()=>{show(`<section class="sticker ink pass pop">${blobSVG('--p2','sad')}<h2>Can't reach ${hn}'s room</h2>
       <p class="muted">${hn}'s phone may have closed Hugh, or the room was closed. Hugh keeps trying in the background and carries on as soon as it gets through.</p>
       <div class="row c"><button class="btn" id="retry">Try again now</button><button class="btn plain" id="leave">Leave the room</button></div><button class="link" id="home">Home</button></section>`);
     on('#retry','click',reconnectNow);on('#leave','click',leaveRoom);on('#home','click',home);};}
   else if(!d){key='connecting';draw=()=>waitScreen(`Joining room ${esc(NET.code)}…`);}
   else if(!NET.host&&d.guest&&d.guest!==DEVICE){key='full';draw=()=>{show(`<section class="sticker ink pass">${blobSVG('--p2','sad')}<h2>That room is full</h2><p class="muted">Someone else is playing ${esc(d.names[0])} in room ${esc(NET.code)}.</p><button class="btn" id="leave">OK</button></section>`);on('#leave','click',leaveRoom);};}
-  else if(!d.game){key=`lobby|${d.names.join('|')}|${!!d.guest}|${up()}`;draw=lobby;}
+  else if(!d.game){key=`lobby|${d.names.join('|')}|${!!d.guest}|${!!d.guestSnap}|${up()}`;draw=lobby;}
   else{
     const g=d.game,nm=d.names.map(esc);
-    if(g.mode==='duel'){
+    if(g.mode==='snap'){
+      const mv=(k,x)=>act({k,gid:g.gid,round:g.round,...x}),at=`|${g.gid}|${g.round}`;
+      const now=k=>{const p=pending(k);return p&&p.round===g.round?p:null;};
+      const shot=g.shots[me]||now('shot'),mix=g.picks[me]||(now('mix')&&now('mix').hex);
+      if(g.over&&NET.overSeen===g.gid){key=`sover${at}|${g.wiped}`;draw=()=>snapOver(g,d.names,true,NET.host?onlineRematch:null,()=>{if(!NET.host){g.wiped=true;saveDoc();tidyPhotos();}mv('wipe');});}
+      else if(snapDone(g)&&(g.ready[me]||now('ready'))){key='sready'+at;draw=()=>waitScreen(`Waiting for ${nm[them]} to be ready…`);}
+      else if(snapDone(g)){key='srev'+at;draw=()=>snapReveal(g,d.names,()=>onlineNext(g.round,g.over));}
+      else if(!shot){key='snap'+at;draw=()=>snapScreen({id:photoKey(g,g.round,me),keep:true,who:d.names[me],them:d.names[them],colVar:PV[me],top:`Round ${g.round} of ${g.rounds}`,
+        onShot:(s,photo)=>{const k=photoKey(g,g.round,me);putPhoto(k,photo);mv('shot',s);sendPhoto(k);}});}
+      else if(!g.shots[them]||!g.shots[me]){key='swait'+at;draw=()=>waitScreen(`Colour sent! Waiting for ${nm[them]} to find one…`,shot.hex);}
+      else if(!mix){key='smix'+at;draw=()=>snapMatch(g,d.names,me,hex=>mv('mix',{hex}));}
+      else{key='slock'+at;draw=()=>waitScreen(`Locked in! Waiting for ${nm[them]}…`,mix);}
+    }else if(g.mode==='duel'){
       const myPick=g.picks[me]||(pending('pick')&&pending('pick').round===g.round&&pending('pick').hex);
       const myReady=g.ready[me]||(pending('ready')&&pending('ready').round===g.round);
       if(g.revealed&&g.over&&NET.overSeen===g.gid){key=`over|${g.gid}|${d.v}`;draw=()=>{VS={names:d.names,hp:g.hp.slice(),max:g.max,round:g.round,history:g.history,online:true};vsOver();};}
@@ -1110,12 +1369,14 @@ function lobby(){
     show(`<h2 class="center">Your room</h2><div class="roomcode" aria-label="Room code ${NET.code}">${[...NET.code].map(c=>`<span>${c}</span>`).join('')}</div>
       <p class="center">Your partner opens Hugh on their phone, taps <b>Join a room</b> and types this code.</p>
       <div class="row c">${d.guest?`${blobSVG('--p2',live?'love':'meh')}<h3>${esc(d.names[1])} ${live?'is here!':'is reconnecting…'}</h3>`:`${blobSVG('--p2','meh','waitblob')}<h3 class="muted">Waiting for your partner…</h3>`}</div>
-      <section class="sticker ink panel"><div class="stack"><span class="seg-label">Game</span>${seg('mode',[['duel','Colour Duel'],['swap','Card Swap']],o.mode)}</div>
+      <section class="sticker ink panel"><div class="stack"><span class="seg-label">Game</span>${seg('mode',[['duel','Colour Duel'],['swap','Card Swap'],['snap','Snap Match']],o.mode)}</div>
         <div id="opts" class="stack"></div>
         <div class="row"><button class="btn" id="start" ${d.guest?'':'disabled'}>Start on both phones</button></div></section>
       <div class="row c"><button class="link" id="leave">Close the room</button><button class="link" id="home">Home</button></div>`);
     const opts=()=>{
-      app.querySelector('#opts').innerHTML=o.mode==='duel'?
+      const old=o.mode==='snap'&&d.guest&&!d.guestSnap;app.querySelector('#start').disabled=!d.guest||old;
+      app.querySelector('#opts').innerHTML=o.mode==='snap'?`${snapOpts(o)}<p class="hint">Each round you both take a photo of a colour, then mix the one the other found. Highest total wins. Photos go straight from phone to phone and delete themselves after the game.</p>
+        ${old?`<p class="err">${esc(d.names[1])} has an older copy of Hugh. Ask them to open Hugh from Dapple, or close it and open it again.</p>`:''}`:o.mode==='duel'?
         `<div class="stack"><span class="seg-label">Hearts each</span>${seg('hp',[['60','60 (quick)'],['100','100'],['160','160 (long)']],String(o.hp))}</div>
          <div class="stack"><span class="seg-label">How you see the card</span>${seg('view',[['look','Card stays up'],['glimpse','Glimpse (5 s)'],['flash','Flash (2 s)']],o.view)}</div>
          <div class="stack"><span class="seg-label">Hurry-up timer</span>${seg('hurry',[['0','Off'],['10','10 s'],['20','20 s'],['30','30 s']],String(o.hurry))}</div>
@@ -1124,7 +1385,7 @@ function lobby(){
          <div class="stack"><span class="seg-label">How the matcher sees each card</span>${seg('sview',[['look','Card stays up'],['glimpse','Glimpse (5 s)'],['name','Name only']],o.sview)}</div>
          <p class="hint">You each make a deck at the same time, then play each other's. Best total wins.</p>`;
       const sv=()=>store.set('opts',o);
-      if(o.mode==='duel'){bindSeg('hurry',v=>{o.hurry=+v;sv();});bindSeg('hp',v=>{o.hp=+v;sv();});bindSeg('view',v=>{o.view=v;sv();});}else{bindSeg('count',v=>{o.count=+v;sv();});bindSeg('sview',v=>{o.sview=v;sv();});}
+      if(o.mode==='snap')bindSnapOpts(o,sv);else if(o.mode==='duel'){bindSeg('hurry',v=>{o.hurry=+v;sv();});bindSeg('hp',v=>{o.hp=+v;sv();});bindSeg('view',v=>{o.view=v;sv();});}else{bindSeg('count',v=>{o.count=+v;sv();});bindSeg('sview',v=>{o.sview=v;sv();});}
     };
     opts();bindSeg('mode',v=>{o.mode=v;store.set('opts',o);opts();});
     on('#start','click',onlineRematch);
