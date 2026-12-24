@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dapple</title>
-<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku, Delve and Everything Is Cat">
+<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku, Delve, Everything Is Cat and Master Pieces">
 <meta name="theme-color" content="#16261F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,6 +54,7 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 .game:nth-of-type(6){animation-delay:.6s}
 .game:nth-of-type(7){animation-delay:.72s}
 .game:nth-of-type(8){animation-delay:.84s}
+.game:nth-of-type(9){animation-delay:.96s}
 @keyframes rise{from{opacity:0;transform:translateY(30px) rotate(2deg)}}
 .game:active{--s:.97}
 .game:focus-visible{outline:3px solid var(--light);outline-offset:4px}
@@ -142,6 +143,13 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 #csvg.hop{animation:jump .5s}
 #ccat{position:absolute;right:-14px;top:-12px;font-family:var(--body);font-weight:600;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#FFF4E8;color:#231B33;transition:background-color .3s}
 #ccat.hit{background:#FFA24C}
+/* Master Pieces lid: a pale shop wall with a painting that is always one piece short, until it drops in */
+.pz{--k:#A8323F;background:linear-gradient(120deg,#EAF3EC,#CFE2D7);color:#26302E}
+#zsvg{width:88px;overflow:visible}
+#zbit{transform:translate(-9px,13px) rotate(-14deg);transform-origin:30px 72px;transition:transform .55s cubic-bezier(.4,1.4,.5,1)}
+#zbit.in{transform:none}
+#zn{position:absolute;right:-12px;top:-6px;font-family:var(--body);font-weight:600;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#26302E;color:#fff;transition:background-color .3s}
+#zn.hit{background:#A8323F}
 .dice{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;align-self:center;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--light);border:1px solid rgba(246,233,154,.45);background:rgba(16,28,23,.6);border-radius:10px;padding:9px 18px;margin-top:6px;transition:background .15s,transform .1s}
 @media (hover:hover){.dice:hover{background:rgba(246,233,154,.14)}.game:hover{--e:color-mix(in srgb,var(--k) 65%,transparent)}}
 .dice:active{transform:scale(.98)}
@@ -150,9 +158,10 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 .dice.roll span{animation:spin .6s}
 @keyframes spin{to{transform:rotate(720deg)}}
 footer{color:var(--soft);font-size:14px;text-align:center;pointer-events:none}
-/* computer screens: two or four to a row, all eight in view */
+/* computer screens: two or three to a row, or five with the dice filling the last place */
 @media (min-width:760px){main{max-width:1080px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}header,.dice,footer{grid-column:1/-1}.dice{justify-self:center}.game{min-height:148px}}
-@media (min-width:1080px){main{max-width:1240px;grid-template-columns:repeat(4,minmax(0,1fr))}header{padding-bottom:6px}h1{width:230px}.game{flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.art{height:104px;width:104px}.dice{margin:0}}
+@media (min-width:1080px){main{max-width:1240px;grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-bottom:6px}h1{width:230px}.game{flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.art{height:104px;width:104px}.dice{margin:0}}
+@media (min-width:1240px){main{max-width:1360px;grid-template-columns:repeat(5,minmax(0,1fr))}.dice{grid-column:auto;align-self:stretch;justify-self:stretch;justify-content:center;border-style:dashed;border-radius:16px;font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -237,8 +246,16 @@ footer{color:var(--soft);font-size:14px;text-align:center;pointer-events:none}
       <path class="cp" d="M50 53 l-15 -3 M50 57 l-15 2 M77 53 l15 -3 M77 57 l15 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span id="ccat">0% cat</span></div>
     <div class="txt"><small>Evolve and survive · solo, sideways</small><h2>Everything is <em>cat</em></h2><p>Start as a blob. Eat, grow new parts and beat the bosses, while the whole island slowly turns cat.</p><span class="go">Play <i>→</i></span></div>
   </a>
+  <a class="game pz" href="pieces/" aria-label="Master Pieces, a jigsaw game with fifty famous paintings">
+    <div class="art" aria-hidden="true"><svg id="zsvg" viewBox="0 0 100 100"><defs><linearGradient id="zsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB2D9"/><stop offset="1" stop-color="#F3E3B0"/></linearGradient>
+      <clipPath id="zc0"><path d="M8 8H92V92H52V80a7 7 0 1 0 0 -14V52H38a7 7 0 1 1 -14 0H8Z"/></clipPath><clipPath id="zc1"><path d="M8 52H24a7 7 0 1 0 14 0H52V66a7 7 0 1 1 0 14V92H8Z"/></clipPath>
+      <g id="zpic"><rect x="8" y="8" width="84" height="84" fill="url(#zsky)"/><circle cx="66" cy="28" r="9" fill="#FFF6D6"/><path d="M8 58q18-16 36-4t48-8v46H8z" fill="#3F8A68"/><path d="M8 72q22-12 44 0t40-4v24H8z" fill="#E2A63A"/><path d="M80 66q-9-14 0-40 9 26 0 40z" fill="#1F4A3D"/><path d="M12 84q18-8 34 0M54 82q16-8 34 0" stroke="#B87B1C" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></defs>
+      <rect x="4" y="4" width="92" height="92" rx="3" fill="#FBFDFA"/><rect x="8" y="8" width="84" height="84" fill="#C9D6CC"/><use href="#zpic" clip-path="url(#zc0)"/>
+      <g id="zbit"><use href="#zpic" clip-path="url(#zc1)"/><path d="M8 52H24a7 7 0 1 0 14 0H52V66a7 7 0 1 1 0 14V92H8Z" fill="none" stroke="#fff" stroke-width="2"/></g></svg><span id="zn">49 of 50</span></div>
+    <div class="txt"><small>Jigsaws · solo</small><h2>Master <em>Pieces</em></h2><p>Fifty stolen paintings, all in bits. Piece them together, mend the damage and refill the shop.</p><span class="go">Play <i>→</i></span></div>
+  </a>
   <button class="dice" id="dice" type="button"><span>🎲</span> Can't decide? Pick for us</button>
-  <footer>Tap the light. Add Dapple to your home screen to keep all eight games in one place.</footer>
+  <footer>Tap the light. Add Dapple to your home screen to keep all nine games in one place.</footer>
 </main>
 <script>
 (()=>{
@@ -405,6 +422,9 @@ if(!still){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.cla
 const csvg=document.getElementById('csvg'),ccat=document.getElementById('ccat'),cps=[...csvg.querySelectorAll('.cp')],cOrd=[1,0,3,2];let cStep=4;
 function cShow(){cOrd.forEach((p,i)=>cps[p].classList.toggle('on',i<cStep));const all=cStep>3;csvg.querySelectorAll('.cb').forEach(b=>b.style.fill=all?'#F29A45':'');ccat.textContent=Math.min(4,cStep)*25+'% cat';ccat.classList.toggle('hit',all);}
 cShow();
+/* Master Pieces: the last piece drops in, sits a moment, then works loose again */
+const zbit=document.getElementById('zbit'),zn=document.getElementById('zn');let zIn=still;const zShow=()=>{zbit.classList.toggle('in',zIn);zn.classList.toggle('hit',zIn);zn.textContent=(zIn?50:49)+' of 50';};zShow();
+if(!still)every(card('pz'),1900,()=>{zIn=!zIn;zShow();},700);
 if(!still)every(card('ct'),1000,()=>{cStep=(cStep+1)%7;if(cStep<5){cShow();csvg.classList.remove('hop');void csvg.getBoundingClientRect();csvg.classList.add('hop');}},400);
 
 /* can't decide */

@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Master Pieces</title>
+<meta name="description" content="Master Pieces: fifty jigsaws of famous paintings. Put Mr Thimble's stolen pictures back together, mend the damaged ones and refill the shop.">
+<meta name="theme-color" content="#DDE9E0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dapple">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+@view-transition{navigation:auto}
+/* Look: a dolls' house picture shop in daylight. Pale mint walls, white woodwork, cherry red for what you can press,
+   felt-covered animals with bead eyes, and a dark cloth on the table so the paintings are the brightest thing there. */
+:root{
+  --bg:#DDE9E0; --card:#FBFDFA; --ink:#26302E; --soft:#5C6B66; --line:rgba(38,48,46,.13); --line2:rgba(38,48,46,.28);
+  --cherry:#B83A4B; --honey:#E2A63A; --leaf:#3F8A68; --blue:#4F7FB5;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"DM Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:clip;
+  padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+body.playing{overflow:hidden}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em;line-height:1.12;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:600;font-size:15px;line-height:1.2;min-height:44px;padding:9px 18px;border-radius:10px;background:var(--cherry);color:#fff;user-select:none;-webkit-user-select:none;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+:is(.btn,.tabs button,.job,.pic,.ib,.chip,.item):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (hover:hover){.btn:hover{background:#A02F40}.btn.alt:hover{background:rgba(38,48,46,.06)}.job:hover,.pic:hover{border-color:var(--line2)}}
+.small{font-size:14px;color:var(--soft)}
+.acorn{width:15px;height:18px;flex:none;vertical-align:-3px}
+
+/* the shop */
+#home{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:29px;display:flex;align-items:baseline}
+.logo .pc{width:1em;height:1.1em;margin-right:.24em;align-self:center;fill:var(--cherry)}
+.purse{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-variant-numeric:tabular-nums;padding:6px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.scene{position:relative;container-type:inline-size;aspect-ratio:16/11.4;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:var(--wall)}
+.w-mint{--wall:#BFD9CB}
+.w-stripe{--wall:repeating-linear-gradient(90deg,#F2D6D3 0 5cqw,#F9E9E4 5cqw 10cqw)}
+.w-night{--wall:radial-gradient(circle,#F3DE9B 0 .45cqw,transparent .5cqw) 0 0/11cqw 11cqw,radial-gradient(circle,#F3DE9B 0 .3cqw,transparent .35cqw) 5cqw 6cqw/11cqw 11cqw,#33466B}
+.w-berry{--wall:radial-gradient(circle,#C9566A 0 1cqw,transparent 1.1cqw) 0 0/9cqw 9cqw,radial-gradient(circle,#6FA07F 0 .7cqw,transparent .8cqw) 4.5cqw 4.5cqw/9cqw 9cqw,#EFE3EA}
+.scene .rail{position:absolute;left:0;right:0;bottom:0;height:27%;background:linear-gradient(#fff,#EDF2EE);border-top:1.2cqw solid #fff;box-shadow:inset 0 .3cqw 0 var(--line)}
+.scene .rail::before{content:"";position:absolute;inset:0 0 34% 0;background:repeating-linear-gradient(90deg,transparent 0 9.6cqw,rgba(38,48,46,.12) 9.6cqw 10cqw)}
+.scene .rail::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:repeating-linear-gradient(90deg,#B98556 0 14cqw,#AD7A4D 14cqw 14.4cqw)}
+.hung{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;transform:rotate(var(--r,0deg));transform-origin:50% -4cqw}
+.hung::before{content:"";position:absolute;left:50%;top:-3cqw;width:.35cqw;height:3cqw;background:rgba(38,48,46,.35)}
+.frame{display:block;overflow:hidden;background:#fff;border:1.3cqw solid #9C6B41;box-shadow:0 .8cqw 1.6cqw rgba(30,40,38,.28)}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.f-gilt .frame{border-color:#D3A53C;outline:.35cqw solid #A87B1E;outline-offset:-.7cqw}
+.f-white .frame{border-color:#fff}
+.f-black .frame{border-color:#2C2A2B;outline:.3cqw solid #C9A24A;outline-offset:-.35cqw}
+.frame.gone{background:rgba(255,255,255,.22);border-style:dashed;border-width:.4cqw;border-color:rgba(38,48,46,.35);box-shadow:none;outline:0!important}
+.w-night .frame.gone{border-color:rgba(255,255,255,.5)}
+.scene svg.at{position:absolute;overflow:visible}
+.keeper{left:2%;bottom:18%;width:27cqw;z-index:3;cursor:pointer}
+.counter{left:0;bottom:0;width:43cqw;z-index:4;pointer-events:none}
+.bobs{animation:bob 3.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(1.6px) scaleY(.988)}}
+.blink{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.say{display:flex;flex-direction:column;gap:9px}
+.say h2{font-size:22px}
+.meter{height:5px;border-radius:9px;background:rgba(38,48,46,.12);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--leaf);border-radius:9px;transform-origin:left}
+.tabs{display:flex;border-bottom:1px solid var(--line2)}
+.tabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;min-height:44px;padding:11px 4px;font-weight:600;font-size:15px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--cherry)}
+.jobs{display:flex;flex-direction:column;gap:10px}
+.job{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;align-items:center;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.job img{width:104px;height:78px;object-fit:cover;border-radius:6px;flex:none;background:#cfdad3}
+.job>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.job h3{font-size:17px;line-height:1.2}
+.kind{display:inline-flex;gap:5px;align-items:center;font-size:14px;font-weight:600}
+.kind .i{width:16px;height:16px}
+.kind.m{color:#39679C}.kind.d{color:#96600C}.kind.c{color:var(--leaf)}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wall h3{grid-column:1/-1;margin-top:8px;font-size:17px}
+.pic{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:4/3;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.4);display:grid;place-items:center;font-weight:600;color:var(--soft);position:relative}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.todo img{filter:grayscale(1);opacity:.45}
+.pic.todo b{position:relative;background:var(--card);border-radius:7px;padding:2px 8px;color:var(--ink);font-size:14px}
+.pic.shut{cursor:default;border-style:dashed;border-color:var(--line2)}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.items h3{grid-column:1/-1;margin-top:8px;font-size:17px}
+.item{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.item.on{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
+.item.dear{opacity:.6}
+.sw{height:62px;border-radius:7px;display:grid;place-items:center;container-type:inline-size;overflow:hidden;background:var(--wall,#EEF3EF)}
+.sw svg{height:54px;width:auto;max-width:90%}
+.sw .frame{width:44cqw;height:34cqw;max-height:52px;border-width:5px}
+.item b{font-size:15px;line-height:1.2}
+.item span.pr{font-size:14px;color:var(--soft);display:inline-flex;gap:5px;align-items:center;font-variant-numeric:tabular-nums}
+.tale{display:flex;flex-direction:column;gap:14px}
+.tale section{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tale svg{width:64px;flex:none;align-self:flex-start}
+.tale h3{font-size:17px;margin-bottom:4px}
+.foot{text-align:center;font-size:14px;color:var(--soft);display:flex;flex-direction:column;gap:6px;align-items:center}
+.foot a{color:inherit;text-underline-offset:4px}
+@media (min-width:940px){
+  #home{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px 28px;align-items:start}
+  .top,.foot{grid-column:1/-1}.left{position:sticky;top:16px}.logo{font-size:36px}
+}
+.left,.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* sheets and speech */
+dialog{border:0;padding:0;color:var(--ink);background:var(--card);border-radius:16px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px rgba(15,25,22,.4)}
+dialog::backdrop{background:rgba(20,32,29,.55)}
+dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.pad{padding:18px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+#talk{margin:auto auto calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:940px){#talk{margin:auto}}
+.talk{display:grid;grid-template-columns:104px 1fr;gap:4px 14px;padding:16px;cursor:pointer}
+.talk>svg{grid-row:1/3;width:104px;align-self:end}
+.talk h3{font-size:16px;color:var(--cherry)}
+.talk p{min-height:5.8em;font-size:17px}
+.talk .row{grid-column:1/-1;margin-top:8px}
+#show .big{background:#24312D;display:grid;place-items:center;padding:16px}
+#show .big img{display:block;max-width:100%;max-height:46dvh;border:7px solid #9C6B41;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#show .f-gilt img{border-color:#D3A53C}#show .f-white img{border-color:#fff}#show .f-black img{border-color:#1D1B1C}
+#show h2{font-size:23px}
+
+/* the table */
+#table{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;color:#F2F6F3;background:var(--cloth);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#table{--cloth:#22423A;--deep:#1A342E}
+#table.t-plum{--cloth:#4A2C45;--deep:#3A2136}
+#table.t-ink{--cloth:#22304C;--deep:#19243B}
+#table.t-oak{--cloth:#6B4A30;--deep:#543923}
+#table.t-stone{--cloth:#4B5152;--deep:#3A3F40}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));background:var(--deep);z-index:2}
+.bar .nm{flex:1;min-width:0}
+.bar .nm b{display:block;font-family:var(--display);font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .nm span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+.ib{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;border:1px solid transparent}
+.ib.txt{padding:0 11px;border-color:rgba(255,255,255,.28)}
+.ib.on{background:rgba(255,255,255,.18)}
+.ib[disabled]{opacity:.4}
+#hintb{position:relative;overflow:hidden}
+#hintb::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--honey);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .3s}
+#stage{position:relative;flex:1;min-height:0;min-width:0;touch-action:none;cursor:grab;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tools{position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:8px;display:flex;flex-direction:column;background:var(--deep);border:1px solid rgba(255,255,255,.16);border-radius:12px;z-index:2}
+#ref{position:absolute;left:8px;top:8px;width:min(38%,260px);border:3px solid #fff;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:2;cursor:zoom-in;display:block}
+#ref.full{width:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);cursor:zoom-out;z-index:3}
+#tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font-size:15px;font-weight:500;width:max-content;max-width:calc(100% - 24px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}
+#tip.on{opacity:1}
+.box{background:var(--deep);display:flex;flex-direction:column;min-height:0;z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
+.chips{display:flex;gap:6px;padding:6px 8px 2px;overflow-x:auto;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:36px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.chip.on{background:#F2F6F3;color:#1F2B28;border-color:#F2F6F3}
+.chip .i{width:16px;height:16px}
+.chips .sp{flex:1;min-width:2px}
+#tray{position:relative;height:148px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;cursor:grab;scrollbar-color:rgba(255,255,255,.35) transparent;scrollbar-width:thin;transition:height .2s}
+.box.big #tray{height:min(46dvh,436px)}
+#tray>div{height:100%;min-width:100%}
+#tray canvas{position:sticky;left:0;top:0;display:block}
+@media (min-width:900px){
+  #table{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 336px}
+  .bar{grid-column:1/-1}
+  #tray,.box.big #tray{height:auto;flex:1;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
+  #tray>div{height:auto;min-height:100%;width:100%}
+  #bigb{display:none}
+}
+#held{position:fixed;left:0;top:0;z-index:40;pointer-events:none;will-change:transform}
+#load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--cloth);text-align:center;padding:20px}
+#load svg{width:120px}
+#load .meter{width:200px;background:rgba(255,255,255,.2)}#load .meter i{background:var(--honey)}
+
+/* the mending bench */
+#bench{width:min(430px,calc(100vw - 20px))}
+#bench .mat{position:relative;background:#33413D;display:grid;place-items:center;height:min(330px,46dvh);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#bench canvas{display:block}
+#bench .mat canvas{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line2);border-radius:12px;display:grid;place-items:center;padding:8px;min-height:96px;background:#EDF2EE}
+.opts button:focus-visible{outline:2px solid var(--blue)}
+.opts canvas{max-width:100%;height:auto}
+.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.fixd{animation:fixd .6s}
+@keyframes fixd{40%{scale:1.08;filter:brightness(1.35)}}
+
+/* finished */
+#done{position:absolute;inset:0;z-index:8;overflow:auto;background:rgba(18,28,25,.86);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;user-select:text;-webkit-user-select:text;grid-column:1/-1;grid-row:1/-1}
+#done .in{max-width:640px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;animation:up .5s}
+#done .frame{border-width:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:100%}
+#done .frame img{max-height:48dvh;width:auto;max-width:100%}
+#done h2{font-size:27px}
+#done .f-gilt .frame,.sw .f-gilt .frame{outline-width:2px;outline-offset:-6px}
+#upd{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home"></div>
+<div id="table" hidden></div>
+<dialog id="talk"></dialog><dialog id="show"></dialog><dialog id="bench"></dialog>
+<script>
+(()=>{'use strict';
+/* Pictures: 50 public-domain works, photographed by The Metropolitan Museum of Art and released under CC0 (metmuseum.org, object number last in each row).
+   kind: c = the whole picture, m = middle pieces only (the edge is lost), d = some pieces damaged or missing.
+   c, r = pieces across and down; n = pieces you place yourself. */
+const LEVELS=[
+ ["wheat", "c", 16, 13, 208, 2000, 1583, "Wheat Field with Cypresses", "Vincent van Gogh", "1889", "Painted in the summer of 1889, while he was staying at the asylum in Saint-Rémy. He was very taken with cypresses that year.", 436535],
+ ["primroses", "c", 18, 12, 216, 2009, 1595, "Still Life with Apples and a Pot of Primroses", "Paul Cézanne", "about 1890", "Cézanne rarely painted flowering plants. This one once belonged to a keen gardener called Claude Monet.", 435882],
+ ["wave", "c", 18, 13, 234, 2020, 1358, "The Great Wave off Kanagawa", "Katsushika Hokusai", "about 1830–32", "Look under the wave for Mount Fuji, looking tiny. It's a woodblock print, so there are many Great Waves in the world.", 45434],
+ ["adresse", "d", 18, 14, 252, 2032, 1535, "Garden at Sainte-Adresse", "Claude Monet", "1867", "A family summer by the sea. The gentleman sitting in the straw hat is Monet's father.", 437133],
+ ["irises", "c", 18, 15, 270, 2045, 1621, "Irises", "Vincent van Gogh", "1890", "The background used to be pink. The red in the paint has faded over the years.", 436528],
+ ["boating", "m", 23, 16, 294, 2058, 1554, "Boating", "Édouard Manet", "1874", "Painted in the summer Manet spent near Monet and Renoir, just outside Paris.", 436947],
+ ["peaches", "c", 20, 16, 320, 2071, 1717, "Still Life with Peaches", "Pierre-Auguste Renoir", "1881", "Renoir painted this while staying at the country house of a friend and patron, Paul Berard.", 437429],
+ ["redfuji", "d", 21, 16, 336, 2085, 1441, "South Wind, Clear Sky, or Red Fuji", "Katsushika Hokusai", "about 1830–32", "From the same set as the Great Wave. Early sun can turn the mountain this red.", 36490],
+ ["grenouillere", "c", 21, 17, 357, 2100, 1587, "La Grenouillère", "Claude Monet", "1869", "A floating café on the Seine. Renoir set up his easel beside Monet and painted it too.", 437135],
+ ["whip", "m", 28, 17, 390, 2114, 1289, "Snap the Whip", "Winslow Homer", "1872", "The game: run in a chain, then the leaders stop dead and the end of the line goes flying.", 11140],
+ ["siesta", "d", 23, 18, 414, 2129, 1631, "The Siesta", "Paul Gauguin", "about 1892–94", "Painted in Tahiti. Gauguin kept reworking it as he went, changing colours and moving things about.", 436449],
+ ["sanmarco", "c", 27, 16, 432, 2144, 1318, "Piazza San Marco", "Canaletto", "late 1720s", "Venice for visitors to take home. Canaletto was happy to nudge the buildings for a better view.", 435839],
+ ["monets", "m", 29, 19, 459, 2159, 1331, "The Monet Family in Their Garden at Argenteuil", "Édouard Manet", "1874", "While Manet painted this, Monet painted Manet. Then Renoir turned up and painted the family as well.", 436965],
+ ["lion", "c", 27, 18, 486, 2174, 1530, "The Repast of the Lion", "Henri Rousseau", "about 1907", "Rousseau never left France, let alone saw a jungle. He studied plants in the botanical garden in Paris.", 438822],
+ ["bridge", "d", 25, 20, 500, 2189, 1673, "The Bridge at Villeneuve-la-Garenne", "Alfred Sisley", "1872", "A modern suspension bridge on a bright day, with quick flat dabs for the water.", 437680],
+ ["cards", "c", 25, 21, 525, 2205, 1755, "The Card Players", "Paul Cézanne", "1890–92", "Farm workers from the family estate sat for this. He painted the subject five times.", 435868],
+ ["traders", "m", 29, 23, 567, 2221, 1777, "Fur Traders Descending the Missouri", "George Caleb Bingham", "1845", "That isn't a cat at the front of the boat. It's a bear cub.", 10159],
+ ["harvesters", "d", 28, 21, 588, 2237, 1649, "The Harvesters", "Pieter Bruegel the Elder", "1565", "One of a set following the seasons. Look for the lunch under the pear tree.", 435809],
+ ["mannen", "c", 29, 21, 609, 2253, 1505, "Under the Mannen Bridge at Fukagawa", "Katsushika Hokusai", "about 1830–32", "Another from the Fuji set. The mountain is hiding under the arch.", 55289],
+ ["venice", "m", 31, 24, 638, 1893, 1411, "Venice, from the Porch of Madonna della Salute", "Joseph Mallord William Turner", "about 1835", "Turner stitched together more than one view of the Grand Canal to make this one.", 437853],
+ ["northeaster", "c", 30, 22, 660, 2285, 1568, "Northeaster", "Winslow Homer", "1895", "There were once two people crouching on the rocks. Homer painted them out and left just the sea.", 11130],
+ ["oleanders", "d", 29, 24, 696, 2302, 1891, "Oleanders", "Vincent van Gogh", "1888", "The yellow book is a novel by Émile Zola called The Joy of Living.", 436530],
+ ["cassis", "c", 31, 23, 713, 2319, 1654, "The Jetty at Cassis, Opus 198", "Paul Signac", "1889", "All dots. Signac numbered his pictures the way composers number music.", 437671],
+ ["monceau", "m", 33, 26, 744, 2335, 1735, "Landscape: The Parc Monceau", "Claude Monet", "1876", "A park in Paris that Monet liked enough to paint several times.", 437107],
+ ["vetheuil", "d", 35, 22, 770, 2352, 1415, "Vétheuil in Summer", "Claude Monet", "1880", "Monet lived in this village for about three years. He painted it here from across the river.", 437111],
+ ["montmartre", "c", 32, 25, 800, 2369, 1895, "The Boulevard Montmartre on a Winter Morning", "Camille Pissarro", "1897", "Seen from a hotel window. Pissarro painted the same street over and over, in all weathers.", 437310],
+ ["musicians", "m", 35, 27, 825, 2386, 1852, "The Musicians", "Caravaggio", "1597", "The one at the back holding a horn is thought to be Caravaggio himself.", 435844],
+ ["ameya", "c", 33, 26, 858, 2403, 1936, "The Ameya", "Robert Frederick Blum", "by 1893", "An ameya sells sweets. He's shaping them for the children crowded round his stall.", 10186],
+ ["lovesong", "d", 34, 26, 884, 2420, 1784, "The Love Song", "Edward Burne-Jones", "1868–77", "Inspired by a line from an old Breton song.", 435826],
+ ["dancing", "c", 35, 26, 910, 2438, 1778, "The Dancing Class", "Edgar Degas", "about 1870", "His first picture of a dance class, and a small one, painted on wood.", 436141],
+ ["socrates", "m", 41, 26, 936, 2455, 1629, "The Death of Socrates", "Jacques Louis David", "1787", "Plato is the old man sitting quietly at the foot of the bed.", 436105],
+ ["horsefair", "d", 46, 21, 966, 2473, 1166, "The Horse Fair", "Rosa Bonheur", "1852–55", "Bonheur went to the Paris horse market twice a week to sketch, dressed as a man so nobody would bother her.", 435702],
+ ["jalais", "c", 37, 27, 999, 2490, 1900, "Jalais Hill, Pontoise", "Camille Pissarro", "1867", "Shown in Paris in 1868, where the writer Émile Zola was full of praise for it.", 437299],
+ ["rockies", "m", 43, 27, 1025, 2508, 1503, "The Rocky Mountains, Lander's Peak", "Albert Bierstadt", "1863", "Bierstadt travelled west with a survey party, then painted this enormous picture back in New York.", 10154],
+ ["guernsey", "c", 39, 27, 1053, 2525, 1808, "Hills around the Bay of Moulin Huet, Guernsey", "Pierre-Auguste Renoir", "1883", "Renoir spent about a month on the island and came home with a stack of pictures.", 437431],
+ ["victoire", "d", 36, 30, 1080, 2543, 2055, "Mont Sainte-Victoire and the Viaduct of the Arc River Valley", "Paul Cézanne", "1882–85", "The viaduct looks Roman. It's really for the railway.", 435877],
+ ["oxbow", "c", 41, 27, 1107, 1841, 1251, "View from Mount Holyoke, after a Thunderstorm (The Oxbow)", "Thomas Cole", "1836", "Look very closely between the rocks. Cole painted himself there, at his easel.", 10497],
+ ["veteran", "m", 46, 28, 1144, 2423, 1536, "The Veteran in a New Field", "Winslow Homer", "1865", "A soldier just home from war. His army jacket is lying in the bottom corner.", 11145],
+ ["ruisdael", "d", 39, 30, 1170, 2597, 2012, "Wheat Fields", "Jacob van Ruisdael", "about 1670", "More than half of it is sky, which was rather the point.", 437549],
+ ["rehearsal", "c", 40, 30, 1200, 2615, 1951, "The Rehearsal of the Ballet Onstage", "Edgar Degas", "about 1874", "Not the show but the practice, with yawning, stretching and scratching left in.", 436155],
+ ["basket", "m", 43, 32, 1230, 2633, 1896, "A Basket of Flowers", "Jan Brueghel the Younger", "probably 1620s", "Jan came from a family of painters. The Harvesters was by his grandfather.", 435814],
+ ["toledo", "c", 33, 38, 1254, 2346, 2652, "View of Toledo", "El Greco", "about 1599–1600", "He moved the cathedral so it would fit. The storm is all his own too.", 436575],
+ ["sideshow", "d", 43, 30, 1290, 2670, 1785, "Circus Sideshow (Parade de cirque)", "Georges Seurat", "1887–88", "Gaslight made of dots. It was Seurat's first big night-time picture.", 437654],
+ ["unicorn", "c", 30, 44, 1320, 1840, 2688, "The Unicorn Rests in a Garden", "Made in the South Netherlands", "1495–1505", "This one is a tapestry, woven in wool and silk. The red marks are thought to be pomegranate juice.", 467642],
+ ["olives", "m", 44, 34, 1344, 2707, 2172, "Women Picking Olives", "Vincent van Gogh", "1889", "Van Gogh painted this version for his mother and sister.", 436536],
+ ["grandejatte", "d", 41, 34, 1394, 2725, 2240, "Gray Weather, Grande Jatte", "Georges Seurat", "about 1886–88", "The dotted border is part of the picture. Seurat painted his own frame.", 438015],
+ ["lilies", "c", 52, 27, 1404, 2744, 1398, "Water Lilies", "Claude Monet", "1919", "His own pond, at Giverny. He had it dug, planted it, then painted it for the rest of his life.", 438008],
+ ["andes", "c", 51, 28, 1428, 2763, 1521, "Heart of the Andes", "Frederic Edwin Church", "1859", "People queued and paid 25 cents to see it in New York, and brought opera glasses for the details.", 10481],
+ ["modernrome", "d", 43, 34, 1462, 2781, 2150, "Modern Rome", "Giovanni Paolo Panini", "1757", "A gallery that never existed, hung with real views of Rome. There are dozens of pictures inside this picture.", 437245],
+ ["ancientrome", "d", 50, 30, 1500, 2800, 2069, "Ancient Rome", "Giovanni Paolo Panini", "1757", "The partner to Modern Rome. A whole gallery put back on the walls, which seems right for the last one.", 437244]
+].map(([slug,kind,c,r,n,w,h,title,artist,year,note,met],i)=>({i,slug,kind,c,r,n,w,h,title,artist,year,note,met}));
+const BUILD='2026-12-24a';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,fmt=n=>n.toLocaleString('en-GB');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const ICON={
+ back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ pic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1.3"/>',ghost:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+ bulb:'<path d="M9 17h6M10 20h4M8.5 14a6 6 0 1 1 7 0c-.7.6-.9 1.5-.9 3h-5.200c0-1.5-.2-2.4-.9-3z"/>',brush:'<path d="M14.5 4.500l5 5L11 18l-5-5zM6 13l-2 7 7-2"/>',
+ mid:'<rect x="3.5" y="3.5" width="17" height="17" rx="2" stroke-dasharray="2.5 2.8"/><rect x="8" y="8" width="8" height="8" rx="1"/>',whole:'<path d="M4 4h6.200a2 2 0 1 1 3.6 0H20v6.200a2 2 0 1 0 0 3.600V20h-6.200a2 2 0 1 0-3.6 0H4v-6.200a2 2 0 1 1 0-3.600z"/>',
+ pal:'<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="15.5" r="4"/>',grow:'<path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/>',snd:'<path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6"/>',mute:'<path d="M4 10v4h4l5 4V6l-5 4zM17 10l4 4M21 10l-4 4"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const ACORN='<svg class="acorn" viewBox="0 0 15 18" role="img" aria-label="acorns"><path d="M7.5 0v3" stroke="#6B4A2C" stroke-width="1.6" stroke-linecap="round"/><path d="M2.3 7.500h10.400c0 5-2.4 8-5.2 10-2.8-2-5.2-5-5.2-10z" fill="#D3923B"/><path d="M1 8c0-3.5 2.8-5.5 6.5-5.500S14 4.5 14 8z" fill="#7A5432"/></svg>';
+const PIECE='M4 4h6.200a2 2 0 1 1 3.6 0H20v6.200a2 2 0 1 0 0 3.600V20h-6.200a2 2 0 1 0-3.6 0H4v-6.200a2 2 0 1 1 0-3.600z';
+
+/* ---------- the animals: felt bodies, stitched edges, bead eyes ---------- */
+let uid=0;
+function critter(k,extra=''){
+  const id='k'+(++uid),A={
+    thimble:{fur:'#C99665',hi:'#DFB588',pale:'#F6E7D2',coat:'#D99A2B',ears:'big'},
+    oatley:{fur:'#6F6B72',hi:'#8C8890',pale:'#FBF7F0',coat:'#E8EDF2',ears:'small'},
+    digby:{fur:'#544A5C',hi:'#70647A',pale:'#7D7088',coat:'#6C8F4E',ears:'none'},
+    marlo:{fur:'#7E573B',hi:'#9C7352',pale:'#EAD5BA',coat:'#34557F',ears:'small'},
+    tilda:{fur:'#F7F3E8',hi:'#FFFFFF',pale:'#FFFFFF',coat:'#B83A4B',ears:'none'},
+    hazel:{fur:'#B65C33',hi:'#D27E50',pale:'#F8E6D0',coat:'#5D8A93',ears:'tuft'},
+    quill:{fur:'#23262F',hi:'#3D4455',pale:'#F7F7F4',coat:'#23262F',ears:'none'}}[k];
+  const felt=(d,f=`url(#${id})`)=>`<path d="${d}" fill="${f}" stroke="${A.hi}" stroke-width="2.2" stroke-dasharray=".8 2.1" stroke-linecap="round"/>`;
+  const ear={big:`${felt('M24 46C8 40 8 14 26 12c14-1 22 12 18 24z')}${felt('M96 46c16-6 16-32-2-34-14-1-22 12-18 24z')}<ellipse cx="27" cy="28" rx="8" ry="10" fill="#E9A99B"/><ellipse cx="93" cy="28" rx="8" ry="10" fill="#E9A99B"/>`,
+    small:`${felt('M28 42c-10-4-10-20 2-22 9-1 15 6 13 15z')}${felt('M92 42c10-4 10-20-2-22-9-1-15 6-13 15z')}<circle cx="32" cy="30" r="5" fill="#D9A493"/><circle cx="88" cy="30" r="5" fill="#D9A493"/>`,
+    tuft:`${felt('M28 44C20 30 22 14 26 4c10 8 18 18 20 30z')}${felt('M92 44c8-14 6-30 2-40-10 8-18 18-20 30z')}<path d="M30 32c-1-7 0-12 1-16 5 5 7 9 8 14zM90 32c1-7 0-12-1-16-5 5-7 9-8 14z" fill="#EDB79C"/>`,none:''}[A.ears];
+  const tail={thimble:felt('M90 134c36 4 40-30 26-52-9-14-26-8-20 6 7 16 4 28-10 30z'),hazel:felt('M90 132c34 2 36-34 24-56-10-16-30-10-24 6 8 20 4 30-8 34z'),quill:`<path d="M86 118l26 26-8 2-26-18z" fill="#2E5C86"/>`}[k]||'';
+  const bird=k==='tilda'||k==='quill';
+  const mask={oatley:`<path d="M46 28c6-6 22-6 28 0l6 38c0 14-40 14-40 0z" fill="${A.pale}"/><path d="M34 42c4-6 11-6 13 0l1 20c-2 8-14 8-16 0zM86 42c-4-6-11-6-13 0l-1 20c2 8 14 8 16 0z" fill="#2B2930"/>`,
+}[k]||'';
+  const muzzle=bird?'':`<ellipse cx="60" cy="69" rx="${k==='digby'?15:21}" ry="${k==='digby'?12:14}" fill="${A.pale}"/>`;
+  const nose=k==='tilda'?'<path d="M42 66c8-6 28-6 36 0 3 4-5 11-18 11s-21-7-18-11z" fill="#EBA13C"/><path d="M44 67c10 3 22 3 32 0" stroke="#B87418" stroke-width="1.6" fill="none" stroke-linecap="round"/>':
+    k==='quill'?'<path d="M51 60c5-4 13-4 18 0L60 80z" fill="#3A3F49"/><path d="M60 62v14" stroke="#1B1E25" stroke-width="1.2"/>':
+    k==='digby'?'<ellipse cx="60" cy="63" rx="9" ry="7" fill="#EFA2A4"/><ellipse cx="57" cy="60.5" rx="2.5" ry="1.6" fill="#fff" opacity=".7"/><path d="M53 75q7 5 14 0" fill="none" stroke="#2B2430" stroke-width="1.8" stroke-linecap="round"/>':
+    '<path d="M54.5 61.500q5.5-3.5 11 0-1.5 6-5.5 6.2-4-.2-5.5-6.200z" fill="#3A2622"/><path d="M60 67.500v4M53 73q3.5 3.5 7-1.5 3.5 5 7 1.5" fill="none" stroke="#3A2622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  const ey=k==='digby'?53:54,ex=k==='digby'?17:19,er=k==='digby'?2.8:4.7;
+  const eye=x=>`<g class="blink"><circle cx="${x}" cy="${ey}" r="${er}" fill="#17130F"/><circle cx="${x+er*.35}" cy="${ey-er*.4}" r="${er*.34}" fill="#fff"/></g>${k==='quill'||k==='oatley'?`<circle cx="${x}" cy="${ey}" r="${er+.8}" fill="none" stroke="#fff" stroke-width=".9" opacity=".7"/>`:''}`;
+  const wear={
+    thimble:'<g fill="none" stroke="#8A6A22" stroke-width="1.7"><circle cx="41" cy="54" r="9.5" fill="rgba(255,255,255,.2)"/><circle cx="79" cy="54" r="9.5" fill="rgba(255,255,255,.2)"/><path d="M50.5 53q9.5-5 19 0"/></g>',
+    oatley:'<path d="M36 26c-4-14 10-20 16-14 4-8 20-6 20 3 10-2 14 8 10 13z" fill="#fff" stroke="#D5DBE0" stroke-width="1.2"/><path d="M37 26q23-6 45 2" stroke="#D5DBE0" stroke-width="3" fill="none"/>',
+    digby:'<path d="M20 34q40-14 80 0-8 6-40 6t-40-6z" fill="#D9B35C"/><path d="M38 30c2-18 42-18 44 0q-22 7-44 0z" fill="#E6C574"/><path d="M38 29q22 7 44 0" stroke="#6C8F4E" stroke-width="4" fill="none"/>',
+    marlo:'<path d="M30 30c0-20 60-20 60 0z" fill="#fff" stroke="#D5DBE0"/><path d="M32 29h56l4 8q-32 7-64 0z" fill="#223A5C"/><circle cx="60" cy="24" r="4" fill="#E2A63A"/>',
+    tilda:'<path d="M32 32c2-20 54-20 56 0z" fill="#B83A4B"/><path d="M28 34q32-9 64 0l-3 5q-29-7-58 0z" fill="#7C2433"/><rect x="53" y="18" width="14" height="9" rx="1.5" fill="#F4E3B4"/>',
+    hazel:'',quill:''}[k];
+  const torso=bird?`<path d="M24 142c-4-30 8-52 36-52s40 22 36 52z" fill="${k==='quill'?A.pale:A.fur}"/>`:felt('M28 142c-4-28 6-50 32-50s36 22 32 50z');
+  const coat=k==='quill'?'<path d="M24 142c-5-30 6-48 20-50-8 16-8 34-4 50zM96 142c5-30-6-48-20-50 8 16 8 34 4 50z" fill="#23262F"/><path d="M27 134c-2-12 0-22 5-30" stroke="#3F86B8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M93 134c2-12 0-22-5-30" stroke="#3F86B8" stroke-width="4" fill="none" stroke-linecap="round"/>':
+    `<path d="M29 142c-3-22 2-38 15-46l16 18 16-18c13 8 18 24 15 46z" fill="${A.coat}"/><path d="M60 114v28" stroke="rgba(0,0,0,.22)" stroke-width="1.4"/><circle cx="64.5" cy="123" r="1.9" fill="rgba(255,255,255,.85)"/><circle cx="64.5" cy="133" r="1.9" fill="rgba(255,255,255,.85)"/>`;
+  const neck={thimble:'<path d="M60 97l-14-7v14zM60 97l14-7v14z" fill="#B83A4B"/><circle cx="60" cy="97" r="3.5" fill="#8E2837"/>',quill:'',tilda:'<path d="M46 92q14 8 28 0v6q-14 8-28 0z" fill="#F4E3B4"/>'}[k]??'<path d="M44 91q16 10 32 0l2 6q-18 11-36 0z" fill="#fff" opacity=".9"/>';
+  const wh=k==='thimble'||k==='hazel'||k==='marlo'?'<path d="M38 68l-20-4M38 72l-19 3M82 68l20-4M82 72l19 3" stroke="#6B4A35" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>':'';
+  const rings=k==='thimble'?'<ellipse cx="41" cy="54" rx="11" ry="10" fill="#7B5233" opacity=".55"/><ellipse cx="79" cy="54" rx="11" ry="10" fill="#7B5233" opacity=".55"/><path d="M54 20q6 14 6 32 0-18 6-32z" fill="#A87449" opacity=".6"/>':'';
+  const cheeks=k==='quill'||k==='oatley'?'':'<ellipse cx="33" cy="66" rx="5.5" ry="3.5" fill="#E88A7B" opacity=".45"/><ellipse cx="87" cy="66" rx="5.5" ry="3.5" fill="#E88A7B" opacity=".45"/>';
+  return `<svg viewBox="0 0 126 142" ${extra} aria-hidden="true"><defs><radialGradient id="${id}" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="${A.hi}"/><stop offset=".75" stop-color="${A.fur}"/></radialGradient></defs>${tail}<g class="bobs">${torso}${coat}${ear}${felt('M60 18C88 18 102 36 100 56 98 78 82 88 60 88S22 78 20 56C18 36 32 18 60 18z')}${mask}${rings}${muzzle}${wh}${nose}${eye(60-ex)}${eye(60+ex)}${cheeks}${wear}${neck}</g></svg>`;
+}
+const NAME={thimble:'Mr Thimble',oatley:'Mrs Oatley',digby:'Digby',marlo:'Captain Marlo',tilda:'Tilda',hazel:'Hazel',quill:'Quill'};
+
+/* ---------- the story. from = pictures finished before the chapter opens ---------- */
+const CH=[
+ {from:0,name:'The crate on the doorstep',who:'thimble',goal:'Mend the pictures from the first crate.',say:[
+  ['thimble',"Oh, thank goodness. Come in, come in. Mind the glass."],
+  ['thimble',"Barnaby Thimble, picture dealer. At least I was until last night, when somebody came in through the skylight and took all fifty of my paintings."],
+  ['thimble',"This morning there was a crate on the doorstep. My pictures are in it. In bits. Jumbled up like a jigsaw."],
+  ['thimble',"My eyes aren't what they were, but you look handy. Fit them back together and I'll pay you in acorns. We'll have these walls full again."]],sum:"All fifty paintings were taken through the skylight. The first crate of pieces turned up on the doorstep."},
+ {from:6,name:'Crumbs at the bakery',who:'oatley',goal:"Mend what Mrs Oatley found in the flour.",say:[
+  ['oatley',"Barnaby! I've just sieved a bit of sky out of my flour. And some peaches, and half a mountain."],
+  ['thimble',"Those are mine! However did they get into your bakery?"],
+  ['oatley',"Down the chimney, I'd say. There was this with them." ],
+  ['thimble',"A feather. Long and black, and blue when you tip it to the light. Hm."]],sum:"Mrs Oatley sieved more pieces out of her flour, along with a long black feather that shines blue."},
+ {from:12,name:'Digging at the allotments',who:'digby',goal:"Mend the pieces from Digby's vegetable patch.",say:[
+  ['digby',"Afternoon. Is this yours? I was after a carrot and pulled up a lady in a white dress."],
+  ['thimble',"Madame Monet! In the mud!"],
+  ['digby',"Dug up two buckets of it. They weren't buried, mind. They landed. Something flew over in the night and it was dropping them all the way."],
+  ['thimble',"Flew over. Dropping them. That doesn't sound like a very good thief."]],sum:"Digby found two buckets of pieces in the carrots. Something flew over in the dark, dropping them as it went."},
+ {from:18,name:'Fished from the river',who:'marlo',goal:"Mend what Captain Marlo netted.",say:[
+  ['marlo',"Ahoy the shop! I've a net full of Venice here, and no fish."],
+  ['thimble',"They're soaked. Can they be saved?"],
+  ['marlo',"Dry them slow and they'll be right. I saw your thief too. Sat on my mast near dawn, holding one tiny piece up to the moon."],
+  ['marlo',"Wasn't laughing about it, either. Looked more like crying, if you ask me."]],sum:"Captain Marlo saw the thief on his mast at dawn, holding one piece up to the moon, looking sad."},
+ {from:25,name:'Lost property',who:'tilda',goal:"Mend the parcels nobody claimed.",say:[
+  ['tilda',"Seven parcels, no stamps. All addressed to 'The Picture Shop, Sorry'. Is that you?"],
+  ['thimble',"I suppose it must be. What wobbly writing."],
+  ['tilda',"I've delivered post here for nineteen years and I never saw writing like it. I'd say it was done with a beak."],
+  ['thimble',"So our thief is trying to give them back."]],sum:"Seven parcels arrived addressed to 'The Picture Shop, Sorry', written with a beak. The thief is giving them back."},
+ {from:32,name:'Up at the windmill',who:'hazel',goal:"Mend the pieces from the windmill.",say:[
+  ['hazel',"I live at the top of the mill, so I see everything. There's a light in the old elm every night."],
+  ['hazel',"Somebody up there is trying to do a jigsaw. In the wind! Bits keep blowing in at my window. Here, I've saved them all."],
+  ['thimble',"Trying to put my paintings back together? All alone, up a tree?"],
+  ['hazel',"I could show you the way. When you've done these."]],sum:"Hazel has seen a light in the old elm. Somebody up there is trying to put the pictures back together alone."},
+ {from:39,name:'The nest in the elm',who:'quill',goal:"Mend the pictures with Quill.",say:[
+  ['quill',"Please don't shout. I know what I did."],
+  ['quill',"I'm Quill. I used to look at the pictures through the skylight every night. Upside down, in the dark. I only wanted to see one properly."],
+  ['quill',"The frames were so heavy. I dropped one, and then I panicked and dropped all the rest."],
+  ['thimble',"Oh, my dear bird. We have a front door. It's open from nine."],
+  ['quill',"I've kept these ones safe. I'm no good at the edges. Would you show me how?"]],sum:"It was Quill the magpie, who only wanted to see the paintings up close, and dropped them all. Quill is helping now."},
+ {from:46,name:'The grand reopening',who:'thimble',goal:"Four big ones, then we open the doors.",say:[
+  ['thimble',"Four left, and they're the biggest I own. I've put a card in the window. Grand Reopening, all welcome."],
+  ['quill',"I've made bunting. It's mostly string."],
+  ['oatley',"I'm doing the buns."],
+  ['thimble',"Then it's just us and four enormous jigsaws. Shall we?"]],sum:"Four enormous pictures stand between Mr Thimble and his grand reopening."}];
+const END=[
+  ['thimble',"That's it. That's the last one. Fifty pictures, and not a gap on the wall."],
+  ['quill',"I can see all of them. The right way up."],
+  ['thimble',"I've been thinking, Quill. I need somebody who can reach the high hooks. Nine till five, buns at eleven."],
+  ['quill',"Me? Really? I'll use the front door!"],
+  ['thimble',"And as for you. There'll always be a table and a lamp for you here. Any picture you'd like to do again, just take it down off the wall."]];
+
+/* ---------- the shop's own shop ---------- */
+const ITEMS=[
+ {id:'w-mint',t:'wall',name:'Mint paint',p:0},{id:'w-stripe',t:'wall',name:'Sweetshop stripe',p:60},{id:'w-berry',t:'wall',name:'Berry paper',p:140},{id:'w-night',t:'wall',name:'Starry night',p:260},
+ {id:'f-oak',t:'frame',name:'Plain oak frames',p:0},{id:'f-white',t:'frame',name:'White frames',p:50},{id:'f-black',t:'frame',name:'Black and gold frames',p:150},{id:'f-gilt',t:'frame',name:'Gilt frames',p:320},
+ {id:'t-green',t:'cloth',name:'Green tablecloth',p:0},{id:'t-ink',t:'cloth',name:'Ink blue tablecloth',p:40},{id:'t-plum',t:'cloth',name:'Plum tablecloth',p:40},{id:'t-stone',t:'cloth',name:'Grey tablecloth',p:40},{id:'t-oak',t:'cloth',name:'Bare oak table',p:90},
+ {id:'d-fern',t:'decor',name:'Fern in a pot',p:30,at:'right:3%;bottom:6%;width:15cqw',vb:'0 0 60 80',svg:'<g fill="none" stroke="#3F8A68" stroke-width="5" stroke-linecap="round"><path d="M30 52C28 30 18 20 6 22M30 52C32 28 44 18 55 23M30 52C30 26 30 14 28 6M30 52C22 40 12 38 4 42M30 52c8-12 18-14 26-9"/></g><path d="M16 50h28l-4 28H20z" fill="#B8694A"/><path d="M13 47h34v8H13z" fill="#CB7C5B"/>'},
+ {id:'d-lamp',t:'decor',name:'Reading lamp',p:55,at:'left:45%;bottom:6%;width:11cqw',vb:'0 0 50 130',svg:'<circle cx="25" cy="22" r="25" fill="#FFE9A8" opacity=".5"/><path d="M25 28v96" stroke="#A87B1E" stroke-width="3"/><path d="M13 126h24" stroke="#A87B1E" stroke-width="5" stroke-linecap="round"/><path d="M15 8h20l9 22H6z" fill="#B83A4B"/><path d="M6 30h38" stroke="#F6D98B" stroke-width="3"/>'},
+ {id:'d-bunting',t:'decor',name:'Bunting',p:80,at:'left:0;top:0;width:100cqw;pointer-events:none',vb:'0 0 200 26',svg:'<path d="M0 2q50 16 100 6T200 2" fill="none" stroke="#fff" stroke-width="1.4"/>'+[['#B83A4B',12,5.5],['#E2A63A',34,9],['#4F7FB5',56,10.4],['#3F8A68',78,10],['#B83A4B',100,8],['#E2A63A',122,5.2],['#4F7FB5',144,3.6],['#3F8A68',166,2.8],['#B83A4B',188,2.4]].map(([c,x,y])=>`<path d="M${x-6} ${y-.6}h12l-6 12z" fill="${c}"/>`).join('')},
+ {id:'d-rug',t:'decor',name:'Round rug',p:110,at:'left:50%;bottom:1%;width:34cqw',vb:'0 0 120 22',svg:'<ellipse cx="60" cy="11" rx="59" ry="10.5" fill="#4F7FB5"/><ellipse cx="60" cy="11" rx="46" ry="7.5" fill="#F4E9DA"/><ellipse cx="60" cy="11" rx="31" ry="4.8" fill="#B83A4B"/>'},
+ {id:'d-chair',t:'decor',name:'Velvet armchair',p:180,at:'right:19%;bottom:5%;width:23cqw',vb:'0 0 90 84',svg:'<path d="M18 74v8M72 74v8" stroke="#6B4A2C" stroke-width="5" stroke-linecap="round"/><path d="M16 50C10 8 26 3 45 3s35 5 29 47z" fill="#C65B6C"/><path d="M20 46h50v18H20z" fill="#DA7A88"/><path d="M4 44c0-9 15-9 16 0v14h50V44c1-9 16-9 16 0 0 10-3 14-4 32H8C7 58 4 54 4 44z" fill="#B34858"/><circle cx="36" cy="22" r="1.8" fill="#8E3342"/><circle cx="54" cy="22" r="1.8" fill="#8E3342"/><circle cx="45" cy="34" r="1.8" fill="#8E3342"/>'},
+ {id:'d-gramo',t:'decor',name:'Gramophone',p:240,at:'left:29%;bottom:33%;width:13cqw;z-index:4',vb:'0 0 70 74',svg:'<path d="M12 50h46v20H12z" fill="#8A5A36"/><path d="M8 68h54v5H8z" fill="#6B4327"/><ellipse cx="35" cy="50" rx="19" ry="4" fill="#23262F"/><path d="M40 49c10-4 10-14 2-20" stroke="#A87B1E" stroke-width="4" fill="none"/><path d="M44 32C30 32 14 24 8 4c18-6 40 0 48 14 2 8-4 14-12 14z" fill="#E2A63A"/><ellipse cx="30" cy="10" rx="24" ry="9" transform="rotate(14 30 10)" fill="#B87B1C"/>'}];
+const item=id=>ITEMS.find(x=>x.id===id);
+
+/* ---------- saving ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mp:'+k))||d;}catch(e){return d;}};
+const store=(k,v)=>{try{localStorage.setItem('mp:'+k,JSON.stringify(v));return true;}catch(e){return false;}};
+const S=Object.assign({done:{},acorns:0,own:[],use:{wall:'w-mint',frame:'f-oak',cloth:'t-green'},seen:{},snd:true,prog:{}},load('shop',{}));
+const saveS=()=>store('shop',S);
+const nDone=()=>LEVELS.filter(l=>S.done[l.slug]).length;
+const isOpen=l=>S.done[l.slug]||l.i<=nDone()+2;   // three jobs on the go at once, so one hard picture never blocks the way
+const chNow=()=>{const n=nDone();let k=0;CH.forEach((c,i)=>{if(n>=c.from)k=i;});return k;};
+const KIND={c:['whole','The whole picture'],m:['mid','Middle pieces only'],d:['brush','Damaged, needs mending']};
+const kindTag=l=>`<span class="kind ${l.kind}">${I(KIND[l.kind][0])}${KIND[l.kind][1]}</span>`;
+
+/* ---------- small wooden sounds ---------- */
+let ac;
+function tone(f,t,d,v,type='sine'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,ac.currentTime+t);g.gain.linearRampToValueAtTime(v,ac.currentTime+t+.005);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.02);}
+function sound(k){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  if(k==='snap'){tone(310,0,.07,.16,'triangle');tone(920,0,.03,.07);}
+  else if(k==='join'){tone(240,0,.06,.1,'triangle');}
+  else if(k==='mend'){[660,880,1320].forEach((f,i)=>tone(f,i*.07,.25,.06));}
+  else if(k==='hint'){tone(740,0,.2,.05);tone(990,.09,.3,.05);}
+  else if(k==='done'){[392,494,587,784,988].forEach((f,i)=>tone(f,i*.12,.7,.08,'triangle'));}}catch(e){}}
+
+/* ---------- speech ---------- */
+function talk(lines,end){
+  const d=$('#talk');let k=0;
+  const show=()=>{const [w,t]=lines[k];d.innerHTML=`<div class="talk">${critter(w)}<h3>${NAME[w]}</h3><p aria-live="polite">${t}</p><div class="row">${lines.length>1&&k<lines.length-1?'<button class="btn alt" data-x="skip">Skip</button>':''}<button class="btn" data-x="next" autofocus>${k<lines.length-1?'Next':'Right then'}</button></div></div>`;$('.btn:not(.alt)',d).focus({preventScroll:true});};
+  const fin=()=>{d.onclick=d.oncancel=null;d.close();end&&end();};
+  d.onclick=e=>{if(e.target===d)return;if(e.target.dataset.x==='skip')return fin();if(++k<lines.length)show();else fin();};
+  d.oncancel=e=>{e.preventDefault();fin();};
+  show();if(!d.open)d.showModal();show();
+}
+
+/* ---------- the shop page ---------- */
+let tab='jobs';
+const HOOKS=[[4,9,21,16],[29,7,25,19],[58,9,17,20],[79,8,18,15],[57,36,22,14]]; // left, top, width, height in hundredths of the scene's width
+function scene(){
+  const done=LEVELS.filter(l=>S.done[l.slug]).sort((a,b)=>S.done[b.slug].at-S.done[a.slug].at),k=chNow();
+  const hung=HOOKS.map(([x,y,w,h],i)=>{const l=done[i],r=[-.8,.5,-.4,.9,.3][i];
+    return l?`<button class="hung" data-show="${l.slug}" aria-label="${l.title}" style="left:${x}cqw;top:${y}cqw;--r:${r}deg"><span class="frame" style="width:${w}cqw;height:${h}cqw"><img src="thumb/${l.slug}.webp" alt=""></span></button>`
+      :`<span class="hung" style="left:${x}cqw;top:${y}cqw;--r:${r}deg;cursor:default"><span class="frame gone" style="width:${w}cqw;height:${h}cqw"></span></span>`;}).join('');
+  const decor=ITEMS.filter(x=>x.t==='decor'&&S.own.includes(x.id)).map(x=>`<svg class="at" viewBox="${x.vb}" style="${x.at}" aria-hidden="true">${x.svg}</svg>`).join('');
+  const guest=nDone()>=50?`<svg class="at" style="right:2%;bottom:6%;width:21cqw;z-index:3" viewBox="0 0 126 142">${critter('quill').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`:'';
+  return `<div class="scene ${S.use.wall} ${S.use.frame}">${hung}<div class="rail"></div>${decor}${guest}${critter('thimble','class="at keeper" id="keeper"')}
+   <svg class="at counter" viewBox="0 0 130 60" aria-hidden="true"><path d="M4 12h122v48H4z" fill="#A9744A"/><path d="M0 6h130v8H0z" fill="#C48C5C"/><path d="M14 22h44v30H14zM72 22h44v30H72z" fill="none" stroke="#8C5C38" stroke-width="2"/><path d="M96 5c0-7 14-7 14 0z" fill="#E2A63A"/><circle cx="103" cy="-1" r="1.6" fill="#A87B1E"/></svg></div>`;
+}
+const pct=l=>S.prog[l.slug]?Math.max(1,Math.floor(S.prog[l.slug]/l.n*100)):0;
+function render(){
+  const n=nDone(),k=chNow(),c=CH[k],to=CH[k+1]?CH[k+1].from:50,all=n>=50;
+  const jobs=LEVELS.filter(l=>isOpen(l)&&!S.done[l.slug]);
+  const redo=LEVELS.filter(l=>S.done[l.slug]&&S.prog[l.slug]);
+  const job=l=>`<button class="job" data-go="${l.slug}"><img src="thumb/${l.slug}.webp" alt="" loading="lazy"><div><h3>${l.title}</h3><span class="small">${l.artist} · ${fmt(l.n)} pieces</span>${kindTag(l)}${S.prog[l.slug]?`<span class="meter" role="img" aria-label="${pct(l)}% done"><i style="transform:scaleX(${S.prog[l.slug]/l.n})"></i></span>`:''}</div></button>`;
+  const T={
+   jobs:()=>`<div class="jobs">${redo.concat(jobs).map(job).join('')||'<p class="small">Every picture is back on the wall. Take any of them down from the Gallery to do it again.</p>'}</div>`,
+   gallery:()=>`<div class="wall">${CH.map((c,i)=>{const a=c.from,b=CH[i+1]?CH[i+1].from:50;return `<h3>${i<=k?c.name:`Chapter ${i+1}, still to be found`}</h3>`+LEVELS.slice(a,b).map(l=>S.done[l.slug]?`<button class="pic" data-show="${l.slug}" aria-label="${l.title}, finished"><img src="thumb/${l.slug}.webp" alt="" loading="lazy"></button>`:isOpen(l)?`<button class="pic todo" data-go="${l.slug}" aria-label="${l.title}, not finished"><img src="thumb/${l.slug}.webp" alt="" loading="lazy"><b>${pct(l)}%</b></button>`:`<span class="pic shut" aria-label="Picture ${l.i+1}, ${l.n} pieces, not found yet">${fmt(l.n)} pcs</span>`).join('');}).join('')}</div>`,
+   shop:()=>`<div class="items">${[['decor','For the shop'],['wall','Walls'],['frame','Frames'],['cloth','Jigsaw table']].map(([t,h])=>`<h3>${h}</h3>`+ITEMS.filter(x=>x.t===t).map(x=>{const own=!x.p||S.own.includes(x.id),on=t==='decor'?own:S.use[t]===x.id;
+     const sw=t==='decor'?`<svg viewBox="${x.vb}" aria-hidden="true">${x.svg}</svg>`:t==='frame'?`<span class="${x.id}"><span class="frame"><img src="thumb/wheat.webp" alt=""></span></span>`:'';
+     const bg=t==='cloth'?`style="background:${{'t-green':'#22423A','t-ink':'#22304C','t-plum':'#4A2C45','t-stone':'#4B5152','t-oak':'#6B4A30'}[x.id]}"`:'';
+     return `<button class="item ${on?'on':''} ${!own&&S.acorns<x.p?'dear':''}" data-buy="${x.id}"><span class="sw ${t==='wall'?'scene-sw '+x.id:''}" ${bg}>${sw}</span><b>${x.name}</b><span class="pr">${own?(on?(t==='decor'?'In the shop':'In use'):'Yours. Tap to use'):ACORN+x.p}</span></button>`;}).join('')).join('')}</div>`,
+   story:()=>`<div class="tale">${CH.slice(0,k+1).map(c=>`<section>${critter(c.who)}<div><h3>${c.name}</h3><p>${c.sum}</p></div></section>`).reverse().join('')}</div>`};
+  $('#home').innerHTML=`<div class="top"><h1 class="logo" ><svg class="pc" viewBox="3 1 18 20" aria-hidden="true"><path d="${PIECE}"/></svg>Master Pieces</h1><span class="purse">${ACORN}<span>${fmt(S.acorns)}</span></span></div>
+   <div class="left">${scene()}<div class="say"><h2>${all?'Every picture is home':c.name}</h2><p>${all?'The shop is open, the buns are out, and Quill used the front door.':c.goal}</p>${all?'':`<div class="meter"><i style="transform:scaleX(${(n-c.from)/(to-c.from)})"></i></div><p class="small">${n-c.from} of ${to-c.from} mended in this chapter, ${n} of 50 in all</p>`}</div></div>
+   <div class="right"><div class="tabs" role="tablist">${[['jobs','Jobs'],['gallery','Gallery'],['shop','Shop'],['story','Story']].map(([a,b])=>`<button role="tab" data-tab="${a}" aria-selected="${tab===a}">${b}</button>`).join('')}</div><div role="tabpanel">${T[tab]()}</div></div>
+   <div class="foot"><button class="btn alt" data-snd>${I(S.snd?'snd':'mute')}Sounds ${S.snd?'on':'off'}</button><span>Paintings from The Met's Open Access collection.</span><a href="../">‹ All games on Dapple</a></div>`;
+}
+const CHAT=["Do sit down. The kettle's on.","Start with the edges, that's what my mother said. Unless there aren't any.","Hold a piece up near its place and it'll click in by itself.","If two loose pieces belong together, they'll join up wherever you put them.","Sort them by colour when the pile gets silly.","I can't tell a cypress from a chimney without these glasses."];
+$('#home').addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-show],[data-tab],[data-buy],[data-snd],#keeper');if(!b)return;const d=b.dataset;
+  if(b.id==='keeper')return talk([['thimble',CHAT[Math.floor(Math.random()*CHAT.length)]]]);
+  if(d.go)location.hash='#/'+d.go;
+  else if(d.show)showPic(LEVELS.find(l=>l.slug===d.show));
+  else if(d.tab){tab=d.tab;render();$(`[data-tab=${tab}]`).focus({preventScroll:true});}
+  else if('snd'in d){S.snd=!S.snd;saveS();sound('snap');render();}
+  else if(d.buy){const x=item(d.buy),own=!x.p||S.own.includes(x.id);
+    if(!own){if(S.acorns<x.p)return talk([['thimble',`That one is ${x.p} acorns, and you have ${S.acorns}. Another picture or two should do it.`]]);S.acorns-=x.p;S.own.push(x.id);sound('mend');}
+    if(x.t!=='decor')S.use[x.t]=x.id;saveS();render();}
+});
+function showPic(l){
+  const d=$('#show'),r=S.done[l.slug];
+  d.innerHTML=`<div class="big ${S.use.frame}"><img src="art/${l.slug}.webp" alt="${l.title}"></div><div class="pad"><h2>${l.title}</h2><p class="small">${l.artist}, ${l.year}</p><p>${l.note}</p><p class="small">${fmt(l.n)} pieces, mended in ${mins(r.t)}</p><div class="row"><button class="btn alt" data-x="again">Do it again</button><button class="btn" data-x="close" autofocus>Back to the shop</button></div></div>`;
+  d.onclick=e=>{const x=e.target.dataset.x;if(e.target===d||x)d.close();if(x==='again')location.hash='#/'+l.slug;};
+  d.showModal();
+}
+const mins=s=>{const m=Math.round(s/60);return m<1?'under a minute':m<60?`${m} minute${m===1?'':'s'}`:`${Math.floor(m/60)} hour${m<120?'':'s'}${m%60?` ${m%60} min`:''}`;};
+function story(){
+  const k=chNow();
+  if(nDone()>=50&&!S.seen.end)return talk(END,()=>{S.seen.end=1;saveS();render();});
+  if(!S.seen['ch'+k])talk(CH[k].say,()=>{S.seen['ch'+k]=1;saveS();});
+}
+
+/* ======================================================================
+   The jigsaw table.
+   Every piece knows its home in the picture; a loose piece only stores how far it is from home (ox, oy).
+   Pieces that have joined share the same distance, so a joined group is just pieces with one shared offset.
+   ====================================================================== */
+let T=null;
+const EDGE=(j,q)=>({s:q()<.5?-1:1,a:(q()-.5)*j,b:(q()-.5)*j,c:(q()-.5)*j,d:(q()-.5)*j,e:(q()-.5)*j});
+function geometry(l,img){
+  const {c:C,r:R,w:W,h:H}=l,cw=W/C,ch=H/R,q=rng(l.met),V=[],HE=[],VE=[];
+  for(let r=0;r<=R;r++){V.push([]);for(let c=0;c<=C;c++)V[r].push([c*cw+(c&&c<C?(q()-.5)*.1*cw:0),r*ch+(r&&r<R?(q()-.5)*.1*ch:0)]);}
+  const line=(A,B,flat)=>{if(flat)return [A,B];const e=EDGE(.075,q),t=.1,dx=B[0]-A[0],dy=B[1]-A[1],P=(u,v)=>[A[0]+dx*u-dy*v*e.s,A[1]+dy*u+dx*v*e.s];
+    return [A,P(.2,e.a),P(.5+e.b+e.d,-t+e.c),P(.5-t+e.b,t+e.c),P(.5-2*t+e.b-e.d,3*t+e.c),P(.5+2*t+e.b-e.d,3*t+e.c),P(.5+t+e.b,t+e.c),P(.5+e.b+e.d,-t+e.c),P(.8,e.e),B];};
+  for(let r=0;r<=R;r++){HE.push([]);for(let c=0;c<C;c++)HE[r].push(line(V[r][c],V[r][c+1],r===0||r===R));}
+  for(let r=0;r<R;r++){VE.push([]);for(let c=0;c<=C;c++)VE[r].push(line(V[r][c],V[r+1][c],c===0||c===C));}
+  const add=(p,L,rev)=>{const a=rev?[...L].reverse():L;if(a.length===2)p.lineTo(...a[1]);else for(let k=1;k<10;k+=3)p.bezierCurveTo(...a[k],...a[k+1],...a[k+2]);};
+  const path=i=>{const r=i/C|0,c=i%C,p=new Path2D();p.moveTo(...V[r][c]);add(p,HE[r][c]);add(p,VE[r][c+1]);add(p,HE[r+1][c],1);add(p,VE[r][c],1);p.closePath();return p;};
+  const mx=Math.ceil(ch*.31+cw*.06)+2,my=Math.ceil(cw*.31+ch*.06)+2;
+  return {C,R,W,H,cw,ch,mx,my,sw:Math.ceil(cw)+mx*2,sh:Math.ceil(ch)+my*2,paths:Array.from({length:C*R},(_,i)=>path(i))};
+}
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
+/* paint piece i with its top-left at (x,y), k times life size; (dx,dy) slides the picture underneath for the wrong answers on the bench */
+function paintPiece(g,i,x,y,k=1,dx=0,dy=0){
+  const G=T.G,ax=(i%G.C)*G.cw-G.mx,ay=(i/G.C|0)*G.ch-G.my;
+  g.save();g.translate(x,y);g.scale(k,k);g.translate(-ax,-ay);g.clip(G.paths[i]);
+  const sx=clamp(ax+dx,0,G.W),sy=clamp(ay+dy,0,G.H),ex=clamp(ax+dx+G.sw,0,G.W),ey=clamp(ay+dy+G.sh,0,G.H);
+  if(ex>sx&&ey>sy)g.drawImage(T.img,sx,sy,ex-sx,ey-sy,sx-dx,sy-dy,ex-sx,ey-sy);
+  const w=Math.max(1.6,G.cw*.03);g.lineWidth=w;g.lineJoin='round';
+  g.translate(w*.45,w*.45);g.strokeStyle='rgba(255,255,255,.42)';g.stroke(G.paths[i]);
+  g.translate(-w*.9,-w*.9);g.strokeStyle='rgba(0,0,0,.42)';g.stroke(G.paths[i]);g.restore();
+}
+function pieceCanvas(i,k=1,dx=0,dy=0){const c=canvas(T.G.sw*k,T.G.sh*k);paintPiece(c.getContext('2d'),i,0,0,k,dx,dy);return c;}
+const DMG={n:l=>clamp(Math.round(l.n*.045),10,40)};
+function blots(g,w,h,q,n,cols){for(let k=0;k<n;k++){g.fillStyle=cols[k%cols.length];g.beginPath();const x=q()*w,y=q()*h,r=(.08+q()*.2)*w;for(let a=0;a<7;a++){const t=a/7*6.283,rr=r*(.6+q()*.6);g[a?'lineTo':'moveTo'](x+Math.cos(t)*rr,y+Math.sin(t)*rr);}g.fill();}}
+function tearLine(i,w,h){const q=rng(i*7+T.l.met),p=[];const lean=q()<.5?-1:1;for(let k=0;k<=6;k++){const u=k/6;p.push([w*(.5+lean*.24*(u-.5)*2+(k%2?.035:-.035)+(q()-.5)*.03),h*u]);}return p;}
+function dirt(c,i){const g=c.getContext('2d'),q=rng(i+99);g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(92,70,42,.62)';g.fillRect(0,0,c.width,c.height);blots(g,c.width,c.height,q,11,['rgba(58,44,28,.5)','rgba(120,96,60,.45)','rgba(40,34,26,.45)']);g.restore();}
+function damagedLook(i){
+  const c=pieceCanvas(i),g=c.getContext('2d');
+  if(T.dmg[i]===1)dirt(c,i);
+  else{const p=tearLine(i,c.width,c.height);g.globalCompositeOperation='destination-out';g.lineWidth=Math.max(4,c.width*.07);g.beginPath();p.forEach((a,k)=>g[k?'lineTo':'moveTo'](...a));g.stroke();}
+  return c;
+}
+
+const nextFrame=()=>new Promise(r=>document.hidden?setTimeout(r,8):requestAnimationFrame(()=>r()));
+async function openTable(l){
+  closeTable();document.body.classList.add('playing');$('#home').inert=true;
+  const el=$('#table');el.hidden=false;el.className=S.use.cloth;
+  const mid=l.kind==='m',dm=l.kind==='d';
+  el.innerHTML=`<div class="bar"><button class="ib" id="exit" aria-label="Back to the shop">${I('back')}</button><div class="nm"><b>${l.title}</b><span id="cnt"></span></div>
+     ${dm?`<button class="ib txt" id="mendb" aria-label="Mending bench">${I('brush')}<span></span></button>`:''}<button class="ib txt" id="hintb" aria-label="Hint">${I('bulb')}<span></span></button></div>
+   <div id="stage" tabindex="0" aria-label="Jigsaw table"><canvas></canvas><div class="tools"><button class="ib" id="zin" aria-label="Zoom in">${I('plus')}</button><button class="ib" id="zout" aria-label="Zoom out">${I('minus')}</button><button class="ib" id="zfit" aria-label="See the whole table">${I('fit')}</button><button class="ib" id="refb" aria-label="Show the picture">${I('pic')}</button><button class="ib" id="gst" aria-label="Faint guide on the board">${I('ghost')}</button></div>
+     <img id="ref" alt="${l.title}" src="thumb/${l.slug}.webp" hidden><div id="tip" role="status"></div></div>
+   <div class="box"><div class="chips">${(mid?[['all','All']]:[['all','All'],['edge','Edges'],['mid','Middles']]).map(([a,b])=>`<button class="chip" data-f="${a}">${b}</button>`).join('')}<button class="chip" id="colb">${I('pal')}By colour</button><span class="sp"></span><button class="chip" id="bigb" aria-label="Bigger tray" aria-pressed="false">${I('grow')}</button></div><div id="tray"><div><canvas></canvas></div></div></div>
+   <div id="load">${critter('thimble')}<p>Tipping out ${fmt(l.n)} pieces…</p><div class="meter"><i style="transform:scaleX(0)"></i></div></div>`;
+  $('#exit').onclick=()=>{location.hash='#/';};
+  const me=T={l,ready:false};
+  const img=new Image();img.src=`art/${l.slug}.webp`;
+  try{await img.decode();}catch(e){if(T!==me)return;$('#load').innerHTML=`<p>The picture didn't arrive. Check your signal and try again.</p><button class="btn" onclick="location.reload()">Try again</button>`;return;}
+  if(T!==me)return;
+  T.img=img;try{T.img=await createImageBitmap(img);}catch(e){}
+  if(T!==me)return;
+  const G=T.G=geometry(l),N=G.C*G.R,q=rng(l.met*31+7);
+  Object.assign(T,{N,st:new Uint8Array(N),ox:new Float32Array(N),oy:new Float32Array(N),grp:new Int32Array(N).fill(-1),dmg:new Uint8Array(N),groups:new Map(),order:[],gid:0,alt:new Map(),
+    v:{x:0,y:0,z:1},hints:5,meter:0,time:0,filter:'all',colour:false,ghost:l.i<5,placed:0,flash:[],hint:-1,sel:-1,hold:null});
+  const edge=T.edge=i=>{const r=i/G.C|0,c=i%G.C;return r===0||c===0||r===G.R-1||c===G.C-1;};
+  T.perm=Array.from({length:N},(_,i)=>i);for(let i=N-1;i>0;i--){const j=q()*(i+1)|0;[T.perm[i],T.perm[j]]=[T.perm[j],T.perm[i]];}
+  if(mid){for(let i=0;i<N;i++)if(edge(i))T.st[i]=3;T.perm=T.perm.filter(i=>!edge(i));}
+  if(dm){const k=DMG.n(l);T.perm.slice().sort((a,b)=>((a*2654435761>>>0)%9973)-((b*2654435761>>>0)%9973)).slice(0,k).forEach((i,j)=>T.dmg[i]=[1,2,1,3,2,1,3][j%7]);}
+  // average colours, for sorting and for picking fair wrong answers
+  const m=canvas(G.C,G.R),mg=m.getContext('2d',{willReadFrequently:true});mg.imageSmoothingQuality='high';const half=canvas(G.C*8,G.R*8);half.getContext('2d').drawImage(T.img,0,0,half.width,half.height);mg.drawImage(half,0,0,G.C,G.R);T.avg=mg.getImageData(0,0,G.C,G.R).data;
+  T.hue=new Float32Array(N);for(let i=0;i<N;i++){const r=T.avg[i*4]/255,g=T.avg[i*4+1]/255,b=T.avg[i*4+2]/255,mxx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mxx-mn,L=(mxx+mn)/2;let h=d?(mxx===r?((g-b)/d+6)%6:mxx===g?(b-r)/d+2:(r-g)/d+4):0;T.hue[i]=(d<.09?20:Math.floor(h*2))*10+L*9;}
+  // every piece, painted once onto a few big sheets
+  const PW=2048,per=Math.floor(PW/G.sw),rows=Math.floor(PW/G.sh);T.per=per;T.pp=per*rows;T.pages=[];T.slot=new Int32Array(N).fill(-1);let n=0,t0=performance.now();
+  for(const i of T.perm){const pg=n/T.pp|0,s=n%T.pp;if(!T.pages[pg])T.pages[pg]=canvas(per*G.sw,Math.min(rows,Math.ceil((T.perm.length-pg*T.pp)/per))*G.sh);
+    paintPiece(T.pages[pg].getContext('2d'),i,s%per*G.sw,(s/per|0)*G.sh);T.slot[i]=n++;
+    if(performance.now()-t0>24){$('#load i').style.transform=`scaleX(${n/T.perm.length})`;await nextFrame();if(T!==me)return;t0=performance.now();}}
+  T.board=canvas(G.W,G.H);T.bg=T.board.getContext('2d');
+  restore();for(let i=0;i<N;i++)if(T.dmg[i]===1||T.dmg[i]===2)T.alt.set(i,damagedLook(i));
+  T.cv=$('#stage canvas');T.g=T.cv.getContext('2d');T.tc=$('#tray canvas');T.tg=T.tc.getContext('2d');
+  wire();T.ready=true;resize();fit();refreshTray();counts();$('#load').remove();
+  T.tick=setInterval(()=>{if(!document.hidden&&!$('#done')){T.time++;if(T.time%20===0)saveT();}},1000);
+  const tip=k=>{if(S.seen[k])return false;S.seen[k]=1;saveS();return true;};
+  if(tip('how'))talk([['thimble',"Drag pieces from the tray up onto the cloth. Pinch to zoom, or use the wheel on a mouse, and drag the empty cloth to look around."],['thimble',"Stuck? You've five hints, up in the corner. Use one, and every eight pieces you fit earns it back."]]);
+  else if(mid&&tip('tm'))talk([['thimble',"Ah. The edge of this one is gone for good, I'm afraid. You'll only have the middle pieces to go on."],['thimble',"Build outwards from anything you recognise, and I'll paint a new edge at the end."]]);
+  else if(dm&&tip('td'))talk([['thimble',"This poor thing is in a state. Some pieces are filthy, some are torn, and some are missing altogether."],['thimble',"Tap the brush at the top to go to the mending bench. Clean them, join them up, and paint in what's lost. Then they'll fit."]]);
+}
+function closeTable(){if(!T)return;if(T.ready&&!T.over)saveT();clearInterval(T.tick);T.ro&&T.ro.disconnect();if(T.pages)[...T.pages,T.board,T.cv,T.tc].forEach(c=>{if(c)c.width=c.height=0;});if(T.img&&T.img.close)T.img.close();
+  $('#held')?.remove();if($('#bench').open)$('#bench').close();T=null;$('#table').hidden=true;$('#table').innerHTML='';document.body.classList.remove('playing');$('#home').inert=false;}
+
+/* ---------- saving a half-done picture ---------- */
+function saveT(){
+  if(!T||!T.ready||T.over)return;const bits=[];for(let i=0;i<T.N;i+=4){let v=0;for(let k=0;k<4;k++)if(T.st[i+k]===2)v|=1<<k;bits.push(v.toString(16));}
+  const ok=store('p:'+T.l.slug,{l:bits.join(''),g:T.order.map(g=>{const p=T.groups.get(g);return [Math.round(T.ox[p[0]]),Math.round(T.oy[p[0]]),...p];}),f:T.fixed||[],h:T.hints,m:T.meter,t:T.time,c:+T.colour,gh:+T.ghost});
+  if(!ok&&!T.warned){T.warned=1;tipUp("Your browser is out of storage, so this picture can't be saved.");}
+  if(T.placed||T.order.length)S.prog[T.l.slug]=T.placed;else delete S.prog[T.l.slug];saveS();
+}
+function restore(){
+  const s=load('p:'+T.l.slug,null);T.fixed=[];if(!s)return;
+  T.fixed=s.f||[];T.fixed.forEach(i=>T.dmg[i]=0);T.hints=s.h??5;T.meter=s.m||0;T.time=s.t||0;T.colour=!!s.c;T.ghost=!!s.gh;
+  for(let i=0;i<T.N;i++)if(T.st[i]!==3&&parseInt(s.l[i>>2]||'0',16)>>(i&3)&1){T.st[i]=2;T.placed++;stamp(i);}
+  for(const [x,y,...p] of s.g||[]){const ps=p.filter(i=>T.st[i]===0);if(ps.length)newGroup(ps,x,y);}
+}
+let saveSoon;const later=()=>{clearTimeout(saveSoon);saveSoon=setTimeout(saveT,900);};
+
+/* ---------- drawing ---------- */
+const sheet=(g,i,x,y,w,h)=>{const a=T.alt.get(i),G=T.G;if(a)return g.drawImage(a,x,y,w,h);const n=T.slot[i],s=n%T.pp;g.drawImage(T.pages[n/T.pp|0],s%T.per*G.sw,(s/T.per|0)*G.sh,G.sw,G.sh,x,y,w,h);};
+const home=i=>[(i%T.G.C)*T.G.cw-T.G.mx,(i/T.G.C|0)*T.G.ch-T.G.my];
+function stamp(i){const [x,y]=home(i);sheet(T.bg,i,x,y,T.G.sw,T.G.sh);}
+let due=false;const need=()=>{if(!due&&T&&T.ready){due=true;requestAnimationFrame(t=>{due=false;if(T&&T.ready)draw(t);});}};
+function draw(t){
+  const {g,v,G,cv}=T,d=T.dpr,z=v.z*d;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(z,0,0,z,v.x*d,v.y*d);g.imageSmoothingQuality='medium';
+  const px=1/v.z;
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-7*px,-7*px,G.W+14*px,G.H+14*px);g.fillStyle='#DCD8CC';g.fillRect(0,0,G.W,G.H);
+  if(T.ghost){g.globalAlpha=.24;g.drawImage(T.img,0,0);g.globalAlpha=1;}
+  if(T.l.kind==='m'){g.fillStyle='rgba(70,60,45,.32)';g.beginPath();g.rect(0,0,G.W,G.H);g.rect(G.cw,G.ch,G.W-2*G.cw,G.H-2*G.ch);g.fill('evenodd');}
+  g.drawImage(T.board,0,0);
+  if(T.l.kind==='d'){g.lineWidth=1.6*px;g.setLineDash([5*px,4*px]);for(let i=0;i<T.N;i++)if(T.dmg[i]===3){g.fillStyle='rgba(226,166,58,.38)';g.fill(G.paths[i]);g.strokeStyle='#7A5410';g.stroke(G.paths[i]);}g.setLineDash([]);}
+  const x0=-v.x*px-G.sw,y0=-v.y*px-G.sh,x1=(T.w-v.x)*px,y1=(T.h-v.y)*px;
+  for(const o of T.order){if(T.hold&&T.hold.gid===o)continue;for(const i of T.groups.get(o)){const [hx,hy]=home(i),x=hx+T.ox[i],y=hy+T.oy[i];if(x<x0||y<y0||x>x1||y>y1)continue;sheet(g,i,x,y,G.sw,G.sh);}}
+  const glow=(i,ox,oy,a)=>{g.save();g.translate(ox,oy);g.lineWidth=(3.5+a*2.5)*px;g.strokeStyle='#FFD25E';g.stroke(G.paths[i]);g.lineWidth=1.2*px;g.strokeStyle='#5A3A00';g.stroke(G.paths[i]);g.restore();};
+  const p=still?.5:(Math.sin(t/220)+1)/2;
+  if(T.hint>=0){const i=T.hint;g.fillStyle=`rgba(255,210,94,${.25+.3*p})`;g.fill(G.paths[i]);glow(i,0,0,p);if(T.st[i]===1&&!(T.hold&&T.hold.gid===T.grp[i]))glow(i,T.ox[i],T.oy[i],p);if(!still)need();}
+  T.flash=T.flash.filter(f=>t-f.t<420);for(const f of T.flash){g.fillStyle=`rgba(255,255,255,${.65*(1-Math.max(0,t-f.t)/420)})`;for(const i of f.p)g.fill(G.paths[i]);}
+  if(T.flash.length)need();
+}
+function resize(){
+  if(!T||!T.ready)return;const s=$('#stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;const d=T.dpr=Math.min(2,devicePixelRatio||1);
+  if(T.w&&(T.w!==w||T.h!==h)){T.v.x+=(w-T.w)/2;T.v.y+=(h-T.h)/2;}
+  if(T.w!==w||T.h!==h){T.w=w;T.h=h;T.cv.width=w*d;T.cv.height=h*d;}
+  need();layoutTray();
+}
+/* ---------- looking around ---------- */
+const PADS=.5;
+function limits(){const G=T.G,m=Math.max(G.W,G.H)*PADS;return {x0:-m,y0:-m,x1:G.W+m,y1:G.H+m,min:Math.min(T.w/(G.W+2*m),T.h/(G.H+2*m))*.95,max:Math.max(1.2,190/Math.min(G.cw,G.ch))};}
+function zoomAt(x,y,f){const v=T.v,L=limits(),z=clamp(v.z*f,L.min,L.max),k=z/v.z;v.x=x-(x-v.x)*k;v.y=y-(y-v.y)*k;v.z=z;tidy();need();}
+function tidy(){const v=T.v,L=limits(),a=T.w*.4,b=T.h*.4;v.x=clamp(v.x,T.w-a-L.x1*v.z,a-L.x0*v.z);v.y=clamp(v.y,T.h-b-L.y1*v.z,b-L.y0*v.z);}
+function fit(){const G=T.G,wide=T.w>620;const z=Math.min((T.w-(wide?140:20))/G.W,(T.h-(wide?70:24))/G.H);glide((T.w-G.W*z)/2,(T.h-G.H*z)/2,z,!T.shown);T.shown=true;}
+function glide(x,y,z,now){const v=T.v,me=T,a={...v},t0=performance.now();cancelAnimationFrame(T.gl);if(now||still){Object.assign(v,{x,y,z});return need();}
+  const f=t=>{if(T!==me)return;const u=clamp((t-t0)/320,0,1),e=1-(1-u)**3;v.z=a.z*(z/a.z)**e;const q=z===a.z?e:(v.z-a.z)/(z-a.z);v.x=a.x+(x-a.x)*q;v.y=a.y+(y-a.y)*q;need();if(u<1)T.gl=requestAnimationFrame(f);};T.gl=requestAnimationFrame(f);}
+function lookAt(i){const G=T.G,x=(i%G.C+.5)*G.cw,y=((i/G.C|0)+.5)*G.ch,z=Math.max(T.v.z,46/Math.min(G.cw,G.ch));glide(T.w/2-x*z,T.h/2-y*z,z);}
+
+/* ---------- groups, joining and fitting ---------- */
+function newGroup(ps,ox,oy){const g=++T.gid;for(const i of ps){T.st[i]=1;T.grp[i]=g;T.ox[i]=ox;T.oy[i]=oy;}T.groups.set(g,ps);T.order.push(g);return g;}
+function dropGroup(g){T.groups.delete(g);T.order=T.order.filter(o=>o!==g);}
+const around=i=>{const C=T.G.C,c=i%C,o=[];if(c)o.push(i-1);if(c<C-1)o.push(i+1);if(i>=C)o.push(i-C);if(i<T.N-C)o.push(i+C);return o;};
+function settle(g){
+  const G=T.G,cell=Math.min(G.cw,G.ch),tol=clamp(Math.max(cell*.2,10/T.v.z),0,cell*.42);let ps=T.groups.get(g),joined=false;
+  const shift=(x,y)=>{for(const i of ps){T.ox[i]=x;T.oy[i]=y;}};
+  const tryLock=()=>{if(hyp(T.ox[ps[0]],T.oy[ps[0]])<tol){lock(g);return true;}};
+  if(tryLock())return;
+  for(let again=true;again;){again=false;const ox=T.ox[ps[0]],oy=T.oy[ps[0]];
+    out:for(const i of ps)for(const n of around(i))if(T.st[n]===1&&T.grp[n]!==g&&hyp(T.ox[n]-ox,T.oy[n]-oy)<tol){
+      const h=T.grp[n],qs=T.groups.get(h);shift(T.ox[n],T.oy[n]);ps=ps.concat(qs);for(const k of qs)T.grp[k]=g;T.groups.set(g,ps);dropGroup(h);joined=again=true;break out;}}
+  if(joined){if(tryLock())return;sound('join');buzz(8);}
+}
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+function lock(g){const ps=T.groups.get(g);dropGroup(g);fitIn(ps);}
+function fitIn(ps){
+  for(const i of ps){T.st[i]=2;T.grp[i]=-1;T.ox[i]=T.oy[i]=0;stamp(i);if(T.hint===i)T.hint=-1;}
+  T.placed+=ps.length;T.flash.push({p:ps,t:performance.now()});sound('snap');buzz(12);
+  if(T.hints<5){T.meter+=ps.length;while(T.meter>=8&&T.hints<5){T.meter-=8;T.hints++;}if(T.hints>=5)T.meter=0;}
+  counts();need();if(T.placed>=T.l.n)finish();
+}
+const hurt=()=>{let n=0;for(let i=0;i<T.N;i++)if(T.dmg[i])n++;return n;};
+function counts(){
+  $('#cnt').textContent=`${fmt(T.placed)} of ${fmt(T.l.n)}`;const h=$('#hintb');$('span',h).textContent=T.hints;h.setAttribute('aria-label',`Hint, ${T.hints} left`);h.style.setProperty('--p',T.hints<5?T.meter/8:0);
+  const m=$('#mendb');if(m){const k=hurt();$('span',m).textContent=k||'';m.disabled=!k;m.setAttribute('aria-label',`Mending bench, ${k} to mend`);}
+  $$('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===T.filter));$('#colb').classList.toggle('on',T.colour);$('#gst').classList.toggle('on',T.ghost);
+}
+let tipT;function tipUp(s){const e=$('#tip');if(!e)return;e.textContent=s;e.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>e.classList.remove('on'),2800);}
+
+/* ---------- the tray ---------- */
+function refreshTray(){
+  let a=T.perm.filter(i=>T.st[i]===0&&T.dmg[i]!==3&&(T.filter==='all'||(T.filter==='edge')===T.edge(i)));
+  if(T.colour)a=a.slice().sort((x,y)=>T.hue[x]-T.hue[y]);T.tray=a;layoutTray();
+}
+function layoutTray(){
+  if(!T.tray)return;const b=$('#tray'),w=b.clientWidth,h=b.clientHeight,side=T.side=innerWidth>=900,d=T.dpr;if(!w||!h)return;
+  if(side){T.tn=Math.max(3,Math.floor(w/80));T.ts=w/T.tn;}else{T.tn=Math.max(1,Math.round(h/72));T.ts=h/T.tn;}
+  const len=Math.ceil(T.tray.length/T.tn)*T.ts,sp=b.firstElementChild;if(side){sp.style.width='100%';sp.style.height=Math.max(len,h)+'px';}else{sp.style.height='100%';sp.style.width=Math.max(len,w)+'px';}
+  if(T.tw!==w||T.th!==h||!T.tc.style.width){T.tw=w;T.th=h;T.tc.width=w*d;T.tc.height=h*d;T.tc.style.width=w+'px';T.tc.style.height=h+'px';}
+  needTray();
+}
+let tdue=false;const needTray=()=>{if(!tdue&&T&&T.ready){tdue=true;requestAnimationFrame(t=>{tdue=false;if(T&&T.ready)drawTray(t);});}};
+function drawTray(t){
+  const g=T.tg,G=T.G,b=$('#tray'),d=T.dpr,s=T.ts,off=T.side?b.scrollTop:b.scrollLeft,span=T.side?T.th:T.tw;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,T.tw,T.th);g.imageSmoothingQuality='high';
+  const k=(s-5)/Math.max(G.sw,G.sh),w=G.sw*k,h=G.sh*k,a=Math.floor(off/s)*T.tn,z=Math.min(T.tray.length,Math.ceil((off+span)/s)*T.tn);let anim=false;
+  for(let n=Math.max(0,a);n<z;n++){const i=T.tray[n];if(T.hold&&T.hold.one===i)continue;const m=Math.floor(n/T.tn)*s-off,o=n%T.tn*s,x=T.side?o:m,y=T.side?m:o;
+    if(i===T.sel||i===T.hint){const p=i===T.hint&&!still?(Math.sin(t/220)+1)/2:.6;g.fillStyle=`rgba(255,210,94,${.25+.35*p})`;g.strokeStyle='#FFD25E';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x+2,y+2,s-4,s-4,9):g.rect(x+2,y+2,s-4,s-4);g.fill();g.stroke();if(i===T.hint&&!still)anim=true;}
+    sheet(g,i,x+(s-w)/2,y+(s-h)/2,w,h);
+    if(T.dmg[i]){g.fillStyle='#E2A63A';g.beginPath();g.arc(x+s-13,y+13,8,0,7);g.fill();g.fillStyle='#2A1E06';g.font='700 13px "DM Sans",sans-serif';g.textAlign='center';g.fillText('!',x+s-13,y+17.5);}}
+  if(!T.tray.length){g.fillStyle='rgba(255,255,255,.75)';g.font='500 15px "DM Sans",sans-serif';g.textAlign='center';g.fillText(T.placed>=T.l.n?'':T.filter!=='all'?'None of these left in the tray':T.order.length?"They're all out on the table":'Only the mending bench left',T.tw/2,T.th/2);}
+  if(anim)needTray();
+}
+function trayAt(e){const b=$('#tray'),r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=T.side?Math.floor((y+b.scrollTop)/T.ts)*T.tn+Math.floor(x/T.ts):Math.floor((x+b.scrollLeft)/T.ts)*T.tn+Math.floor(y/T.ts);return T.tray[n]??-1;}
+function showInTray(i){let n=T.tray.indexOf(i);if(n<0){T.filter='all';refreshTray();counts();n=T.tray.indexOf(i);}if(n<0)return;const b=$('#tray'),p=Math.floor(n/T.tn)*T.ts;b.scrollTo({[T.side?'top':'left']:p-(T.side?T.th:T.tw)/2+T.ts/2,behavior:still?'auto':'smooth'});needTray();}
+
+/* ---------- picking up and putting down ---------- */
+function pickUp(gid,one,e,lift){
+  const G=T.G,ps=gid?T.groups.get(gid):[one],v=T.v,st=$('#stage').getBoundingClientRect();
+  let c0=1e9,r0=1e9,c1=0,r1=0;for(const i of ps){const c=i%G.C,r=i/G.C|0;c0=Math.min(c0,c);c1=Math.max(c1,c);r0=Math.min(r0,r);r1=Math.max(r1,r);}
+  const w=(c1-c0)*G.cw+G.sw,h=(r1-r0)*G.ch+G.sh,bx=c0*G.cw-G.mx,by=r0*G.ch-G.my,sh=10,k=Math.min(v.z*T.dpr,2200/w,2200/h);
+  const a=canvas(w*k,h*k),ag=a.getContext('2d');ag.scale(k,k);ag.imageSmoothingQuality='high';for(const i of ps){const [x,y]=home(i);sheet(ag,i,x-bx,y-by,G.sw,G.sh);}
+  const q=k/v.z,c=canvas(w*k+sh*2*q,h*k+sh*2*q),g=c.getContext('2d');g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=8*q;g.shadowOffsetY=5*q;g.drawImage(a,sh*q,sh*q);
+  c.id='held';c.style.width=c.width/q+'px';c.style.height=c.height/q+'px';document.body.append(c);
+  let dx,dy;if(gid){dx=e.sx-st.left-v.x-(bx+T.ox[ps[0]])*v.z;dy=e.sy-st.top-v.y-(by+T.oy[ps[0]])*v.z;}else{dx=w*v.z/2;dy=h*v.z/2+(lift?44:0);}
+  T.hold={gid,one,ps,c,dx,dy,bx,by,sh,x:e.clientX,y:e.clientY};if(gid)T.order.push(T.order.splice(T.order.indexOf(gid),1)[0]);
+  T.sel=-1;moveHeld(e);need();needTray();if(!still)T.auto=requestAnimationFrame(autoPan);
+}
+function moveHeld(e){const h=T.hold;h.x=e.clientX;h.y=e.clientY;h.c.style.transform=`translate3d(${h.x-h.dx-h.sh}px,${h.y-h.dy-h.sh}px,0)`;}
+function autoPan(){const h=T&&T.hold;if(!h)return;const r=$('#stage').getBoundingClientRect(),m=34,x=h.x-r.left,y=h.y-r.top;let a=0,b=0;
+  if(x>0&&y>0&&x<T.w&&y<T.h&&h.left){if(x<m)a=1;if(x>T.w-m)a=-1;if(y<m)b=1;}
+  else if(x>m&&y>m&&x<T.w-m&&y<T.h-m)h.left=true; // only once it has properly come onto the cloth
+  if(a||b){T.v.x+=a*5;T.v.y+=b*5;tidy();need();}T.auto=requestAnimationFrame(autoPan);}
+function putDown(cancel){
+  const h=T.hold;if(!h)return;T.hold=null;h.c.remove();const r=$('#stage').getBoundingClientRect(),v=T.v,G=T.G;
+  const over=h.x>=r.left&&h.x<=r.right&&h.y>=r.top-60&&h.y<=r.bottom;
+  if(cancel||!over){if(h.gid&&!cancel&&h.ps.length<=60){dropGroup(h.gid);for(const i of h.ps){T.st[i]=0;T.grp[i]=-1;}refreshTray();later();}need();return needTray();}
+  const L=limits();let ox=(h.x-h.dx-r.left-v.x)/v.z-h.bx,oy=(h.y-h.dy-r.top-v.y)/v.z-h.by;
+  const [hx,hy]=home(h.ps[0]);ox=clamp(ox,L.x0-hx,L.x1-hx-G.sw);oy=clamp(oy,L.y0-hy,L.y1-hy-G.sh);
+  let g=h.gid;if(!g){g=newGroup([h.one],ox,oy);const n=T.tray.indexOf(h.one);if(n>=0)T.tray.splice(n,1);layoutTray();}else for(const i of h.ps){T.ox[i]=ox;T.oy[i]=oy;}
+  settle(g);need();needTray();later();
+}
+const probe=document.createElement('canvas').getContext('2d');
+function hit(x,y,touch){ // stage pixels in, group out
+  const v=T.v,G=T.G,wx=(x-v.x)/v.z,wy=(y-v.y)/v.z;let near=0,nd=touch?20/v.z:0;
+  for(let o=T.order.length-1;o>=0;o--)for(const i of T.groups.get(T.order[o])){const [hx,hy]=home(i),px=wx-T.ox[i],py=wy-T.oy[i];
+    if(px>hx&&py>hy&&px<hx+G.sw&&py<hy+G.sh&&probe.isPointInPath(G.paths[i],px,py))return T.order[o];
+    const d=hyp(px-hx-G.sw/2,py-hy-G.sh/2);if(d<nd){nd=d;near=T.order[o];}}
+  return near;
+}
+function useHint(){
+  if(T.hint>=0)return point(T.hint);
+  if(!T.hints)return tipUp(`No hints left. ${8-T.meter} more pieces will earn one.`);
+  const ok=i=>T.st[i]<2&&!T.dmg[i],free=T.perm.filter(ok);if(!free.length)return hurt()?openBench():0;
+  const score=i=>{let s=0;for(const n of around(i))if(T.st[n]===2)s+=3;if(T.edge(i))s+=1;if(T.st[i]===1)s+=.5;return s;};
+  let best=free[0],b=-1;const from=T.time%free.length;for(let k=0;k<free.length;k++){const i=free[(k+from)%free.length],s=score(i);if(s>b){b=s;best=i;}}
+  T.hints--;T.hint=best;sound('hint');counts();point(best);later();
+}
+function point(i){lookAt(i);if(T.st[i]===0)showInTray(i);need();needTray();tipUp('The glowing piece goes in the glowing gap.');}
+
+function wire(){
+  const st=$('#stage'),tr=$('#tray'),P=new Map();let mode=null,start=null,pin=null,tapAt=0;
+  const at=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  st.addEventListener('pointerdown',e=>{if(e.target.closest('.tools,#ref')||T.hold&&mode!=='piece')return;e.preventDefault();st.focus({preventScroll:true});cancelAnimationFrame(T.gl);st.setPointerCapture(e.pointerId);P.set(e.pointerId,e);
+    if(P.size===1){const [x,y]=at(e);start={sx:e.clientX,sy:e.clientY,vx:T.v.x,vy:T.v.y,t:performance.now(),g:T.sel>=0?0:hit(x,y,e.pointerType!=='mouse')};mode=start.g?'maybe':'pan';}
+    else if(P.size===2&&(mode!=='piece'||performance.now()-start.t<220)){if(T.hold)putDown(true);mode='pinch';pin=null;}});
+  st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e);const far=start&&hyp(e.clientX-start.sx,e.clientY-start.sy);
+    if(mode==='maybe'&&far>6){mode='piece';pickUp(start.g,-1,Object.assign({clientX:e.clientX,clientY:e.clientY},{sx:start.sx,sy:start.sy}));start.id=e.pointerId;}
+    else if(mode==='piece'&&T.hold&&e.pointerId===start.id)moveHeld(e);
+    else if(mode==='pan'&&(far>3||start.go)){start.go=1;T.v.x=start.vx+e.clientX-start.sx;T.v.y=start.vy+e.clientY-start.sy;tidy();need();}
+    else if(mode==='pinch'&&P.size>=2){const [a,b]=[...P.values()].map(at),d=hyp(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(pin){T.v.x+=mx-pin.x;T.v.y+=my-pin.y;zoomAt(mx,my,d/pin.d);}pin={d,x:mx,y:my};}});
+  const up=e=>{if(!P.delete(e.pointerId))return;
+    if(mode==='piece'){if(e.pointerId===start.id){putDown(e.type==='pointercancel');mode=null;}return;}
+    if(mode==='pinch'){pin=null;if(P.size===1){const p=[...P.values()][0];start={sx:p.clientX,sy:p.clientY,vx:T.v.x,vy:T.v.y,t:0,g:0,go:1};mode='pan';}else if(!P.size)mode=null;return;}
+    if(mode==='pan'&&!start.go&&e.type==='pointerup')tap(e);mode=null;};
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  function tap(e){const [x,y]=at(e),v=T.v,G=T.G,wx=(x-v.x)/v.z,wy=(y-v.y)/v.z;
+    if(T.sel>=0){const i=T.sel,[hx,hy]=home(i);T.sel=-1;const g=newGroup([i],wx-hx-G.sw/2,wy-hy-G.sh/2);T.tray.splice(T.tray.indexOf(i),1);layoutTray();settle(g);need();later();return;}
+    if(T.l.kind==='d')for(let i=0;i<T.N;i++)if(T.dmg[i]===3&&probe.isPointInPath(G.paths[i],wx,wy))return openBench(i);
+    const n=performance.now();if(n-tapAt<330){tapAt=0;const out=T.v.z>limits().max*.55;out?fit():glide(x-(x-v.x)*2.2,y-(y-v.y)*2.2,Math.min(v.z*2.2,limits().max));}else tapAt=n;}
+  st.addEventListener('wheel',e=>{e.preventDefault();if(T.hold)return;cancelAnimationFrame(T.gl);const [x,y]=at(e);zoomAt(x,y,Math.exp(-clamp(e.deltaY*(e.deltaMode?30:1),-160,160)*(e.ctrlKey?.011:.0017)));},{passive:false});
+  st.addEventListener('keydown',e=>{const k=e.key,m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[k];if(m){T.v.x+=m[0];T.v.y+=m[1];tidy();need();}else if(k==='+'||k==='=')zoomAt(T.w/2,T.h/2,1.3);else if(k==='-')zoomAt(T.w/2,T.h/2,1/1.3);else if(k==='0')fit();else if(k==='h')useHint();else return;e.preventDefault();});
+
+  let td=null;
+  tr.addEventListener('pointerdown',e=>{if(T.hold||e.button)return;const r=tr.getBoundingClientRect();if(e.pointerType==='mouse'&&(e.clientX-r.left>=tr.clientWidth||e.clientY-r.top>=tr.clientHeight))return;const i=trayAt(e);td={i,x:e.clientX,y:e.clientY,id:e.pointerId};});
+  tr.addEventListener('pointermove',e=>{if(!td||e.pointerId!==td.id)return;if(td.on)return T.hold&&moveHeld(e);const dx=e.clientX-td.x,dy=e.clientY-td.y;if(td.i<0||hyp(dx,dy)<7)return;
+    const touch=e.pointerType!=='mouse';if(touch&&(T.side?Math.abs(dx)<Math.abs(dy):Math.abs(dy)<Math.abs(dx)))return;
+    if(T.dmg[td.i]){const i=td.i;td=null;return openBench(i);}
+    td.on=true;try{tr.setPointerCapture(e.pointerId);}catch(x){}pickUp(0,td.i,e,touch);});
+  const tup=e=>{if(!td||e.pointerId!==td.id)return;const d=td;td=null;if(d.on)return putDown(e.type==='pointercancel');if(e.type==='pointercancel'||d.i<0||hyp(e.clientX-d.x,e.clientY-d.y)>6)return;
+    if(T.dmg[d.i])return openBench(d.i);T.sel=T.sel===d.i?-1:d.i;if(T.sel>=0)tipUp('Now tap where it goes, or drag it there.');needTray();};
+  tr.addEventListener('pointerup',tup);tr.addEventListener('pointercancel',tup);
+  tr.addEventListener('scroll',needTray,{passive:true});
+  tr.addEventListener('wheel',e=>{if(!T.side&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){tr.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+  tr.addEventListener('contextmenu',e=>e.preventDefault());st.addEventListener('contextmenu',e=>e.preventDefault());
+  T.ro=new ResizeObserver(()=>resize());T.ro.observe(st);T.ro.observe(tr);
+  $$('[data-f]').forEach(b=>b.onclick=()=>{T.filter=b.dataset.f;tr.scrollTo(0,0);refreshTray();counts();});
+  $('#colb').onclick=()=>{T.colour=!T.colour;tr.scrollTo(0,0);refreshTray();counts();later();};
+  $('#bigb').onclick=()=>{const b=$('.box').classList.toggle('big');$('#bigb').classList.toggle('on',b);$('#bigb').setAttribute('aria-pressed',b);};
+  $('#zin').onclick=()=>glide(T.w/2-(T.w/2-T.v.x)*1.5,T.h/2-(T.h/2-T.v.y)*1.5,T.v.z*1.5>limits().max?T.v.z:T.v.z*1.5);
+  $('#zout').onclick=()=>zoomAt(T.w/2,T.h/2,1/1.5);$('#zfit').onclick=fit;
+  $('#gst').onclick=()=>{T.ghost=!T.ghost;counts();need();later();tipUp(T.ghost?'Faint guide on':'Faint guide off');};
+  const ref=$('#ref');$('#refb').onclick=()=>{ref.hidden=!ref.hidden;ref.classList.remove('full');$('#refb').classList.toggle('on',!ref.hidden);};
+  ref.onclick=()=>{ref.src=`art/${T.l.slug}.webp`;ref.classList.toggle('full');};
+  $('#hintb').onclick=useHint;if($('#mendb'))$('#mendb').onclick=()=>openBench();
+}
+
+/* ---------- the mending bench ---------- */
+function openBench(i){
+  const list=T.perm.filter(k=>T.dmg[k]);if(!list.length)return;if(i==null)i=list[0];
+  const d=$('#bench'),kind=T.dmg[i],G=T.G,me=T;
+  const say={1:['Clean it','Rub the dirt off with your finger.'],2:['Join it','Drag the torn half back until it meets the other.'],3:['Paint it in',"This piece is lost for good. Which bit of painting belongs in the gap?"]}[kind];
+  d.innerHTML=`<div class="mat"></div><div class="pad"><h2>${say[0]}</h2><p id="bs">${say[1]}</p>${kind===3?'<div class="opts"></div>':''}<div class="row"><button class="btn alt" data-x="close">Back to the table</button></div><p class="small">${list.length} left to mend</p></div>`;
+  if(!d.open)d.showModal();
+  d.onclick=e=>{if(e.target===d||e.target.dataset.x)d.close();};
+  const mat=$('.mat',d),bw=mat.clientWidth,bh=mat.clientHeight,dp=Math.min(2,devicePixelRatio||1);let over=false;
+  const mended=()=>{if(over||T!==me)return;over=true;sound('mend');buzz(15);T.dmg[i]=0;T.alt.delete(i);T.fixed.push(i);$('#bs').textContent=['Good as new.','Lovely. You\'d never know.','There. That\'s come up beautifully.'][T.fixed.length%3];
+    if(kind===3){T.fixSoon=i;fitIn([i]);}counts();needTray();need();later();
+    setTimeout(()=>{if(T!==me||!d.open||T.over)return;hurt()?openBench(T.perm.find(k=>T.dmg[k])):d.close();},950);};
+  const put=(c,k)=>{c.style.width=c.width/dp+'px';c.style.height=c.height/dp+'px';mat.append(c);return c;};
+  if(kind<3){
+    const k=Math.min(bw*.74/G.sw,bh*.86/G.sh)*dp,base=pieceCanvas(i,k),w=base.width,h=base.height;
+    if(kind===1){
+      put(base);const top=pieceCanvas(i,k);dirt(top,i);put(top);const g=top.getContext('2d'),pts=[],[hx,hy]=home(i),R=Math.max(24*dp,w*.1);
+      for(let a=0;a<15;a++)for(let b=0;b<15;b++){const x=(a+.5)/15*w,y=(b+.5)/15*h;if(probe.isPointInPath(G.paths[i],hx+x/k,hy+y/k))pts.push([x,y,0]);}
+      let last=null;const rub=e=>{if(over)return;const r=top.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*w,y=(e.clientY-r.top)/r.height*h;last=last||[x,y];g.globalCompositeOperation='destination-out';g.lineWidth=R*2;g.lineCap='round';g.beginPath();g.moveTo(...last);g.lineTo(x+.01,y);g.stroke();
+        const [ax,ay]=last,L=hyp(x-ax,y-ay),n=Math.ceil(L/(R*.5))||1;for(let s=0;s<=n;s++){const cx=ax+(x-ax)*s/n,cy=ay+(y-ay)*s/n;for(const p of pts)if(!p[2]&&hyp(p[0]-cx,p[1]-cy)<R)p[2]=1;}last=[x,y];
+        if(pts.filter(p=>p[2]).length>=pts.length*.94){top.remove();base.classList.add('fixd');mended();}};
+      mat.onpointerdown=e=>{mat.setPointerCapture(e.pointerId);last=null;rub(e);};mat.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')rub(e);};mat.onpointerup=()=>last=null;mat.style.cursor='grab';
+    }else{
+      const line=tearLine(i,w,h),cut=left=>{const c=canvas(w,h),g=c.getContext('2d');g.beginPath();g.moveTo(left?0:w,0);line.forEach(p=>g.lineTo(...p));g.lineTo(left?0:w,h);g.closePath();g.clip();g.drawImage(base,0,0);return put(c);};
+      const A=cut(true),B=cut(false),q=rng(i+5),room=(bw-w/dp)/2;let x=Math.min(70,room+w/dp*.22),y=(q()<.5?-1:1)*Math.min(46,(bh-h/dp)/2+26),s=null;A.style.transform=`translateX(${-Math.min(24,room)}px)`;const ax=-Math.min(24,room);
+      const mv=()=>B.style.transform=`translate(${x}px,${y}px) rotate(${clamp(hyp(x-ax,y)/9,0,9)}deg)`;mv();mat.style.cursor='grab';
+      mat.onpointerdown=e=>{mat.setPointerCapture(e.pointerId);s=[e.clientX-x,e.clientY-y];};
+      mat.onpointermove=e=>{if(!s||over)return;x=e.clientX-s[0];y=e.clientY-s[1];if(hyp(x-ax,y)<15){A.remove();B.remove();put(base).classList.add('fixd');mended();}else mv();};mat.onpointerup=()=>s=null;
+    }
+  }else{
+    // the gap, with the painting around it
+    const vw=G.cw*3.4,vh=vw*bh/bw,k=bw*dp/vw,c=canvas(bw*dp,bh*dp),g=c.getContext('2d'),cx=(i%G.C+.5)*G.cw,cy=((i/G.C|0)+.5)*G.ch;
+    const paint=full=>{g.setTransform(1,0,0,1,0,0);g.fillStyle='#33413D';g.fillRect(0,0,c.width,c.height);g.setTransform(k,0,0,k,c.width/2-cx*k,c.height/2-cy*k);g.drawImage(T.img,0,0);if(!full){g.fillStyle='#E9E2D0';g.fill(G.paths[i]);g.strokeStyle='#7A5410';g.lineWidth=2/k*dp;g.setLineDash([6/k*dp,5/k*dp]);g.stroke(G.paths[i]);}};
+    paint();put(c);
+    const q=rng(i+T.time),diff=j=>Math.abs(T.avg[j*4]-T.avg[i*4])+Math.abs(T.avg[j*4+1]-T.avg[i*4+1])+Math.abs(T.avg[j*4+2]-T.avg[i*4+2]),c0=i%G.C,r0=i/G.C|0;
+    const pool=[];for(let n=0;n<60;n++){const a=1+(q()*(G.C-2)|0),b=1+(q()*(G.R-2)|0);if(a!==c0||b!==r0)pool.push([a,b,diff(b*G.C+a)]);}
+    const hard=pool.filter(p=>p[2]>45).sort((a,b)=>a[2]-b[2]),pick=(hard.length>8?hard:pool.sort((a,b)=>b[2]-a[2])),dec=[pick[0],pick[Math.min(pick.length-1,Math.floor(pick.length*.4)+1)]];
+    const opts=[[0,0,1],...dec.map(([a,b])=>[(a-c0)*G.cw,(b-r0)*G.ch,0])].sort(()=>q()-.5),kk=84*dp/Math.max(G.sw,G.sh);
+    opts.forEach(([dx,dy,yes],n)=>{const b=document.createElement('button');b.setAttribute('aria-label','Choice '+(n+1));const pc=pieceCanvas(i,kk,dx,dy);pc.style.width=pc.width/dp+'px';b.append(pc);b.dataset.yes=yes;$('.opts',d).append(b);
+      b.onclick=e=>{e.stopPropagation();if(over)return;if(yes){paint(true);c.classList.add('fixd');mended();}else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('#bs').textContent='Not that one. Look at the colours on each side of the gap.';}};});
+  }
+}
+
+/* ---------- finished ---------- */
+function finish(){
+  if(T.over)return;T.over=true;const l=T.l,first=!S.done[l.slug],pay=first?Math.round(l.n/10):Math.round(l.n/25),me=T;clearInterval(T.tick);clearTimeout(saveSoon);
+  S.done[l.slug]=first?{t:T.time,at:Date.now()}:{...S.done[l.slug],t:Math.min(T.time,S.done[l.slug].t)};S.acorns+=pay;delete S.prog[l.slug];saveS();try{localStorage.removeItem('mp:p:'+l.slug);}catch(e){}
+  T.hint=-1;fit();
+  // the seams melt away (and a lost edge is painted back in)
+  setTimeout(()=>{if(T!==me)return;let a=0;const step=()=>{if(T!==me)return;a+=.06;T.bg.globalAlpha=.16;T.bg.drawImage(T.img,0,0);T.bg.globalAlpha=1;need();if(a<1)requestAnimationFrame(step);else{T.bg.drawImage(T.img,0,0);need();}};step();sound('done');},500);
+  setTimeout(()=>{if(T!==me)return;if($('#bench').open)$('#bench').close();const e=document.createElement('div');e.id='done';
+    e.innerHTML=`<div class="in ${S.use.frame}"><span class="frame"><img src="art/${l.slug}.webp" alt="${l.title}"></span><h2>${l.title}</h2><p>${l.artist}, ${l.year}</p><p>${l.note}</p><p>${fmt(l.n)} pieces in ${mins(me.time)}. Mr Thimble pays you ${ACORN} ${pay} acorns.</p><button class="btn" autofocus>Hang it in the shop</button></div>`;
+    $('.btn',e).onclick=()=>{location.hash='#/';};$('#table').append(e);$('.btn',e).focus({preventScroll:true});},still?600:1900);
+}
+
+/* ---------- getting about ---------- */
+function route(){
+  const l=LEVELS.find(x=>'#/'+x.slug===location.hash);$$('dialog[open]').forEach(d=>{d.onclick=d.oncancel=null;d.close();});
+  if(l&&isOpen(l)){openTable(l);return;}
+  const was=!!T;closeTable();if(was)tab='jobs';render();if(was)scrollTo(0,0);story();
+}
+addEventListener('hashchange',route);addEventListener('pagehide',saveT);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveT();else{need();needTray();checkUpdate(false);}});
+let updShown=false;
+async function checkUpdate(boot){
+  if(!location.protocol.startsWith('http'))return;
+  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
+    const go=()=>{saveT();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);};
+    if(boot&&!T&&!sessionStorage.getItem('mp:upd:'+m[1])){sessionStorage.setItem('mp:upd:'+m[1],'1');go();return;}
+    if(updShown||T)return;updShown=true;const b=document.createElement('button');b.className='btn';b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=go;document.body.append(b);}catch(e){}
+}
+setTimeout(()=>checkUpdate(true),400);
+window.__mp={LEVELS,CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits};
+render();route();
+})();
+</script>
+<script>
+/* keep the games on the phone, so they open with no signal */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
