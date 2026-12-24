@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dapple</title>
-<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku and Delve">
+<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku, Delve and Everything Is Cat">
 <meta name="theme-color" content="#16261F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -53,6 +53,7 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 .game:nth-of-type(5){animation-delay:.48s}
 .game:nth-of-type(6){animation-delay:.6s}
 .game:nth-of-type(7){animation-delay:.72s}
+.game:nth-of-type(8){animation-delay:.84s}
 @keyframes rise{from{opacity:0;transform:translateY(30px) rotate(2deg)}}
 .game:active{--s:.97}
 .game:focus-visible{outline:3px solid var(--light);outline-offset:4px}
@@ -132,6 +133,15 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 #dglow.on{opacity:.75}
 #drar{position:absolute;right:-10px;top:-4px;font-family:var(--body);font-weight:600;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#2B2549;color:#F5EEE2;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.5,.5,1),background-color .3s}
 #drar.on{transform:none}
+/* Everything Is Cat lid: a blob on the grass that grows one cat part at a time until there's no blob left */
+.ct{--k:#FFA24C;background:linear-gradient(120deg,color-mix(in srgb,#FFA24C 9%,#231B33),#231B33 60%);color:#FFF4E8}
+#csvg{width:92px;overflow:visible}
+#csvg .cb{transition:fill .5s}
+#csvg .cp{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+#csvg .cp.on{transform:none}
+#csvg.hop{animation:jump .5s}
+#ccat{position:absolute;right:-14px;top:-12px;font-family:var(--body);font-weight:600;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#FFF4E8;color:#231B33;transition:background-color .3s}
+#ccat.hit{background:#FFA24C}
 .dice{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;align-self:center;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--light);border:1px solid rgba(246,233,154,.45);background:rgba(16,28,23,.6);border-radius:10px;padding:9px 18px;margin-top:6px;transition:background .15s,transform .1s}
 @media (hover:hover){.dice:hover{background:rgba(246,233,154,.14)}.game:hover{--e:color-mix(in srgb,var(--k) 65%,transparent)}}
 .dice:active{transform:scale(.98)}
@@ -140,9 +150,9 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 .dice.roll span{animation:spin .6s}
 @keyframes spin{to{transform:rotate(720deg)}}
 footer{color:var(--soft);font-size:14px;text-align:center;pointer-events:none}
-/* computer screens: two or four to a row, all seven in view */
+/* computer screens: two or four to a row, all eight in view */
 @media (min-width:760px){main{max-width:1080px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}header,.dice,footer{grid-column:1/-1}.dice{justify-self:center}.game{min-height:148px}}
-@media (min-width:1080px){main{max-width:1240px;grid-template-columns:repeat(4,minmax(0,1fr))}header{padding-bottom:6px}h1{width:230px}.game{flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.art{height:104px;width:104px}.dice{grid-column:auto;align-self:stretch;justify-self:stretch;justify-content:center;min-height:0;margin:0;border-style:dashed;border-radius:16px;font-size:17px}}
+@media (min-width:1080px){main{max-width:1240px;grid-template-columns:repeat(4,minmax(0,1fr))}header{padding-bottom:6px}h1{width:230px}.game{flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.art{height:104px;width:104px}.dice{margin:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -214,8 +224,21 @@ footer{color:var(--soft);font-size:14px;text-align:center;pointer-events:none}
       <g transform="translate(90 30)"><rect x="-3" y="0" width="6" height="22" rx="2" fill="#7A5131" stroke="#140F22" stroke-width="2"/><path id="dflame" d="M0 -14 C7 -6 6 1 0 2 C-6 1 -7 -6 0 -14Z" fill="#FFB547" stroke="#140F22" stroke-width="1.8"/></g></svg><span id="drar">Mortal</span></div>
     <div class="txt"><small>Dungeon loot crawl · solo</small><h2><span>D</span>elve</h2><p>Brave the Greek underworld. Learn skills, merge your loot, and beware what Kronos offers.</p><span class="go">Play <i>→</i></span></div>
   </a>
+  <a class="game ct" href="cat/" aria-label="Everything Is Cat, an evolution survival game">
+    <div class="art" aria-hidden="true"><svg id="csvg" viewBox="0 0 100 92"><ellipse cx="50" cy="82" rx="44" ry="8" fill="#6DB36B"/>
+      <g stroke="#6E3E17" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <g class="cp"><path d="M18 62 C2 58 0 40 9 28" fill="none" stroke-width="11"/><path d="M18 62 C2 58 0 40 9 28" fill="none" stroke="#F29A45" stroke-width="6.5"/></g>
+      <g class="cp"><path class="cb" d="M36 34 L36 9 L55 26Z" fill="#8FA7E8"/><path class="cb" d="M66 26 L84 9 L85 35Z" fill="#8FA7E8"/></g>
+      <path class="cb" d="M32 66v12h11v-12M66 66v12h11v-12" fill="#8FA7E8"/><ellipse class="cb" cx="54" cy="50" rx="37" ry="26" fill="#8FA7E8"/></g>
+      <ellipse cx="56" cy="65" rx="25" ry="9" fill="#fff" opacity=".5"/>
+      <path class="cp" d="M26 34 q4 8 1 17 M36 28 q4 7 1 14 M54 26 v9 M62 26 v8 M70 28 l-1 7" fill="none" stroke="#B5611C" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="54" cy="47" r="4.5" fill="#2A1D33"/><circle cx="72" cy="47" r="4.5" fill="#2A1D33"/><circle cx="55.5" cy="45" r="1.5" fill="#fff"/><circle cx="73.5" cy="45" r="1.5" fill="#fff"/>
+      <path d="M58 55 q2.5 3 5 0 q2.5 3 5 0" fill="none" stroke="#2A1D33" stroke-width="2" stroke-linecap="round"/>
+      <path class="cp" d="M50 53 l-15 -3 M50 57 l-15 2 M77 53 l15 -3 M77 57 l15 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span id="ccat">0% cat</span></div>
+    <div class="txt"><small>Evolve and survive · solo, sideways</small><h2>Everything is <em>cat</em></h2><p>Start as a blob. Eat, grow new parts and beat the bosses, while the whole island slowly turns cat.</p><span class="go">Play <i>→</i></span></div>
+  </a>
   <button class="dice" id="dice" type="button"><span>🎲</span> Can't decide? Pick for us</button>
-  <footer>Tap the light. Add Dapple to your home screen to keep all seven games in one place.</footer>
+  <footer>Tap the light. Add Dapple to your home screen to keep all eight games in one place.</footer>
 </main>
 <script>
 (()=>{
@@ -378,6 +401,11 @@ function dTick(){const st=dStep++%3;
   else if(st===2){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.classList.remove('on');drar.classList.remove('on');}}
 dloot.innerHTML=DLOOT[0]('#FF7EB6');dglow.setAttribute('fill','#FF7EB6');ddoor.classList.add('open');dloot.classList.add('on');dglow.classList.add('on');drar.textContent='Olympian';drar.style.background='#FF7EB6';drar.style.color='#140F22';drar.classList.add('on');
 if(!still){ddoor.classList.remove('open');dloot.classList.remove('on');dglow.classList.remove('on');drar.classList.remove('on');dStep=0;every(card('dv'),1300,dTick,-900);}
+/* Everything Is Cat: tail, ears, stripes and whiskers turn up one by one, then back to blob */
+const csvg=document.getElementById('csvg'),ccat=document.getElementById('ccat'),cps=[...csvg.querySelectorAll('.cp')],cOrd=[1,0,3,2];let cStep=4;
+function cShow(){cOrd.forEach((p,i)=>cps[p].classList.toggle('on',i<cStep));const all=cStep>3;csvg.querySelectorAll('.cb').forEach(b=>b.style.fill=all?'#F29A45':'');ccat.textContent=Math.min(4,cStep)*25+'% cat';ccat.classList.toggle('hit',all);}
+cShow();
+if(!still)every(card('ct'),1000,()=>{cStep=(cStep+1)%7;if(cStep<5){cShow();csvg.classList.remove('hop');void csvg.getBoundingClientRect();csvg.classList.add('hop');}},400);
 
 /* can't decide */
 const dice=document.getElementById('dice'),games=[...document.querySelectorAll('.game')];
