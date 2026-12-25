@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#15202A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dapple">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1273,7 +1274,7 @@ home=function(){homeBase();if(!NET.active)return;NET.away=true;NET.ctrl=null;con
    Phones can keep an old copy of the page for a while. On opening (and on coming back to the app) it fetches the page
    fresh and compares build stamps. Straight after opening it just reloads; later it offers a button, so nobody is
    pulled out of a case. Everything is saved, so a reload never loses progress. */
-const BUILD='2026-12-23d';
+const BUILD='2026-12-25d';
 let updShown=false;
 async function checkUpdate(boot){
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);

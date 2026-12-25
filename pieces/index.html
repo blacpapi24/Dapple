@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#DDE9E0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dapple">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -272,6 +273,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 #done .btn.alt{color:#fff;border-color:rgba(255,255,255,.4)}#done .btn.alt:hover{background:rgba(255,255,255,.1)}#done .row{justify-content:center}#done .row .btn{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* on the home screen the clock is white, so give it something dark to sit on */@media (display-mode:standalone){html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#26343A;z-index:99;pointer-events:none}}</style>
 </head>
 <body>
 <div id="home"></div>
@@ -335,7 +337,7 @@ const LEVELS=[
  ["modernrome", "d", 43, 34, 1462, 2781, 2150, "Modern Rome", "Giovanni Paolo Panini", "1757", "A gallery that never existed, hung with real views of Rome. There are dozens of pictures inside this picture.", 437245],
  ["ancientrome", "d", 50, 30, 1500, 2800, 2069, "Ancient Rome", "Giovanni Paolo Panini", "1757", "The partner to Modern Rome. A whole gallery put back on the walls, which seems right for the last one.", 437244]
 ].map(([slug,kind,c,r,n,w,h,title,artist,year,note,met],i)=>({i,slug,kind,c,r,n,w,h,title,artist,year,note,met}));
-const BUILD='2026-12-25a';
+const BUILD='2026-12-25d';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,fmt=n=>n.toLocaleString('en-GB');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#10131b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dapple">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -2033,7 +2034,7 @@ const ro = new ResizeObserver(() => { if (G) layout(); else drawWorld(); }); ro.
 function boot() { sel = null; showMap(); }
 boot(); requestAnimationFrame(frame);
 // Open copies refresh themselves when there is a newer version, but only from the map.
-const BUILD='2026-12-25a';
+const BUILD='2026-12-25d';
 async function newer() { if (G) return; try { const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = (await r.text()).match(/const BUILD='([^']+)'/); if (m && m[1] !== BUILD && !G && $('modal').hidden && !location.search.includes(m[1])) location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])); } catch (e) {} }
 if (location.protocol.startsWith('http')) { setTimeout(newer, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) newer(); }); }
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
