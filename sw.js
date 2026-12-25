@@ -4,9 +4,9 @@
    Fonts, icons, paintings and the connection library never change under the same name, so they come from the phone first.
    Change FILES only when one of those files changes without changing its name. */
 const PAGES = 'dapple-pages-1', FILES = 'dapple-files-2';
-const GAMES = ['', 'hue/', 'paddle/', 'glass/', 'angle/', 'ispy/', 'murdoku/', 'delve/', 'cat/', 'pieces/'];
+const GAMES = ['', 'hue/', 'paddle/', 'glass/', 'angle/', 'ispy/', 'murdoku/', 'delve/', 'cat/', 'pieces/', 'myth/'];
 const EXTRAS = ['fonts/fonts.css', 'fonts/bricolage-grotesque.woff2', 'fonts/dm-sans.woff2', 'fonts/gaegu-700.woff2', 'fonts/gaegu.woff2', 'fonts/patrick-hand.woff2',
-  'fonts/im-fell-english.woff2', 'fonts/im-fell-english-italic.woff2', 'fonts/special-elite.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
+  'fonts/im-fell-english.woff2', 'fonts/im-fell-english-italic.woff2', 'fonts/special-elite.woff2', 'fonts/commissioner.woff2', 'fonts/jersey-15.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 const home = new URL('./', self.location).href;
 
 self.addEventListener('install', e => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dapple</title>
-<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku, Delve, Everything Is Cat and Master Pieces">
+<meta name="description" content="Dapple: little games for two phones. Hugh, Paddle Draft, Glass Half Full, What's Your Angle?, ISpy, Murdoku, Delve, Everything Is Cat, Master Pieces and Myth Fits">
 <meta name="theme-color" content="#16261F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,6 +55,7 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 .game:nth-of-type(7){animation-delay:.72s}
 .game:nth-of-type(8){animation-delay:.84s}
 .game:nth-of-type(9){animation-delay:.96s}
+.game:nth-of-type(10){animation-delay:1.08s}
 @keyframes rise{from{opacity:0;transform:translateY(30px) rotate(2deg)}}
 .game:active{--s:.97}
 .game:focus-visible{outline:3px solid var(--light);outline-offset:4px}
@@ -150,6 +151,16 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 #zbit.in{transform:none}
 #zn{position:absolute;right:-12px;top:-6px;font-family:var(--body);font-weight:600;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#26302E;color:#fff;transition:background-color .3s}
 #zn.hit{background:#A8323F}
+/* Myth Fits lid: a sea-blue hex board where three misfits drop in one at a time, and the third one wakes their Mark */
+.my{--k:#FFDC7D;background:linear-gradient(120deg,#1C7594,#12465F 70%);color:#F2F8F6}
+#ysvg{width:94px;overflow:visible;transform:translateY(9px)}
+#ysvg image{image-rendering:pixelated}
+#ysvg .yh{fill:#0D2A3A;stroke:#5FB4CC;stroke-width:2;transition:stroke .3s,fill .3s}
+#ysvg.woke .yh{stroke:#FFDC7D;fill:#3B3A2A}
+#ysvg .yu{opacity:0;transform:translateY(-26px);transition:transform .35s cubic-bezier(.4,1.5,.5,1),opacity .15s}
+#ysvg .yu.on{opacity:1;transform:none}
+#yn{position:absolute;right:-14px;top:-16px;font-family:var(--body);font-weight:600;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#F2F8F6;color:#12303F;transition:background-color .3s}
+#yn.hit{background:#FFDC7D}
 .dice{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;align-self:center;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--light);border:1px solid rgba(246,233,154,.45);background:rgba(16,28,23,.6);border-radius:10px;padding:9px 18px;margin-top:6px;transition:background .15s,transform .1s}
 @media (hover:hover){.dice:hover{background:rgba(246,233,154,.14)}.game:hover{--e:color-mix(in srgb,var(--k) 65%,transparent)}}
 .dice:active{transform:scale(.98)}
@@ -158,10 +169,10 @@ h1 .lt.jump{animation:jump .55s cubic-bezier(.3,1.5,.5,1)}
 .dice.roll span{animation:spin .6s}
 @keyframes spin{to{transform:rotate(720deg)}}
 footer{color:var(--soft);font-size:14px;text-align:center;pointer-events:none}
-/* computer screens: two or three to a row, or five with the dice filling the last place */
+/* computer screens: two to a row, three with the dice filling the last row, or five with the dice underneath */
 @media (min-width:760px){main{max-width:1080px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}header,.dice,footer{grid-column:1/-1}.dice{justify-self:center}.game{min-height:148px}}
-@media (min-width:1080px){main{max-width:1240px;grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-bottom:6px}h1{width:230px}.game{flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.art{height:104px;width:104px}.dice{margin:0}}
-@media (min-width:1240px){main{max-width:1360px;grid-template-columns:repeat(5,minmax(0,1fr))}.dice{grid-column:auto;align-self:stretch;justify-self:stretch;justify-content:center;border-style:dashed;border-radius:16px;font-size:17px}}
+@media (min-width:1080px){main{max-width:1240px;grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-bottom:6px}h1{width:230px}.game{flex-direction:column;align-items:flex-start;padding:20px;gap:14px}.art{height:104px;width:104px}.dice{margin:0;grid-column:span 2;align-self:stretch;justify-self:stretch;justify-content:center;border-style:dashed;border-radius:16px;font-size:17px}}
+@media (min-width:1240px){main{max-width:1360px;grid-template-columns:repeat(5,minmax(0,1fr))}.dice{grid-column:1/-1;min-height:56px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -254,8 +265,13 @@ footer{color:var(--soft);font-size:14px;text-align:center;pointer-events:none}
       <g id="zbit"><use href="#zpic" clip-path="url(#zc1)"/><path d="M8 52H24a7 7 0 1 0 14 0H52V66a7 7 0 1 1 0 14V92H8Z" fill="none" stroke="#fff" stroke-width="2"/></g></svg><span id="zn">49 of 50</span></div>
     <div class="txt"><small>Jigsaws · solo or two phones</small><h2>Master <em>Pieces</em></h2><p>Fifty stolen paintings, all in bits. Piece them together, mend the damage and refill the shop.</p><span class="go">Play <i>→</i></span></div>
   </a>
+  <a class="game my" href="myth/" aria-label="Myth Fits, a Greek myth auto battler">
+    <div class="art" aria-hidden="true"><svg id="ysvg" viewBox="0 0 100 104"><path class="yh" d="M50.0 12.0 71.7 24.5 71.7 49.5 50.0 62.0 28.4 49.5 28.4 24.5Z"/><path class="yh" d="M27.0 52.0 48.6 64.5 48.6 89.5 27.0 102.0 5.4 89.5 5.4 64.5Z"/><path class="yh" d="M73.0 52.0 94.7 64.5 94.7 89.5 73.0 102.0 51.4 89.5 51.4 64.5Z"/>
+      <image class="yu" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAhCAYAAADK6cvnAAAE60lEQVR4AZSWa0ybVRjH/y+XAgOmuAGdwISC4oBQYENhm0jGtpg5xz4sBrdk8Zp90CwaE7+oX6aJGl0yWaYxM2ExTl2mMy7Zh5nJGMyACVNgQy5KKSswqFw2W1ouHV3/Zz1v3vK2pTT8ey7PeZ5fn3PO+/BGYYWfDSaTd4UuAcsjAj5hLvRShO07WA22chwQLYLBskAG/rj+NVAnGg6jsMQIthxLeAQcdUlYoITZp+2QoqfspxmTsFJoSKAWRgj1Z9swtLJZb2Nu1oPnnt+Kx3NyIjrbkEAClqqsIhMu5zw++fCE0PanX4J91IG4+BgoirJ0edBxUGCw7Oh99ZIFx4+dBKKThHLzsrH/hcOwWaYj3tqgQAZfKsL2PHsIlsEJ1fR+7RacevuAgP7dOYZZ94JqC9XRAUNlt3W7CecvfIWBf62w+CWDfvd9PQrMRsQnxMoptX00zRhwtjqge3YO3T0W/DfmVJ1kRwsl+MWjp/HQtips3Jwll4i2NDfbSxFWU5wGtsLg+9IBPQuLsPtgVDgos6Xyi9LE+h+/aUKPxaIQ9M7BClBHXq9GSqICLVQHpBOdqXBQZku9cehz3+/W/9n6ekER6J51qlAdkK6EUloos6Vob22yQurNtw7gTEOjyI62YHp4TbI6HRQorVoos6UIXf1gPKR+Pd+G/iGrIn20rbmqWjsUfR2wvLjAK8Xq4XZ5wEylCJV9tsnJCeDNpljURVT/V2dzE6ZnvEK/ddnxj31MCQASdOSzlyFVW1eF0o3FolizYFMeV7Q63ruvRhR1FnKKdXXWGxASo5MOP/5+o1olbGxiHNSNbotYMXAnEefOtgmxaJs3p6qF3OG6H4zzVJq/mP/eMSl8+aU9P44FUAvjpFYxq1YhsWQvOu5kg9VGa2OfzyxbKtUHJDTFnIXOobtiK7mlcju5JiocjAs8Lhfau4YQl5KiQgkeGpjC1IRLPIO8SFxLSahpRzl6RxY5FSCRYcCMbzAxPoMJ+wxmHHOoKlEwNz0tRKjM1jZ4G3vqikTh5kUKBi3aXY4rFqe4LL6w4i8oUFj8X3y4Sx6wgiJ4abYsayzcoaC8SNrbqwPK7Nqv3kRP5zhOHm0VLfuua5dFpgQzW55rQ/0fGBt2oOH4Rd32+n9zQBPlds+DN1KA/Fv5yw/NSM4rw08feAPU+EUC9q+7jFfKIcCM9Opu4MKn0cjLhHheZabaLeY6qSiP5644L54ZJQ35W8qx81ihTqf6N+HLRgemenuFvu4oQNV76egbjRXljcWAUCkZT7ZRvYODCjNS9XMnat/9CNdt/2Ot2RxS2bt2gTJWViK1rAy5z9QhM+MxryyHBEtxTgWyQ6jUjG+LeTF4TpGKMbQiQCutTXdpvB6POJ9IYXKdNmi4vg44PNKvWBvPYaLlLJ5aNykehzylD+nOLoxcOg3a7FfOoCzpFnK8vUh3dCH51jXYLn4L+oaD0aYDcjKcYzgbfZdTUCCdDHExeCQnDUWFuaioLMCOnaWorC6FKWO912CIQdb6tSim7ckN2FZTDPOmQmQbswJemBDkExLodLrR3Hw9QNLf6ZxFS8uNAEnbcm1IoKIoMMRGq+IrfWvTX7CM3FQU3//3WEM0pBbmF9HZ3g3rmE3BMp+oUHaDL2CWKQVS2vfOGN8PMWashpQpfw0Mvtf9ULG08/cAAAD//3FG+bYAAAAGSURBVAMAV+tHONI1AmgAAAAASUVORK5CYII=" x="31.3" y="6" width="37.3" height="44"/><image class="yu" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAjCAYAAACKPxqrAAAFKklEQVR4AaSVf0zUZRzH33eKp3bHD4H4JYhHOHb8OHBik1BClB+1fthIVjhkbVpr1WwznTVL1pjLtuQP3Vq2cq2iP/yjWromhkFJDZgLGD8CgcI7fplwCAd4eFz3frbn/HJ8T47JeD+fz/N8v8/n9X0+z+d5TouH+NuUZHRReTGxrqXCLAukDEq/6PAOUFdyUkEYx2jVoH6DGEQZVAZrbO2CaWAQKRV5C6DyubR+g+SEzBW30Il7sou5cScm+kdEn1Dv5+KBu/EbZJ+ZBQO55/j8n3NDB2st0BvWgBmgZCr9BrnuucTXB4SsQPTO9QiOiBZAe/8cXqwoEB9Bf97hEilkmim5f36DAjQrEbEyDFvTkgTANj0prGxs12eRX56OkpOFAnqtrh2UTKVfIKbg+RN5sIyPiiAMPu+Ax5cppaVkCplGIeuQZkkQIUzBXze7GV+kj47LMe/xGZhjtJQMPugGUHy2JIgvSQWbdZgdcYJ78cQzyTCMBSMzKwmmqAREBoVDZ9GLZ9wnOUfaZYEc4/NYHbFCBM94yoiZuDvonuwH/WffyYQzaRpanRYajQx/32rvu8v3SkryQMmZu7MfR25hOgxBa+WQxz4U6FBOJapOnRfB6H/1zQXhqzUPBLEQ5EFl2ubcB5L7wVQxWFXdezRCSl8MeDU+QYSw2mLijZ7q8poruoeOlAvbWW9BWWmx8NUan6DYQC2qCtZiWufe4AGdB2a33cWYdWpRrIiEYIwPTuHyZ7+iu6dvUTn4BLX3T8H0UgPy9qYJGG8FW6sDUYkhIqCS1PT9DfQ2DePSmVpVCN/1CQoMXSuuFHlQ+XKAQYMLpy7hly/rxaq4MmpdjB7NF5tx9JUUmBPiVH8EVUFyfwhxuM/OZJcD29fp8GaWDleri7G/KEWsiqmi+pqHcfGLvYiJ0uH1sjRVmCqIX08RMlpjx8nqcsS9kI0WQxJ+qvkPuVsdCOvtERr5uQ3PmbT4u7MHMZE6+IKpgmQh8Eb+8PP9GLCNoLWzj2zYJ6wIjTZjX2k2inINOHwwHFfqR2AdugvrsFtue9kagO2v7cKmRKMnjaqgTqsdme82icBqze3BFjFMIJ3kxNX4oWNewK7Z9TDlxHJ4gVRBvHGdbXYc/2ifWI1tyI5xtzbaJsQqGEEJM5tWI2LmtoBtMD8KFkdItB75B5/0rEoVxED+iDAqNWMLtqSugaWxBSwOWYlKmE/QzKxD7AtXI6G//3kT1T/aFunMp3UoKNyGwCC9OLASJufR+gQ555xguqRqz9fj60oDThxYtUCnzx4R/TDnH1jpmhIHlrfDuPuWoAihfIJ6evs1DC7lmHai9LQeez4OWKCdpWfxdIUG+cec6LEyJDwwAileSQKUbja5qMeMGz3lyCmESYVGGVD+/i7wB85bxR9sQ8EbGdhztMCz+QwuxVhaAt7+pAzUjpez4A3jS5s3J7uOnTsAy+Qou1hV0yAsG+lHdrRCufnKM8T3tFOTM6i72oYW94EMjnwEEsYPSIw3urwhnOTYnUUjJH1alnVCZiQqv3trQWnzRe2Nvn5N/bcNsA3b2ccGcziOn3tVrDCvOAfKlYgX/Gi4cuXqOEXskRI2MTKNf8aGhcbsd1BX2+q5qTlByhgcDUr2peUYJfvSChA73jAC1yeH4t+WW2CZUgxA8UA2t3eDos8xij7Hamquizmy4hjfA2JHCWMqqfD4QHT9ZhFiAIpQpThGyTECKFYd41ILQByQMO6bVHdjByhO9kcEUIwn9T8AAAD//7Ec6bAAAAAGSURBVAMAvvMt5pUOguwAAAAASUVORK5CYII=" x="10.7" y="46" width="32.7" height="44"/><image class="yu" href="data:image/png;base64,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" x="51.6" y="46" width="42.7" height="44"/></svg><span id="yn">0 of 3</span></div>
+    <div class="txt"><small>Auto battler · solo, sideways</small><h2>Myth <em>Fits</em></h2><p>Build a team of mismatched demigods, wake the gods behind them, then watch them fight.</p><span class="go">Play <i>→</i></span></div>
+  </a>
   <button class="dice" id="dice" type="button"><span>🎲</span> Can't decide? Pick for us</button>
-  <footer>Tap the light. Add Dapple to your home screen to keep all nine games in one place.</footer>
+  <footer>Tap the light. Add Dapple to your home screen to keep all ten games in one place.</footer>
 </main>
 <script>
 (()=>{
@@ -426,6 +442,12 @@ cShow();
 const zbit=document.getElementById('zbit'),zn=document.getElementById('zn');let zIn=still;const zShow=()=>{zbit.classList.toggle('in',zIn);zn.classList.toggle('hit',zIn);zn.textContent=(zIn?50:49)+' of 50';};zShow();
 if(!still)every(card('pz'),1900,()=>{zIn=!zIn;zShow();},700);
 if(!still)every(card('ct'),1000,()=>{cStep=(cStep+1)%7;if(cStep<5){cShow();csvg.classList.remove('hop');void csvg.getBoundingClientRect();csvg.classList.add('hop');}},400);
+
+/* Myth Fits: three misfits take their places, the Mark wakes, then the board clears */
+const ysvg=document.getElementById('ysvg'),yn=document.getElementById('yn'),yus=[...ysvg.querySelectorAll('.yu')];let yStep=3;
+function yShow(){yus.forEach((u,i)=>u.classList.toggle('on',i<yStep));const all=yStep>2;ysvg.classList.toggle('woke',all);yn.classList.toggle('hit',all);yn.textContent=all?'Awake!':yStep+' of 3';}
+yShow();
+if(!still)every(card('my'),900,()=>{yStep=(yStep+1)%7;if(yStep<4)yShow();},600);
 
 /* can't decide */
 const dice=document.getElementById('dice'),games=[...document.querySelectorAll('.game')];
