@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#F5F6F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dapple">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -294,6 +295,7 @@ label:has(>.camin:focus-visible){outline:2px solid var(--p2);outline-offset:3px}
 }
 </style>
 
+<style>/* on the home screen the clock is white, so give it something dark to sit on */@media (display-mode:standalone){html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#26343A;z-index:99;pointer-events:none}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
