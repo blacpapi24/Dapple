@@ -134,7 +134,14 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 #show .big{background:#24312D;display:grid;place-items:center;padding:16px}
 #show .big img{display:block;max-width:100%;max-height:46dvh;border:7px solid #9C6B41;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 #show .f-blue img{border-color:#8FB9BE}#show .f-cherry img{border-color:#B83A4B}#show .f-silver img{border-color:#C3CACD}#show .f-gilt img{border-color:#D3A53C}#show .f-white img{border-color:#fff}#show .f-black img{border-color:#1D1B1C}
-#show h2{font-size:23px}
+#show h2{font-size:24px;line-height:1.15;text-wrap:balance}
+#show h3{font-family:var(--display);font-size:19px;margin-top:10px;padding-top:16px;border-top:1px solid var(--line)}
+#show .life{margin-top:-9px}
+#show .first{font-size:18px;line-height:1.4}
+#show .big{position:relative}
+#show .xx{position:sticky;float:right;top:10px;margin:0 10px -54px 0;z-index:3;width:44px;height:44px;background:#1A342E;border:1px solid rgba(255,255,255,.3);color:#fff}
+.look{display:flex;gap:10px;background:#F1F5F2;border-radius:12px;padding:12px 14px}.look svg{flex:none;color:var(--cherry);margin-top:1px}
+.also{display:flex;flex-wrap:wrap;gap:8px}.also>*{all:unset;box-sizing:border-box;width:62px;height:62px;border-radius:8px;overflow:hidden;display:grid;place-items:center}.also button{cursor:pointer}.also img{width:100%;height:100%;object-fit:cover;display:block}.also span{border:1px dashed var(--line2);color:var(--soft);font-weight:600}.also button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 /* the table */
 #table{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;color:#F2F6F3;background:var(--cloth);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -167,14 +174,14 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .chip.on{background:#F2F6F3;color:#1F2B28;border-color:#F2F6F3}
 .chip .i{width:16px;height:16px}
 .chips .sp{flex:1;min-width:2px}
-#tray{position:relative;height:148px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;cursor:grab;scrollbar-color:rgba(255,255,255,.35) transparent;scrollbar-width:thin;transition:height .2s}
+#tray{position:relative;height:148px;overflow-x:auto;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;cursor:grab;scrollbar-color:rgba(255,255,255,.35) transparent;scrollbar-width:thin;transition:height .2s}
 .box.big #tray{height:min(46dvh,436px)}
 #tray>div{height:100%;min-width:100%}
 #tray canvas{position:sticky;left:0;top:0;display:block}
 @media (min-width:900px){
   #table{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 336px}
   .bar{grid-column:1/-1}
-  #tray,.box.big #tray{height:auto;flex:1;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
+  #tray,.box.big #tray{height:auto;flex:1;overflow-x:hidden;overflow-y:auto}
   #tray>div{height:auto;min-height:100%;width:100%}
   #bigb{display:none}
 }
@@ -337,12 +344,101 @@ const LEVELS=[
  ["modernrome", "d", 43, 34, 1462, 2781, 2150, "Modern Rome", "Giovanni Paolo Panini", "1757", "A gallery that never existed, hung with real views of Rome. There are dozens of pictures inside this picture.", 437245],
  ["ancientrome", "d", 50, 30, 1500, 2800, 2069, "Ancient Rome", "Giovanni Paolo Panini", "1757", "The partner to Modern Rome. A whole gallery put back on the walls, which seems right for the last one.", 437244]
 ].map(([slug,kind,c,r,n,w,h,title,artist,year,note,met],i)=>({i,slug,kind,c,r,n,w,h,title,artist,year,note,met}));
-const BUILD='2026-12-25d';
+/* ---------- the stories behind the pictures ----------
+   LORE: slug → [the story, something to look for]. It carries on from the picture's one-line note, so it doesn't repeat it.
+   ARTISTS: name → [where and when, their life]. Checked against The Met's own pages for each work. */
+const LORE={
+wheat:["Van Gogh set up his easel in the field and worked straight from nature, laying the paint on so thickly that it stands up from the canvas. He counted it among his best summer landscapes. That autumn he painted it twice more indoors: one the same size, now in London, and a small one as a present for his mother and sister.","The cypress. It's so tall that it runs right up towards the top edge, a dark flame against all that swirling blue."],
+primroses:["Fresh flowers wilt, and Cézanne worked very slowly, which may be why he stuck to apples. Only three of his still lifes have a potted plant in them. He built each apple up as a solid ball of colour, turning from red to yellow to green, so they feel heavy enough to pick up.","The curvy edge of the table. The same table turns up in three of his best still lifes from the 1890s."],
+wave:["Hokusai was about seventy when he designed this. It belongs to a set called Thirty-six Views of Mount Fuji, which sold so well that ten more were added. The strong blue was new and exciting: a pigment called Prussian blue that had only lately started arriving in Japan. The picture is said to have inspired Debussy's music La Mer.","The three long boats. The rowers are bent flat over their oars, holding on as the wave comes down."],
+adresse:["Monet was 26 and penniless, spending the summer at his family's seaside home near Le Havre. Things were tense. His father disapproved of Camille, the woman he would later marry, who was back in Paris expecting their baby. None of that shows. The flat bands of garden, sea and sky come from the Japanese prints he loved, and Monet himself called it the Chinese painting with the flags in it.","The horizon, crowded with boats. Old sailing ships and new steamers share the same stretch of water."],
+irises:["Van Gogh painted this in May 1890, in his last days at the asylum in Saint-Rémy. He was feeling better and about to leave, and he painted four big bouquets in a hurry: two of irises and two of roses. He wanted this one to be soft and harmonious, violet against pink. His mother kept it until she died in 1907.","The flowers themselves. They're more blue than he meant, because the red he mixed into the violet has faded too."],
+boating:["Boating at the weekend was the new thing for Parisians with time to spare. Manet puts us right in the boat, with no sky and no riverbank, just a sheet of blue water. He borrowed that bold cropping from Japanese prints. The painter Mary Cassatt called it the last word in painting and talked her friends the Havemeyers into buying it.","The man at the tiller. He's thought to be Manet's brother-in-law, Rodolphe. Nobody is sure who she is."],
+peaches:["The peaches may well have come from the garden, as the Berards had an orchard. Renoir liked the pot enough to paint it twice, and the museum owns both pictures. When this one was shown with the Impressionists in 1882, the reviewers, who were often rude about them, found it very appealing.","The skin of the peaches. Renoir started out painting flowers on china, and he never lost that soft touch."],
+redfuji:["Most of the set has people busy in the foreground with Fuji somewhere behind. Here Hokusai takes everything else away: just a mountain, a forest and a sky full of small clouds. It has a stormy twin, Storm Below Fuji, with the same mountain standing over a flash of lightning.","The tiny dots along the bottom. Each one is a treetop, which tells you how enormous the mountain is."],
+grenouillere:["The name means the frog pond. It was a cheerful, slightly scruffy place where Parisians came by train to swim, row and eat. Monet and Renoir were both very hard up that summer. Monet wrote that he dreamed of a painting of the baths but had only managed some bad sketches. These quick dabs for the water turned out to be the start of Impressionism.","The little round island in the middle, with one tree and a crowd of people on it."],
+whip:["Homer painted this seven years after the American Civil War, which he had covered as an artist for a magazine. People wanted to remember simpler times, and small red schoolhouses like this one were already disappearing. The boys have to hold on tight and pull together, and many people saw a hope for the country in that.","The bare feet, and the boy at the far end who has already gone flying."],
+siesta:["Four women rest on a shady porch through the hottest part of the day. Gauguin had sailed to Tahiti hoping to find paradise. By the time he arrived it was a French colony, and the women's cotton dresses show how much had already changed. He didn't tell people back home that part.","The basket at the lower right. There used to be a dog there, until Gauguin painted over it. The skirt at the front was once bright red."],
+sanmarco:["This is the heart of Venice, with St Mark's Basilica at the far end. Canaletto painted the square at least a dozen times. In this one he gave the bell tower fewer windows and made the flagpoles taller. We know roughly when he painted it because the paving was being relaid between 1725 and 1727, and he recorded the work.","The bell tower. The one standing there today is a copy, because this one fell down in 1902."],
+monets:["That's Camille Monet on the grass with their son Jean, and Claude himself pottering with the flowers behind. Manet was staying across the river for the summer. Renoir's picture of the same afternoon still exists, in Washington. Years later, Monet liked to tell how Manet had whispered to him that Renoir had no talent and ought to give up painting.","The cockerel, the hen and the chick at the left. They're a family of three too."],
+lion:["Rousseau's jungles are made of house plants grown to the size of trees. The animals came from magazines and children's books. A lion having its dinner is a grim subject, but he paints it as calmly as a vase of flowers. He first painted a jungle in 1891 and people laughed. By about 1907, when this was made, young artists like Picasso were admirers.","The huge flowers. Nothing in the picture is the right size, and that's half the magic."],
+bridge:["The bridge was built in 1844 from iron and stone, to join the village to Saint-Denis on the edge of Paris. Most painters would have stood well back and made it look romantic. Sisley walked right up to it and painted it at a steep angle, because he liked that it was new.","The people on the bank and in the boats. They're on holiday, enjoying the sun."],
+cards:["Cézanne was in his fifties and had money at last, but he stayed at home in Provence and painted the men who worked the land. He drew each of them separately, then fitted them together like a puzzle. X-rays show how often he changed the outlines, the table and the chairs. Nobody talks, nobody smiles, and there's no money on the table.","The pipes on the wall and the man standing behind. He keeps the whole group pinned in place."],
+traders:["A French trader and his son drift down the river in the early mist with a load of furs. Bingham named the picture after the two of them and mentioned that the boy's mother was Native American. The society that sold it in New York thought buyers wouldn't like that, and changed the title to something safer. By 1845 this way of life was nearly over.","The reflections. The water is so still that the bear cub has a perfect double underneath it."],
+harvesters:["A rich merchant in Antwerp ordered a set of six pictures of the year for his house. Five survive, and this is late summer. Earlier artists had used landscape as a backdrop for saints and Bible stories. Bruegel made the weather, the work and the lunch break the whole subject, which was a new idea in 1565.","The man flat out asleep under the tree. Then look far into the distance for people swimming in a pond."],
+mannen:["Fukagawa was a busy waterside part of Edo, the city we now call Tokyo. Hokusai stands us low on the water, straight in front of the bridge, so it rises over us like a great wooden gate. The people crossing are ordinary townsfolk on ordinary errands.","The man fishing on the right, taking no notice of any of it."],
+venice:["Turner went to Venice three times. This view started as a quick pencil drawing from his first trip in 1819, and was painted after his second in 1833. When it was shown in London in 1835 the critics loved it, which didn't always happen to Turner. The city seems to be made of the same stuff as the light and the water.","The bottom of the palaces on the left. It's hard to say exactly where the stone stops and the reflection begins."],
+northeaster:["A northeaster is a winter storm, and this one is breaking on the rocks near Homer's studio at Prouts Neck in Maine. When it was first shown in 1895, two people crouched at the lower left. By 1900 he had taken them out and made the spray bigger. A critic who saw the new version praised it for having nobody in it.","The green light in the wave, just before it breaks."],
+oleanders:["Van Gogh painted this in Arles, in the south of France, in August 1888. He loved oleanders because they flowered and flowered and never seemed to stop. The jug appears in other pictures he made there. Three years earlier he had painted the same novel beside a heavy black Bible that belonged to his father.","The two books. The cheerful title was chosen on purpose, to go with the flowers."],
+cassis:["Signac was as keen on boats as he was on painting, and he spent every warm month by the sea. This is one of five pictures from a spring in Cassis, a small port near Marseille. He'd been struck by how white, blue and orange everything was. Instead of mixing colours on a palette, he set small touches side by side and let your eyes do the mixing.","The sea. From across the room it's blue, but close up it's blue, violet, green and a little pink."],
+monceau:["The park was laid out in the 1700s to look like an English garden, and by Monet's time it was ringed with smart new houses. He painted it three times in the spring of 1876 and came back in 1878 for more. This one was in the third Impressionist exhibition in 1877.","The big house half hidden behind the trees. It turns up again in two of the pictures he made in 1878."],
+vetheuil:["These were hard years. The Monets were short of money and shared a house here with another family, the Hoschedés, who had lost everything. Camille Monet died in the village in September 1879, aged 32. The next summer he painted this. Sun, river and village are all broken up into small, bright dabs.","The reflections. If you cover the top half, the bottom half is almost an abstract painting."],
+montmartre:["Pissarro was in his sixties and had trouble with his eyes, which made painting outdoors difficult. So he took a room high up in the Grand Hôtel de Russie, where he could see down the whole length of the boulevards. From February to April he painted this street fourteen times, in sun, rain, mist and even at night.","The people. Each one is only a flick or two of paint, and you can still tell they're in a hurry."],
+musicians:["Caravaggio had just moved into the palace of a cardinal who loved music. His rivals painted from drawings, but he used real boys as models, squashed together so closely that you feel you're in the room. They aren't performing yet. One is tuning his lute, and the one in front is reading the music with his back to us.","The boy at the far left. He has wings and he's busy with some grapes, so he must be Cupid."],
+ameya:["An American magazine sent Blum to Japan in 1890 to illustrate some articles. He took a small house in Tokyo and stayed for about two years. He loved watching this craft, called amezaiku, and compared it to glassblowing: the sweet is warm and soft, and has to be shaped before it sets. The picture helped get him elected to the National Academy in New York.","The faces of the children, and the one with a baby tied on their back."],
+lovesong:["A lady plays a small organ while Cupid works the bellows and a knight listens. The song it's based on says that love is sometimes sad and sometimes happy, and that's about as much story as you get. Burne-Jones wanted a painting to work the way music does, by giving you a feeling. He took nine years to finish it.","The flowers along the front. They were chosen for their meanings: some stand for love, and some for bitterness."],
+dancing:["When Degas painted this he wasn't allowed backstage at the Paris Opéra. The dancers came to his studio and posed for him there, and he put the class together from his drawings. Later he admitted he had painted so many of these lessons without seeing one that he was a little ashamed. The whole thing is only about 20 by 27 centimetres.","The old man with the violin. There were no recordings, so every class needed its own musician."],
+socrates:["Athens had condemned the philosopher Socrates for not respecting its gods. He could have given up his teaching, but he chose to drink poison instead. He's still explaining something as he reaches for the cup, and the young man holding it can't bear to look. David showed this in 1787, two years before the French Revolution, when standing up for what you believed was on everyone's mind.","Plato, again. He wasn't really there that day. He's in the picture because he's the one who wrote the story down."],
+horsefair:["It's huge, almost two and a half metres high and five metres wide, so the horses are nearly life size. Bonheur sketched at the market for about a year and a half. She compared her picture to the carved procession of horsemen on the Parthenon in Athens. It was the hit of the 1853 Salon and made her famous on both sides of the Atlantic.","The rider near the middle in the blue smock, looking straight out at us. Some people think it's Bonheur herself."],
+jalais:["Pontoise is a small town northwest of Paris, and Pissarro lived there on and off for years. Big landscapes were supposed to have ruins or gods in them. His had a village, some fields and a path. Zola called it the modern countryside. Seven years later Pissarro helped start the Impressionist exhibitions.","The two people on the path at the bottom. They're out for a walk, and they show you how steep the hill is."],
+rockies:["In 1859 Bierstadt joined a survey party led by Frederick Lander and made sketches all the way to Wyoming. The camp in front belongs to the Shoshone people, whose home this was. Buyers back east saw an empty country waiting for them, and pictures like this helped them to think so. The mountain is named after Lander, who died in the Civil War.","The beam of sunlight on the waterfall. It's placed like a spotlight in a theatre."],
+guernsey:["Renoir came over by steamboat from Normandy at the end of the summer of 1883 and took a room in St Peter Port. He painted about fifteen views of this one bay, which was already in the guidebooks as the place to go. Most were sketches to work from at home. This is one of the few he finished and signed.","The sea. It's made of long, loose strokes of violet, green and blue, laid down very fast."],
+victoire:["Cézanne could see this mountain from all over his home town of Aix, and he painted it again and again for the rest of his life. For this one he climbed the hill behind his sister's house. He said he wanted to turn Impressionism into something solid that would last, like the art in museums. You can see him doing it: the fields are fitted together like blocks.","The tall pine in the middle. It joins the ground to the sky and splits the view in two."],
+oxbow:["An oxbow is a loop in a river, and this one is on the Connecticut River in Massachusetts. On the left there's wild forest and a storm moving off. On the right are tidy sunlit fields. Cole loved wild places and worried about how fast they were being cleared, and the picture seems to be asking which side people will choose.","The broken, twisted tree at the left. Cole used trees like that the way other painters used people."],
+veteran:["Homer painted this in 1865, just after the war had ended and President Lincoln had been shot. The man has swapped a battlefield for a wheat field, and it's a very good harvest. There's a line in the Bible about beating swords into ploughshares. But he's holding a scythe, like the Grim Reaper, so it's hopeful and sad at once.","His water canteen, lying with the jacket. It's the only other clue to who he is."],
+ruisdael:["Ruisdael painted wheat fields over and over, and 27 of his pictures of them are known. This is usually thought to be the grandest. Nothing much happens in it: a road, some corn, a break in the clouds. But the light moves across the land so convincingly that you can almost tell what the weather will do next.","The road. A man with a pack is walking towards a woman and child. Then find the boats out at sea on the far left."],
+rehearsal:["Degas made three versions of this scene, and experts have argued for decades about which came first. This one began as a pen and ink drawing on paper, which he then painted over with thinned oil, watercolour and pastel. He made a separate drawing for nearly every dancer in it.","The dark, curly shapes at the bottom, left of the middle. They're the tops of two double basses, poking up from the orchestra."],
+basket:["Jan took over the family workshop in 1625, after his father died, and carried on in the same style. His father was so good at flowers that he was nicknamed Velvet Brueghel. Bouquets like this were often a bit of a fib, with flowers that bloom at different times of year all fresh at once.","The butterfly on the basket. It makes the picture feel alive, and it may also stand for the soul."],
+toledo:["El Greco lived in this city for almost forty years. Hardly anyone in Spain was painting pure landscapes then, and nobody was painting them like this. The hills are an unearthly green and the buildings look lit by lightning. Three hundred years later the poet Rilke saw it in Paris and was so struck that he wrote to the sculptor Rodin about it.","The tiny people by the river. They're washing clothes and fishing as if the sky were perfectly normal."],
+sideshow:["The Circus Corvi came to a fair in the east of Paris in the spring of 1887. Outside the tent, a few of the performers put on a free show to tempt people in, and the crowd at the bottom is deciding whether to buy a ticket. It ought to be noisy, but Seurat makes it as still and solemn as an Egyptian carving. He finished only six or so big figure paintings in his life.","The hats along the bottom edge. You're standing in the crowd behind them."],
+unicorn:["It's one of seven famous unicorn tapestries, though it may have been made to hang by itself. The chain is loose and the fence is low, so he could leave whenever he liked. He probably stands for someone happily in love. The plants around him were chosen for luck in marriage and having children. It's more than three and a half metres tall, with silver and gold in the thread.","The frog, hiding near the violets in the grass. Frogs were a symbol of love as well, because of all the noise they make about it."],
+olives:["This is the third version. He painted the first outdoors in the olive groves, then made two more in the studio, and this is the calmest and most polished. He wrote to his mother and sister that he hoped it would be a little to their taste. He sent a drawing of it to Gauguin, who thought it was good, which mattered a lot to him.","The way the ground, the trees and the sky are all made from the same rolling strokes, as if they're moving together."],
+grandejatte:["The Grande Jatte is an island in the Seine, and it's where Seurat set his most famous picture, the Sunday afternoon full of people with parasols. This is the same place on a grey day with nobody about. We're looking between the trees at red-roofed houses across the river. The dots are pure colours that mix in your eye when you step back.","The border. He added it just before the picture was first shown in 1889, and its colours change to set off whatever is next to them."],
+lilies:["Monet was nearly eighty, and cataracts were clouding his sight. He almost never let go of his late water lilies, but in 1919 he painted four to sell and told his dealers he was working on them passionately. They bought all four straight away. There's no bank and no horizon, so you can't quite tell what's water and what's sky.","The clouds. They're floating upside down in the pond, among the lilies."],
+andes:["Church went to South America twice, following in the footsteps of the explorer Alexander von Humboldt. The place isn't real. He built it from his sketches of Ecuador so that you travel from hot jungle to frozen peaks in one picture. He showed it by itself, curtained and framed like a window, and more than 12,000 people came in under a month.","The cross by the path on the left, with two people beside it. Church signed his name on the lit tree trunk nearby."],
+modernrome:["Before cameras, this was how you took Rome home with you. The first version was made for the French ambassador, the comte de Stainville, who is sitting in the armchair. Modern meant anything since the Renaissance, so the pictures on the walls show the churches, fountains and squares of the popes, and the statues are by Michelangelo and Bernini.","Michelangelo's Moses, the big seated figure with a long beard."],
+ancientrome:["This time the paintings on the walls show the ruins: the Pantheon, the Colosseum, Trajan's Column and dozens more. The statues around the floor were the most famous in Rome. The ambassador is in the middle with a guidebook in his hand, and young artists are busy copying everything they can see.","Panini himself. He's standing behind the chair, keeping an eye on his gallery. Mr Thimble would understand."]
+};
+const ARTISTS={
+"Vincent van Gogh":["Dutch, 1853 to 1890","He tried being an art dealer, a teacher and a preacher before he started painting at 27. In ten years he made about 900 paintings, helped all the way by his younger brother Theo, who sent money and never stopped believing in him. He struggled badly with his mental health and died at 37, with hardly anything sold. Theo's widow, Jo, spent the rest of her life making sure the world saw his work."],
+"Paul Cézanne":["French, 1839 to 1906","A banker's son from Aix-en-Provence, and a school friend of the writer Émile Zola. He showed with the Impressionists, was laughed at, and went home to work things out by himself. He looked so hard at apples, mountains and card players that he changed how people thought about painting. Picasso and Matisse both saw him as a kind of father."],
+"Katsushika Hokusai":["Japanese, 1760 to 1849","He drew from the age of six and never stopped. He changed his name around thirty times and moved house more than ninety. He thought nothing he'd made before seventy was much good, and his most famous pictures came after that. In his last years he signed himself Old Man Mad About Painting. His prints travelled to Europe and changed Monet, van Gogh and many others."],
+"Claude Monet":["French, 1840 to 1926","He grew up by the sea in Le Havre, selling cartoons of the locals. One of his pictures, Impression, Sunrise, gave Impressionism its name, and it was meant as an insult. He cared about light more than anything, and would paint the same haystack or cathedral over and over as the day changed. He was poor for years, then successful enough to build the garden at Giverny that he painted until he died."],
+"Édouard Manet":["French, 1832 to 1883","A well-off Parisian who wanted to be accepted by the official art world and kept shocking it by accident. He painted modern people looking straight back at you, with strong lights and darks. The Impressionists looked up to him, and though he was their friend he never showed in their exhibitions. He died at 51."],
+"Pierre-Auguste Renoir":["French, 1841 to 1919","A tailor's son who began work at 13, painting flowers on china. With Monet he worked out how to paint sunlight on water, but people were always what he liked best. He thought pictures ought to be cheerful, as there were enough unpleasant things in the world already. Arthritis twisted his hands when he was old, and he kept painting anyway."],
+"Winslow Homer":["American, 1836 to 1910","Mostly self-taught, he drew for magazines and was sent to sketch the Civil War. Later he spent time in a fishing village in the northeast of England, and the sea took hold of him. He moved to a studio on the rocks at Prouts Neck in Maine and lived there alone, painting the Atlantic in all its moods."],
+"Paul Gauguin":["French, 1848 to 1903","He was a stockbroker with five children who gave it all up to paint. He spent nine stormy weeks living with van Gogh in Arles, then sailed for Tahiti, where he used flat, glowing colours that nobody had tried before. The paintings changed modern art. The way he treated his family, and the very young girls he lived with in Tahiti, is much harder to admire."],
+"Canaletto":["Italian, 1697 to 1768","His real name was Giovanni Antonio Canal, and Canaletto means little Canal. His father painted scenery for theatres and he started out doing the same. His views of Venice were the postcards of their day, bought mostly by British travellers. When a war kept them at home, he moved to London for about nine years and painted the Thames instead."],
+"Henri Rousseau":["French, 1844 to 1910","He collected tolls at the edge of Paris, so people nicknamed him Le Douanier, the customs man. He taught himself to paint and only did it full time after retiring at 49. Critics laughed at him every year, and he seems never to have minded. In 1908 Picasso threw a famous party in his honour."],
+"Alfred Sisley":["British, born in Paris, 1839 to 1899","His parents were English but he spent nearly all his life in France. He met Monet and Renoir as a student and stuck with Impressionism more faithfully than any of them, painting rivers, skies and snow. He never had their success and was poor for most of his life. Prices for his pictures shot up soon after he died."],
+"George Caleb Bingham":["American, 1811 to 1879","He grew up in Missouri, close to the river he became known for. He mostly taught himself, and earned his living painting portraits before he turned to boatmen, traders and country elections. He was also a politician, and served as the state treasurer of Missouri."],
+"Pieter Bruegel the Elder":["Flemish, about 1525 to 1569","We know very little about him. He crossed the Alps to Italy as a young man, and it was the mountains he remembered more than the art. A story says he dressed up as a peasant to go to country weddings and watch. He died in his forties, when his sons were tiny. Both of them became painters, and so did his grandson Jan, whose flowers are in this gallery."],
+"Joseph Mallord William Turner":["English, 1775 to 1851","A barber's son from Covent Garden who was at the Royal Academy's art school at 14. He walked and sketched all over Britain and Europe, and his paintings slowly dissolved into light and weather. He liked to finish pictures on the wall, in front of everyone, just before an exhibition opened. He left his paintings to the nation."],
+"Paul Signac":["French, 1863 to 1935","He decided to be a painter at about 17, after seeing Monet's work. He met Seurat in 1884 and helped him turn painting with dots into a whole movement, then spent years explaining it to everyone else. He owned a string of sailing boats, and went to see van Gogh in Arles in 1889."],
+"Camille Pissarro":["French, born in the Caribbean, 1830 to 1903","He was born on the island of St Thomas and moved to Paris in his twenties. He was the only artist to show in all eight Impressionist exhibitions, and he was kind and patient with younger painters. Cézanne said he was like a father to him. Gauguin learned from him too."],
+"Caravaggio":["Italian, 1571 to 1610","His name was Michelangelo Merisi, and Caravaggio was his family's town. He used ordinary people as models, even for saints, and lit them like actors in a dark theatre. He was also always in trouble. In 1606 he killed a man in a fight and had to run from Rome. He died four years later, at 38, trying to get back."],
+"Robert Frederick Blum":["American, 1857 to 1903","Born in Cincinnati, he fell for Japanese art as a teenager when he saw it at the 1876 world's fair in Philadelphia. He worked in New York as an illustrator, spent time painting in Venice, and finally got to Japan in 1890. He was known for quick, sparkling drawing. He died of pneumonia at 45."],
+"Edward Burne-Jones":["English, 1833 to 1898","He went to Oxford to become a priest, met William Morris there, and decided on art instead. The two stayed friends for life, and Burne-Jones designed stained glass and tapestries for Morris's company as well as painting. He said a picture should be a beautiful dream of something that never was and never will be."],
+"Edgar Degas":["French, 1834 to 1917","He showed with the Impressionists but didn't like the name, and thought painting outdoors was silly. He preferred theatres, cafés and racecourses, seen from odd angles as if by accident, though he planned every inch. About half his work is of dancers. His eyesight failed as he got older, and he turned to pastels and to modelling in wax."],
+"Jacques Louis David":["French, 1748 to 1825","The leading painter in France for thirty years. He wanted art to be clear, serious and good for you. He joined the French Revolution, voted for the king's execution and was sent to prison when his friends fell from power. Then he became Napoleon's painter. When Napoleon was beaten he had to leave France, and he died in Brussels."],
+"Rosa Bonheur":["French, 1822 to 1899","Her father taught her to paint, and she became the most famous animal painter of her century. She needed police permission to wear trousers, which made it easier to work in markets and slaughterhouses. She lived with the women she loved in a château with a large collection of animals, lions included. In 1865 she was the first woman artist to be given the Legion of Honour."],
+"Albert Bierstadt":["American, born in Germany, 1830 to 1902","He came to Massachusetts as a small child and went back to Germany to train. His enormous, glowing pictures of the American West made him one of the best paid artists in the country. Fashions changed, and by the end of his life they were thought old-fashioned. Now they're loved again."],
+"Thomas Cole":["American, born in England, 1801 to 1848","He was born in Bolton in Lancashire and moved to America with his family at 17. His paintings of the Catskill Mountains started what came to be called the Hudson River School, the first real American landscape movement. He wrote about protecting wild places long before most people thought they needed it. His pupil, Frederic Church, is in this gallery too."],
+"Jacob van Ruisdael":["Dutch, about 1629 to 1682","He came from a family of painters in Haarlem and was brilliant by the time he was 18. He painted everything the Dutch countryside had to offer: windmills, dunes, waterfalls, woods and, above all, clouds. He later moved to Amsterdam. He's often called the greatest of all the Dutch landscape painters."],
+"Jan Brueghel the Younger":["Flemish, 1601 to 1678","He was travelling in Italy when his father died of cholera in Antwerp. He came home, took charge of the studio and kept the family business going for decades. He often worked with other painters, doing the flowers and landscapes while they did the people."],
+"El Greco":["Greek, worked in Spain, 1541 to 1614","His name was Domenikos Theotokopoulos, and he always signed his paintings that way, in Greek letters. El Greco just means the Greek. He was born on Crete, trained in Venice and Rome, and settled in Toledo in 1577. His stretched figures and strange light were forgotten for centuries, until modern painters found him again."],
+"Georges Seurat":["French, 1859 to 1891","He studied the science of colour and worked out his own way of painting with thousands of small dots. He was private and very hard-working, and his biggest picture took him about two years. He died suddenly at 31. In that short time he had changed painting, and Signac carried on where he left off."],
+"Made in the South Netherlands":["Weavers whose names are lost, about 1500","The design was probably drawn in Paris and then woven in the area that's now Belgium, by a workshop of very skilled people. They worked from the back, thread by thread, and a tapestry this size took many months. The letters A and E, tied together with a cord, appear on it, and nobody knows for certain who they were."],
+"Frederic Edwin Church":["American, 1826 to 1900","He was Thomas Cole's only real pupil, starting at 18. He went a long way for his pictures: to the Andes, to icebergs off Newfoundland, to the Middle East. For a while he was the most famous painter in America. He spent his later years on Olana, the Persian-style house he designed on a hill above the Hudson River."],
+"Giovanni Paolo Panini":["Italian, 1691 to 1765","He trained as a stage designer in Piacenza and went to Rome at about 20. He became the great painter of its ruins, its ceremonies and its parties, and taught perspective to other artists. Travellers on the Grand Tour queued up for his work. The painted galleries like this one were the cleverest thing he did."]
+};
+
+const BUILD='2026-12-25e';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,fmt=n=>n.toLocaleString('en-GB');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const ICON={share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+const ICON={x:'<path d="M6 6l12 12M18 6L6 18"/>',eye:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  pic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1.3"/>',ghost:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
  bulb:'<path d="M9 17h6M10 20h4M8.5 14a6 6 0 1 1 7 0c-.7.6-.9 1.5-.9 3h-5.200c0-1.5-.2-2.4-.9-3z"/>',brush:'<path d="M14.5 4.500l5 5L11 18l-5-5zM6 13l-2 7 7-2"/>',
@@ -596,11 +692,17 @@ $('#home').addEventListener('click',e=>{
     if(room)note(`${x.name} is yours. Go to a gallery floor and press Decorate to use it.`);else if(x.t!=='decor')S.use[x.t]=x.id;saveS();render();}
 });
 $('#home').addEventListener('submit',e=>{e.preventDefault();coJoin($('#cc').value);});
-function showPic(l){
-  const d=$('#show'),r=S.done[l.slug];
-  d.innerHTML=`<div class="big ${S.use.frame}"><img src="art/${l.slug}.webp" alt="${l.title}"></div><div class="pad"><h2>${l.title}</h2><p class="small">${l.artist}, ${l.year}</p><p>${l.note}</p><p class="small">${fmt(l.n)} pieces, mended in ${mins(r.t)}</p><div class="row"><button class="btn alt" data-x="phone">${I('phone')}Phone background</button><button class="btn alt" data-x="share">${I('share')}Share</button></div><div class="row"><button class="btn alt" data-x="again">Do it again</button><button class="btn" data-x="close" autofocus>Close</button></div></div>`;
-  d.onclick=e=>{const b=e.target.closest('[data-x]'),x=b&&b.dataset.x;if(x==='phone'||x==='share')return keep(l,x);if(e.target===d||x)d.close();if(x==='again')location.hash='#/'+l.slug;};
-  d.showModal();
+function showPic(l,atTable){
+  const d=$('#show'),r=S.done[l.slug],[tale,look]=LORE[l.slug],[life,bio]=ARTISTS[l.artist],k=floorOf(l),also=LEVELS.filter(x=>x.artist===l.artist&&x.slug!==l.slug),made=l.artist.startsWith('Made');
+  d.innerHTML=`<button class="ib xx" data-x="close" aria-label="Close" autofocus>${I('x')}</button><div class="big ${S.use.frame}"><img src="art/${l.slug}.webp" alt="${l.title}"></div><div class="pad"><div><h2>${l.title}</h2><p class="small">${l.artist}, ${l.year}</p></div>
+    <p class="first">${l.note}</p><p>${tale}</p>
+    <div class="look">${I('eye')}<p><b>Look for this.</b> ${look}</p></div>
+    <h3>${made?'The weavers':l.artist}</h3><p class="small life">${life}</p><p>${bio}</p>
+    ${also.length?`<p class="small">${also.length===1?'One more picture':`${also.length} more pictures`} by the same artist</p><div class="also">${also.map(x=>S.done[x.slug]?`<button data-also="${x.slug}" aria-label="${x.title}"><img src="thumb/${x.slug}.webp" alt="" loading="lazy"></button>`:'<span aria-label="Still in bits">?</span>').join('')}</div>`:''}
+    ${r?`<p class="small">${fmt(LEVELS[l.i].n)} pieces, mended in ${mins(r.t)}. It hangs in ${ROOMS[k].name.replace('The ','the ')}.</p>`:''}
+    <div class="row"><button class="btn alt" data-x="phone">${I('phone')}Phone background</button><button class="btn alt" data-x="share">${I('share')}Share</button></div><div class="row">${r&&!atTable?'<button class="btn alt" data-x="again">Do it again</button>':''}<button class="btn" data-x="close">Close</button></div></div>`;
+  d.onclick=e=>{const o=e.target.closest('[data-also]');if(o)return showPic(LEVELS.find(x=>x.slug===o.dataset.also),atTable);const b=e.target.closest('[data-x]'),x=b&&b.dataset.x;if(x==='phone'||x==='share')return keep(l,x);if(e.target===d||x)d.close();if(x==='again')location.hash='#/'+l.slug;};
+  if(!d.open)d.showModal();d.scrollTop=0;
 }
 const mins=s=>{const m=Math.round(s/60);return m<1?'under a minute':m<60?`${m} minute${m===1?'':'s'}`:`${Math.floor(m/60)} hour${m<120?'':'s'}${m%60?` ${m%60} min`:''}`;};
 function story(){
@@ -758,7 +860,7 @@ function newGroup(ps,ox,oy){const g=++T.gid;for(const i of ps){T.st[i]=1;T.grp[i
 function dropGroup(g){T.groups.delete(g);T.order=T.order.filter(o=>o!==g);}
 const around=i=>{const C=T.G.C,c=i%C,o=[];if(c)o.push(i-1);if(c<C-1)o.push(i+1);if(i>=C)o.push(i-C);if(i<T.N-C)o.push(i+C);return o;};
 function settle(g){
-  const G=T.G,cell=Math.min(G.cw,G.ch),tol=clamp(Math.max(cell*.2,10/T.v.z),0,cell*.42);let ps=T.groups.get(g),joined=false;
+  const G=T.G,cell=Math.min(G.cw,G.ch),tol=clamp(Math.max(cell*.26,14/T.v.z),0,cell*.45);let ps=T.groups.get(g),joined=false;
   const shift=(x,y)=>{for(const i of ps){T.ox[i]=x;T.oy[i]=y;}};
   const tryLock=()=>{if(hyp(T.ox[ps[0]],T.oy[ps[0]])<tol){lock(g);return true;}};
   if(tryLock())return ps;
@@ -821,18 +923,18 @@ function pickUp(gid,one,e,lift){
   const q=k/v.z,c=canvas(w*k+sh*2*q,h*k+sh*2*q),g=c.getContext('2d');g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=8*q;g.shadowOffsetY=5*q;g.drawImage(a,sh*q,sh*q);
   c.id='held';c.style.width=c.width/q+'px';c.style.height=c.height/q+'px';document.body.append(c);
   let dx,dy;if(gid){dx=e.sx-st.left-v.x-(bx+T.ox[ps[0]])*v.z;dy=e.sy-st.top-v.y-(by+T.oy[ps[0]])*v.z;}else{dx=w*v.z/2;dy=h*v.z/2+(lift?44:0);}
-  T.hold={gid,one,ps,c,dx,dy,bx,by,sh,x:e.clientX,y:e.clientY};if(gid)T.order.push(T.order.splice(T.order.indexOf(gid),1)[0]);
+  T.hold={gid,one,ps,c,dx,dy,bx,by,sh,x:e.clientX,y:e.clientY,tall:h*v.z,dy0:dy,sx:e.sx,sy:e.sy,rise:gid&&lift?clamp(76-h*v.z,0,44):0};if(gid)T.order.push(T.order.splice(T.order.indexOf(gid),1)[0]);
   T.sel=-1;moveHeld(e);if(T.co){const w=heldAt(T.hold);tell({t:'grab',p:ps,x:w[0],y:w[1]});}need();needTray();if(!still)T.auto=requestAnimationFrame(autoPan);
 }
-function moveHeld(e){const h=T.hold;h.x=e.clientX;h.y=e.clientY;h.c.style.transform=`translate3d(${h.x-h.dx-h.sh}px,${h.y-h.dy-h.sh}px,0)`;if(T.co&&performance.now()-(h.sent||0)>45){h.sent=performance.now();const w=heldAt(h);tell({t:'mv',x:w[0],y:w[1]});}}
+function moveHeld(e){const h=T.hold;h.x=e.clientX;h.y=e.clientY;if(h.rise)h.dy=h.dy0+Math.min(h.rise,hyp(h.x-h.sx,h.y-h.sy)*.6);h.c.style.transform=`translate3d(${h.x-h.dx-h.sh}px,${h.y-h.dy-h.sh}px,0)`;if(T.co&&performance.now()-(h.sent||0)>45){h.sent=performance.now();const w=heldAt(h);tell({t:'mv',x:w[0],y:w[1]});}}
 const heldAt=h=>{const r=$('#stage').getBoundingClientRect(),v=T.v;return [Math.round((h.x-h.dx-r.left-v.x)/v.z-h.bx),Math.round((h.y-h.dy-r.top-v.y)/v.z-h.by)];};
 function autoPan(){const h=T&&T.hold;if(!h)return;const r=$('#stage').getBoundingClientRect(),m=34,x=h.x-r.left,y=h.y-r.top;let a=0,b=0;
-  if(x>0&&y>0&&x<T.w&&y<T.h&&h.left){if(x<m)a=1;if(x>T.w-m)a=-1;if(y<m)b=1;}
+  if(x>0&&y>0&&x<T.w&&y<T.h&&h.left){if(x<m)a=1;if(x>T.w-m)a=-1;if(y<m)b=1;if(y>T.h-m)b=-1;}
   else if(x>m&&y>m&&x<T.w-m&&y<T.h-m)h.left=true; // only once it has properly come onto the cloth
-  if(a||b){T.v.x+=a*5;T.v.y+=b*5;tidy();need();}T.auto=requestAnimationFrame(autoPan);}
+  if(!a&&!b)h.edge=0;else if(!h.edge)h.edge=performance.now();else if(performance.now()-h.edge>300){T.v.x+=a*5;T.v.y+=b*5;tidy();need();}T.auto=requestAnimationFrame(autoPan);}
 function putDown(cancel){
   const h=T.hold;if(!h)return;T.hold=null;h.c.remove();const r=$('#stage').getBoundingClientRect(),v=T.v,G=T.G;
-  const over=h.x>=r.left&&h.x<=r.right&&h.y>=r.top-60&&h.y<=r.bottom;
+  const py=h.gid?h.y:h.y-h.dy+h.tall/2,over=h.x>=r.left&&h.x<=r.right&&h.y>=r.top-60&&py<=r.bottom;
   if(cancel||!over){if(h.gid&&!cancel&&h.ps.length<=60){dropGroup(h.gid);for(const i of h.ps){T.st[i]=0;T.grp[i]=-1;}refreshTray();later();if(T.co)tell({t:'set',k:'back',p:h.ps});}else if(T.co)tell({t:'free'});need();return needTray();}
   const L=limits();let ox=(h.x-h.dx-r.left-v.x)/v.z-h.bx,oy=(h.y-h.dy-r.top-v.y)/v.z-h.by;
   const [hx,hy]=home(h.ps[0]);ox=clamp(ox,L.x0-hx,L.x1-hx-G.sw);oy=clamp(oy,L.y0-hy,L.y1-hy-G.sh);
@@ -841,10 +943,10 @@ function putDown(cancel){
 }
 const probe=document.createElement('canvas').getContext('2d');
 function hit(x,y,touch){ // stage pixels in, group out
-  const v=T.v,G=T.G,wx=(x-v.x)/v.z,wy=(y-v.y)/v.z;let near=0,nd=touch?20/v.z:0;
+  const v=T.v,G=T.G,wx=(x-v.x)/v.z,wy=(y-v.y)/v.z;let near=0,nd=touch?30/v.z:6/v.z;
   for(let o=T.order.length-1;o>=0;o--)for(const i of T.groups.get(T.order[o])){const [hx,hy]=home(i),px=wx-T.ox[i],py=wy-T.oy[i];if(T.far&&T.far.has.has(i))break;
     if(px>hx&&py>hy&&px<hx+G.sw&&py<hy+G.sh&&probe.isPointInPath(G.paths[i],px,py))return T.order[o];
-    const d=hyp(px-hx-G.sw/2,py-hy-G.sh/2);if(d<nd){nd=d;near=T.order[o];}}
+    const d=hyp(Math.max(0,Math.abs(px-hx-G.sw/2)-G.cw/2),Math.max(0,Math.abs(py-hy-G.sh/2)-G.ch/2));if(d<nd){nd=d;near=T.order[o];}}
   return near;
 }
 function useHint(){
@@ -860,18 +962,21 @@ function point(i){lookAt(i);if(T.st[i]===0)showInTray(i);need();needTray();tipUp
 function wire(){
   const st=$('#stage'),tr=$('#tray'),P=new Map();let mode=null,start=null,pin=null,tapAt=0;
   const at=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
-  st.addEventListener('pointerdown',e=>{if(e.target.closest('.tools,#ref')||T.hold&&mode!=='piece')return;e.preventDefault();st.focus({preventScroll:true});cancelAnimationFrame(T.gl);st.setPointerCapture(e.pointerId);P.set(e.pointerId,e);
-    if(P.size===1){const [x,y]=at(e);start={sx:e.clientX,sy:e.clientY,vx:T.v.x,vy:T.v.y,t:performance.now(),g:T.sel>=0?0:hit(x,y,e.pointerType!=='mouse')};mode=start.g?'maybe':'pan';}
-    else if(P.size===2&&(mode!=='piece'||performance.now()-start.t<220)){if(T.hold)putDown(true);mode='pinch';pin=null;}});
+  st.addEventListener('pointerdown',e=>{if(T.hold&&mode!=='piece'||e.button)return;const ui=e.target.closest('.tools,#ref'),touch=e.pointerType!=='mouse';
+    // a piece can sit under the buttons: a drag there takes the piece, a tap is still the button
+    if(ui){if(P.size)return;const [x,y]=at(e),g=hit(x,y,false);if(!g)return;P.set(e.pointerId,e);start={sx:e.clientX,sy:e.clientY,vx:T.v.x,vy:T.v.y,t:performance.now(),g,ui:1,touch};mode='maybe';return;}
+    e.preventDefault();st.focus({preventScroll:true});cancelAnimationFrame(T.gl);st.setPointerCapture(e.pointerId);if(P.size===1&&mode===null)P.clear();P.set(e.pointerId,e);
+    if(P.size===1){const [x,y]=at(e);start={sx:e.clientX,sy:e.clientY,vx:T.v.x,vy:T.v.y,t:performance.now(),g:hit(x,y,touch),touch};mode=start.g?'maybe':'pan';}
+    else if(P.size===2&&(mode!=='piece'||performance.now()-start.t<160)){if(T.hold)putDown(true);mode='pinch';pin=null;}});
   st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e);const far=start&&hyp(e.clientX-start.sx,e.clientY-start.sy);
-    if(mode==='maybe'&&far>6){mode='piece';pickUp(start.g,-1,Object.assign({clientX:e.clientX,clientY:e.clientY},{sx:start.sx,sy:start.sy}));start.id=e.pointerId;}
+    if(mode==='maybe'&&far>(start.touch?5:3)){if(!T.groups.has(start.g)){mode='pan';return;}mode='piece';if(start.ui)st.setPointerCapture(e.pointerId);pickUp(start.g,-1,{clientX:e.clientX,clientY:e.clientY,sx:start.sx,sy:start.sy},start.touch);start.id=e.pointerId;}
     else if(mode==='piece'&&T.hold&&e.pointerId===start.id)moveHeld(e);
-    else if(mode==='pan'&&(far>3||start.go)){start.go=1;T.v.x=start.vx+e.clientX-start.sx;T.v.y=start.vy+e.clientY-start.sy;tidy();need();}
+    else if(mode==='pan'&&(far>(start.touch?8:3)||start.go)){start.go=1;T.v.x=start.vx+e.clientX-start.sx;T.v.y=start.vy+e.clientY-start.sy;tidy();need();}
     else if(mode==='pinch'&&P.size>=2){const [a,b]=[...P.values()].map(at),d=hyp(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(pin){T.v.x+=mx-pin.x;T.v.y+=my-pin.y;zoomAt(mx,my,d/pin.d);}pin={d,x:mx,y:my};}});
   const up=e=>{if(!P.delete(e.pointerId))return;
-    if(mode==='piece'){if(e.pointerId===start.id){putDown(e.type==='pointercancel');mode=null;}return;}
+    if(mode==='piece'){if(e.pointerId===start.id){putDown();mode=null;}return;}
     if(mode==='pinch'){pin=null;if(P.size===1){const p=[...P.values()][0];start={sx:p.clientX,sy:p.clientY,vx:T.v.x,vy:T.v.y,t:0,g:0,go:1};mode='pan';}else if(!P.size)mode=null;return;}
-    if(mode==='pan'&&!start.go&&e.type==='pointerup')tap(e);mode=null;};
+    if((mode==='pan'&&!start.go||mode==='maybe'&&!start.ui&&T.sel>=0)&&e.type==='pointerup')tap(e);mode=null;};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   function tap(e){const [x,y]=at(e),v=T.v,G=T.G,wx=(x-v.x)/v.z,wy=(y-v.y)/v.z;
     if(T.sel>=0){const i=T.sel,[hx,hy]=home(i);T.sel=-1;const g=newGroup([i],wx-hx-G.sw/2,wy-hy-G.sh/2);T.tray.splice(T.tray.indexOf(i),1);layoutTray();place(g);need();later();return;}
@@ -880,13 +985,22 @@ function wire(){
   st.addEventListener('wheel',e=>{e.preventDefault();if(T.hold)return;cancelAnimationFrame(T.gl);const [x,y]=at(e);zoomAt(x,y,Math.exp(-clamp(e.deltaY*(e.deltaMode?30:1),-160,160)*(e.ctrlKey?.011:.0017)));},{passive:false});
   st.addEventListener('keydown',e=>{const k=e.key,m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[k];if(m){T.v.x+=m[0];T.v.y+=m[1];tidy();need();}else if(k==='+'||k==='=')zoomAt(T.w/2,T.h/2,1.3);else if(k==='-')zoomAt(T.w/2,T.h/2,1/1.3);else if(k==='0')fit();else if(k==='h')useHint();else return;e.preventDefault();});
 
-  let td=null;
-  tr.addEventListener('pointerdown',e=>{if(T.hold||e.button)return;const r=tr.getBoundingClientRect();if(e.pointerType==='mouse'&&(e.clientX-r.left>=tr.clientWidth||e.clientY-r.top>=tr.clientHeight))return;const i=trayAt(e);td={i,x:e.clientX,y:e.clientY,id:e.pointerId};});
-  tr.addEventListener('pointermove',e=>{if(!td||e.pointerId!==td.id)return;if(td.on)return T.hold&&moveHeld(e);const dx=e.clientX-td.x,dy=e.clientY-td.y;if(td.i<0||hyp(dx,dy)<7)return;
-    const touch=e.pointerType!=='mouse';if(touch&&(T.side?Math.abs(dx)<Math.abs(dy):Math.abs(dy)<Math.abs(dx)))return;
-    if(T.dmg[td.i]){const i=td.i;td=null;return openBench(i);}
-    td.on=true;try{tr.setPointerCapture(e.pointerId);}catch(x){}pickUp(0,td.i,e,touch);});
-  const tup=e=>{if(!td||e.pointerId!==td.id)return;const d=td;td=null;if(d.on)return putDown(e.type==='pointercancel');if(e.type==='pointercancel'||d.i<0||hyp(e.clientX-d.x,e.clientY-d.y)>6)return;
+  /* The tray does its own scrolling. When the browser did it, a slanted drag was taken as a scroll and the piece stayed put.
+     Heading for the table picks the piece up; so does holding still for a moment, or leaving the tray part-way through a swipe. */
+  let td=null,roll=0;const key=()=>T.side?'scrollTop':'scrollLeft';
+  const take=e=>{const i=td.i;clearTimeout(td.hold);if(i<0||T.st[i]!==0||T.far&&T.far.has.has(i))return;if(T.dmg[i]){td=null;return openBench(i);}td.on=true;try{tr.setPointerCapture(td.id);}catch(x){}pickUp(0,i,e,td.touch);};
+  tr.addEventListener('pointerdown',e=>{if(T.hold||e.button||td)return;const r=tr.getBoundingClientRect(),touch=e.pointerType!=='mouse';if(!touch&&(e.clientX-r.left>=tr.clientWidth||e.clientY-r.top>=tr.clientHeight))return;
+    const rolling=!!roll;cancelAnimationFrame(roll);roll=0;const d=td={i:trayAt(e),x:e.clientX,y:e.clientY,id:e.pointerId,touch,from:tr[key()],v:0,rolling};if(touch)try{tr.setPointerCapture(e.pointerId);}catch(x){}
+    if(touch&&d.i>=0&&!T.dmg[d.i])d.hold=setTimeout(()=>{if(td===d&&!d.on&&!d.go&&T&&!T.hold){d.held=true;buzz(10);take({clientX:d.lx??d.x,clientY:d.ly??d.y});}},260);});
+  tr.addEventListener('pointermove',e=>{if(!td||e.pointerId!==td.id)return;const x=td.lx=e.clientX,y=td.ly=e.clientY,dx=x-td.x,dy=y-td.y,far=hyp(dx,dy);if(far>8)td.far=true;if(td.on)return T.hold&&moveHeld(e);
+    if(!td.touch)return far>4?take(e):0;if(far<7&&!td.go)return;
+    const out=T.side?-dx:-dy,along=T.side?Math.abs(dy):Math.abs(dx),r=tr.getBoundingClientRect(),left=T.side?x<r.left-4:y<r.top-4;
+    if(left||!td.go&&out>6&&out>along*.55)return take(e);
+    clearTimeout(td.hold);td.go=true;const p=T.side?y:x,t=e.timeStamp;if(td.p!==undefined&&t>td.t)td.v=td.v*.5+(td.p-p)/(t-td.t)*.5;td.p=p;td.t=t;tr[key()]=td.from-(T.side?dy:dx);});
+  const tup=e=>{if(!td||e.pointerId!==td.id)return;const d=td;td=null;clearTimeout(d.hold);
+    if(d.on){putDown();if(!d.held||d.far)return;}
+    else if(d.go){let v=e.timeStamp-d.t<60?clamp(d.v,-4,4):0,last=performance.now(),at=tr[key()];if(still||Math.abs(v)<.05)return;const me=T,f=t=>{if(T!==me)return;const dt=Math.min(40,t-last);last=t;at+=v*dt;v*=Math.pow(.9965,dt);tr[key()]=at;roll=Math.abs(v)>.02&&at>0&&at<tr[T.side?'scrollHeight':'scrollWidth']?requestAnimationFrame(f):0;};roll=requestAnimationFrame(f);return;}
+    if(e.type==='pointercancel'||d.i<0||d.rolling)return;
     if(T.dmg[d.i])return openBench(d.i);T.sel=T.sel===d.i?-1:d.i;if(T.sel>=0)tipUp('Now tap where it goes, or drag it there.');needTray();};
   tr.addEventListener('pointerup',tup);tr.addEventListener('pointercancel',tup);
   tr.addEventListener('scroll',needTray,{passive:true});
@@ -956,8 +1070,8 @@ function finish(){
   // the seams melt away (and a lost edge is painted back in)
   setTimeout(()=>{if(T!==me)return;let a=0;const step=()=>{if(T!==me)return;a+=.06;T.bg.globalAlpha=.16;T.bg.drawImage(T.img,0,0);T.bg.globalAlpha=1;need();if(a<1)requestAnimationFrame(step);else{T.bg.drawImage(T.img,0,0);need();}};step();sound('done');},500);
   setTimeout(()=>{if(T!==me)return;if($('#bench').open)$('#bench').close();const e=document.createElement('div');e.id='done';
-    e.innerHTML=`<div class="in ${S.use.frame}"><span class="frame"><img src="art/${l.slug}.webp" alt="${l.title}"></span><h2>${l.title}</h2><p>${l.artist}, ${l.year}</p><p>${l.note}</p><p>${fmt(l.n)} pieces in ${mins(me.time)}. ${co?`You fitted ${fmt(me.by[0])} and your partner fitted ${fmt(me.by[1])}. That's ${ACORN} ${pay} acorns for the shop.`:`Mr Thimble pays you ${ACORN} ${pay} acorns.`}</p><button class="btn" data-x="on" autofocus>${co?'Back to the room':'Hang it in the shop'}</button><div class="row"><button class="btn alt" data-x="phone">${I('phone')}Phone background</button><button class="btn alt" data-x="share">${I('share')}Share</button></div></div>`;
-    e.onclick=v=>{const b=v.target.closest('[data-x]'),x=b&&b.dataset.x;if(x==='on'){if(co&&me.next)route();else location.hash=co?'#/co':'#/shop';}else if(x)keep(l,x);};$('#table').append(e);$('.btn',e).focus({preventScroll:true});},still?600:1900);
+    e.innerHTML=`<div class="in ${S.use.frame}"><span class="frame"><img src="art/${l.slug}.webp" alt="${l.title}"></span><h2>${l.title}</h2><p>${l.artist}, ${l.year}</p><p>${l.note}</p><p>${fmt(l.n)} pieces in ${mins(me.time)}. ${co?`You fitted ${fmt(me.by[0])} and your partner fitted ${fmt(me.by[1])}. That's ${ACORN} ${pay} acorns for the shop.`:`Mr Thimble pays you ${ACORN} ${pay} acorns.`}</p><button class="btn" data-x="on" autofocus>${co?'Back to the room':'Hang it in the shop'}</button><button class="btn alt" data-x="read">${I('book')}Read its story</button><div class="row"><button class="btn alt" data-x="phone">${I('phone')}Phone background</button><button class="btn alt" data-x="share">${I('share')}Share</button></div></div>`;
+    e.onclick=v=>{const b=v.target.closest('[data-x]'),x=b&&b.dataset.x;if(x==='on'){if(co&&me.next)route();else location.hash=co?'#/co':'#/shop';}else if(x==='read')showPic(l,true);else if(x)keep(l,x);};$('#table').append(e);$('.btn',e).focus({preventScroll:true});},still?600:1900);
 }
 
 /* ======================================================================
@@ -992,7 +1106,7 @@ const VS='attribute vec3 p;attribute vec2 u;uniform mat4 m;varying vec2 v;varyin
 const FS='precision mediump float;uniform sampler2D t;uniform vec4 c;uniform vec3 r;uniform float lit;varying vec2 v;varying vec3 w;void main(){vec4 x=texture2D(t,v);if(x.a*c.a<.015)discard;vec3 d=r-abs(vec3(w.x,w.y-r.y,w.z));float a=(1.-.3*exp(-max(d.x,0.)/.45))*(1.-.3*exp(-max(d.z,0.)/.45))*(1.-.26*exp(-max(d.y,0.)/.5));float s=mix(1.,a*1.46,lit);gl_FragColor=vec4(x.rgb*c.rgb*min(s,1.12)*c.a,x.a*c.a);}';
 function openGallery(k,slug){
   if(!floorOpen(k))k=0;
-  if(V&&V.k===k){if(slug)goPic(V.slots.findIndex(s=>s.l.slug===slug));return;}
+  if(V&&V.k===k){if(slug)goPic(V.slots.findIndex(s=>s.l.slug===slug),true);return;}
   const el=$('#gal');const fresh=!V;
   if(fresh){
     el.hidden=false;document.body.classList.add('playing');$('#home').inert=true;
@@ -1007,8 +1121,8 @@ function openGallery(k,slug){
   buildRoom(k);
   const c=V.cam;Object.assign(c,{x:0,z:V.D/2-.75,yaw:0,pitch:-.03});V.go=null;V.at=-1;caption();
   const f=$('#fade');f.classList.remove('out');void f.offsetWidth;f.classList.add('out');
-  if(slug)setTimeout(()=>{if(V&&V.k===k)goPic(V.slots.findIndex(s=>s.l.slug===slug));},fresh?500:200);
-  if(fresh){V.last=performance.now();V.raf=requestAnimationFrame(walkFrame);if(!S.seen.gal){S.seen.gal=1;saveS();talk([['thimble',"Welcome to the gallery. Drag to look about, tap the floor to walk, and tap a picture to go right up to it."],['thimble',"The doors behind you lead to the other floors. And if you fancy moving the furniture, press Decorate."]]);}}
+  if(slug)setTimeout(()=>{if(V&&V.k===k)goPic(V.slots.findIndex(s=>s.l.slug===slug),true);},fresh?500:200);
+  if(fresh){V.last=performance.now();V.raf=requestAnimationFrame(walkFrame);if(!S.seen.gal){S.seen.gal=1;saveS();talk([['thimble',"Welcome to the gallery. Drag to look about, tap the floor to walk, and tap a picture to go up to it and read its story."],['thimble',"The doors behind you lead to the other floors. And if you fancy moving the furniture, press Decorate."]]);}}
 }
 function closeGallery(){if(!V)return;cancelAnimationFrame(V.raf);V.ro.disconnect();const x=V.gl.getExtension('WEBGL_lose_context');x&&x.loseContext();V=null;const e=$('#gal');e.hidden=true;e.innerHTML='';document.body.classList.remove('playing');$('#home').inert=false;}
 function glSetup(){
@@ -1100,19 +1214,19 @@ function floorAt(px,py){const d=ray(px,py);if(d[1]>-.02)return null;const t=-V.c
 function thingAt(px,py){const d=ray(px,py);let best=null,bt=99;for(const o of V.things){const x=item(o.id);if(x.k==='bunt')continue;let t=rayQuad(d,x.k==='rug'?flat(o.x,o.z,o.w,o.w,.01):face(o.x,o.z,Math.max(.4,o.w),o.h,x.k==='hang'?V.H-o.h:0));if(x.k==='rug'&&t)t+=50;if(t&&t<bt){bt=t;best=o;}}return best&&{o:best,t:bt};}
 function tapRoom(px,py){
   const d=ray(px,py);let best=null,bt=99;const see=(t,f)=>{if(t&&t<bt){bt=t;best=f;}};
-  V.slots.forEach((s,i)=>see(rayQuad(d,onWall(s.w,s.u,s.y,s.ww+.2,s.h+.2,.07)),()=>{if(V.at===i&&s.done)showPic(s.l);else goPic(i);}));
+  V.slots.forEach((s,i)=>see(rayQuad(d,onWall(s.w,s.u,s.y,s.ww+.2,s.h+.2,.07)),()=>{if(V.at===i&&s.done)showPic(s.l);else goPic(i,true);}));
   V.doors.forEach(o=>see(rayQuad(d,onWall('front',o.u,1.2,1.15,2.4,.03)),()=>walkTo(-o.u,V.D/2-1.5,Math.PI,0,o.go)));
   see(rayQuad(d,face(V.guest.x,V.guest.z,V.guest.h*.85,V.guest.h,0)),()=>{const R=ROOMS[V.k];V.said=(V.said||0)+1;talk([[R.who,R.hi[V.said%R.hi.length]]]);});
   if(best)return best();const f=floorAt(px,py);if(f){leavePic();walkTo(clamp(f[0],-V.W/2+.6,V.W/2-.6),clamp(f[1],-V.D/2+.6,V.D/2-.6),V.cam.yaw,V.cam.pitch*.4);}
 }
 function walkTo(x,z,yaw,pitch,done){const c=V.cam;let dy=(yaw-c.yaw)%(2*Math.PI);if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI;V.spin=0;V.go={t0:performance.now(),ms:clamp(420+hyp(x-c.x,z-c.z)*190+Math.abs(dy)*160,450,1400),a:{...c},b:{x,z,yaw:c.yaw+dy,pitch},done};}
-function goPic(i){const s=V.slots[i];if(!s)return;const {a,t}=lens(),need=Math.max(s.h/2/t*1.42,s.ww/2/(t*a)*1.12)+.07,w=WALLS[s.w],room=(s.w==='back'?V.D:V.W)-.5,d=clamp(need,.9,room),p=w.o(s.u,0,d);V.at=i;caption();
-  walkTo(clamp(p[0],-V.W/2+.45,V.W/2-.45),clamp(p[2],-V.D/2+.45,V.D/2-.45),w.yaw,Math.atan2(s.y-V.cam.y,d)-.1*t/.6);
+function goPic(i,read){const s=V.slots[i];if(!s)return;const {a,t}=lens(),need=Math.max(s.h/2/t*1.42,s.ww/2/(t*a)*1.12)+.07,w=WALLS[s.w],room=(s.w==='back'?V.D:V.W)-.5,d=clamp(need,.9,room),p=w.o(s.u,0,d);V.at=i;caption();
+  walkTo(clamp(p[0],-V.W/2+.45,V.W/2-.45),clamp(p[2],-V.D/2+.45,V.D/2-.45),w.yaw,Math.atan2(s.y-V.cam.y,d)-.1*t/.6,read&&s.done?()=>{if(V&&V.at===i&&!$('dialog[open]'))showPic(s.l);}:undefined);
   if(s.done&&!s.hi){s.hi=true;const k=V.k;loadImg(`art/${s.l.slug}.webp`).then(m=>{if(m&&V&&V.k===k){s.img=m;frameTex(s);}});}}
 function stepPic(d){const n=V.slots.length;goPic(V.at<0?(d>0?0:n-1):(V.at+d+n)%n);}
 function leavePic(){if(V.at>=0){V.at=-1;caption();}}
 function caption(){const c=$('#cap'),s=V.slots[V.at];if(!s||!$('#deco').hidden){c.hidden=true;return;}const l=s.l;c.hidden=false;
-  c.innerHTML=s.done?`<b>${l.title}</b><span>${l.artist}, ${l.year}</span><p>${l.note}</p><div class="row"><button class="btn" data-x="look">Look closely</button></div>`:`<b>Still in bits</b><p>${isOpen(l)?`${l.title}, ${fmt(l.n)} pieces.`:'This one hasn\'t turned up yet.'}</p>${isOpen(l)?'<div class="row"><button class="btn" data-x="mend">Put it together</button></div>':''}`;
+  c.innerHTML=s.done?`<b>${l.title}</b><span>${l.artist}, ${l.year}</span><p>${l.note}</p><div class="row"><button class="btn" data-x="look">${I('book')}Read its story</button></div>`:`<b>Still in bits</b><p>${isOpen(l)?`${l.title}, ${fmt(l.n)} pieces.`:'This one hasn\'t turned up yet.'}</p>${isOpen(l)?'<div class="row"><button class="btn" data-x="mend">Put it together</button></div>':''}`;
   c.onclick=e=>{const x=e.target.dataset.x;if(x==='look')showPic(l);if(x==='mend')location.hash='#/'+l.slug;};}
 let tipGT;function tipG(s){let e=$('#gtip');if(!e){e=document.createElement('div');e.id='gtip';e.setAttribute('role','status');$('#gal').append(e);}e.textContent=s;e.classList.add('on');clearTimeout(tipGT);tipGT=setTimeout(()=>e.classList.remove('on'),2800);}
 function wireGallery(){
@@ -1334,7 +1448,7 @@ async function checkUpdate(boot){
     if(updShown||T)return;updShown=true;const b=document.createElement('button');b.className='btn';b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=go;document.body.append(b);}catch(e){}
 }
 setTimeout(()=>checkUpdate(true),400);
-window.__mp={LEVELS,CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits,get V(){return V;},drawRoom,goPic,decorate,floorOpen,keep,get K(){return K;},get CO(){return CO;},NET,sum,lock,place};
+window.__mp={LEVELS,CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits,get V(){return V;},drawRoom,goPic,decorate,floorOpen,keep,get K(){return K;},get CO(){return CO;},NET,sum,lock,place,showPic};
 if(CO)setTimeout(wakeNet,300);
 route();
 })();
