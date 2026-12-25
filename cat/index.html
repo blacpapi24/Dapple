@@ -63,7 +63,13 @@ p{margin:0}
 .hudb{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;touch-action:none;display:grid;place-items:center;border-radius:10px;background:rgba(35,27,51,.6);border:1px solid var(--line2);color:var(--text)}
 .hudb svg{width:52%;height:52%;pointer-events:none}
 #pause{right:calc(116px + var(--r));top:calc(12px + var(--t));width:44px;height:44px;border-radius:4px}
+#swap{right:calc(168px + var(--r));top:calc(12px + var(--t));width:44px;height:44px;border-radius:4px}
 #hud .act{border-radius:14px}
+.act span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 14px/1 var(--display);white-space:nowrap;text-shadow:0 1px 0 #1A1028,1px 0 0 #1A1028,-1px 0 0 #1A1028}
+#bA span{bottom:6px;font-size:16px}
+.act svg{margin-bottom:9px}
+.act.none{opacity:.5}
+.act.live{background:rgba(255,208,79,.32)}
 .act{overflow:hidden}
 .act.dn{background:rgba(255,162,76,.75)}
 .act i{position:absolute;inset:0;background:rgba(20,12,32,.66);transform-origin:50% 100%;transform:scaleY(var(--v,0));pointer-events:none}
@@ -122,6 +128,25 @@ p{margin:0}
 .build{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:1px solid var(--line2);border-left:3px solid var(--k,var(--line2));border-radius:3px;padding:3px 8px;font-size:13px}
 .chip.no{opacity:.45}
+/* loadout */
+.lo{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,2fr);gap:14px;align-items:start}
+.lo canvas{width:100%;height:clamp(110px,38vh,220px);border-radius:4px;image-rendering:pixelated;position:sticky;top:0}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.slot,.opt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line2);border-radius:4px;background:rgba(255,244,232,.04)}
+.slot{min-height:48px;padding:6px 8px;font:400 19px/1.05 var(--display)}
+.slot small{display:block;font:500 12px var(--body);color:var(--soft)}
+.slot.on{border-color:var(--marm);background:rgba(255,162,76,.16)}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opt{border-left:3px solid var(--k);padding:7px 10px;font-size:13px;line-height:1.3;color:#EADFEF}
+.opt b{display:flex;gap:7px;align-items:baseline;font:400 20px/1.1 var(--display);color:var(--text)}
+.opt b small{color:var(--soft)}
+.opt i{margin-left:auto;font:600 12px var(--body);color:var(--marm)}
+.opt.on{background:rgba(255,162,76,.12)}
+:is(.slot,.opt):focus-visible{outline:2px solid var(--marm);outline-offset:2px}
+.new{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.new figure{margin:0;font-size:12.5px;color:var(--soft)}
+.new b{display:block;color:var(--r3);font:400 20px/1.1 var(--display)}
+#end .new canvas{height:84px}
 .chip small{color:var(--soft)}
 .stat{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:14px;color:var(--soft);justify-content:start}
 .stat b{color:var(--text);font-variant-numeric:tabular-nums}
@@ -151,10 +176,11 @@ h4{margin:14px 0 0;font-size:14px;font-weight:600;color:var(--soft)}
     <canvas id="map" width="192" height="148"></canvas>
     <div id="mutb" aria-label="Mutagen"><i class="gem"></i><span id="mut">0</span></div>
     <button class="hudb" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
-    <button class="hudb act" id="bU" aria-label="Special" hidden><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.2.7-4.6 4.2 1.3 6.2L12 16.7 6.5 19.9l1.3-6.2L3.2 9.5l6.2-.7z"/></svg></button>
-    <button class="hudb act" id="bD" aria-label="Dodge"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c1-8 7-12 14-9M13 4.5l5.5 4.5-5 5M3 12h3M5 8h2"/></svg></button>
-    <button class="hudb act" id="bB" aria-label="Second attack" hidden><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4c-1 6-1 10 1 16M12 3c-1 7-1 11 1 18M18 4c-1 6-1 10 1 16"/></svg></button>
-    <button class="hudb act" id="bA" aria-label="Attack"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5.5" ry="4.5"/><ellipse cx="5" cy="10.5" rx="2" ry="2.700"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.800"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.800"/><ellipse cx="19" cy="10.5" rx="2" ry="2.700"/></svg></button>
+    <button class="hudb" id="swap" aria-label="Loadout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></button>
+    <button class="hudb act" id="bU" aria-label="Buff"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.2.7-4.6 4.2 1.3 6.2L12 16.7 6.5 19.9l1.3-6.2L3.2 9.5l6.2-.7z"/></svg><span></span></button>
+    <button class="hudb act" id="bD" aria-label="Dash"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c1-8 7-12 14-9M13 4.5l5.5 4.5-5 5M3 12h3M5 8h2"/></svg><span></span></button>
+    <button class="hudb act" id="bB" aria-label="Second attack"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4c-1 6-1 10 1 16M12 3c-1 7-1 11 1 18M18 4c-1 6-1 10 1 16"/></svg><span></span></button>
+    <button class="hudb act" id="bA" aria-label="Attack"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5.5" ry="4.5"/><ellipse cx="5" cy="10.5" rx="2" ry="2.700"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.800"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.800"/><ellipse cx="19" cy="10.5" rx="2" ry="2.700"/></svg><span></span></button>
     <div id="stick" hidden><i></i></div>
     <div id="toast" style="opacity:0" aria-live="polite"></div>
     <div id="banner" style="opacity:0"></div>
@@ -217,17 +243,20 @@ function paint(M,yaw,K){const cy=Math.cos(yaw),sy=Math.sin(yaw),pr=[];let x0=1e9
   if(M.after)M.after(S);g.putImageData(im,0,0);return{c:cv,ax:-x0,ay:-y0,w,h};}
 
 /* ---------- animals ---------- */
-const LOOK={c:'#7F9BF0',c2:'#D3DEFF',c3:'',w:1,h:1,legs:2,leg:4,head:0,hr:1,neck:0,ears:'',ear:1,tail:'',tails:1,snout:'',eyes:2,eye:1,slit:0,whisk:0,fang:0,horn:0,antler:0,shell:0,quill:0,fur:0,mane:0,wing:0,stripe:0,scale:0,spot:0,claw:0,bean:0,glow:0,crown:0,heads:1,fin:0,brain:0,cute:0,tuft:0,web:0,stink:0,loaf:0,gill:0,hump:0,mask:0,sock:0,wool:0,bird:0,snail:0,star:0,flip:0};
+const LOOK={c:'#7F9BF0',c2:'#D3DEFF',c3:'',w:1,h:1,legs:2,leg:4,head:0,hr:1,neck:0,ears:'',ear:1,tail:'',tails:1,snout:'',eyes:2,eye:1,slit:0,whisk:0,fang:0,horn:0,antler:0,shell:0,quill:0,fur:0,mane:0,wing:0,stripe:0,scale:0,spot:0,claw:0,bean:0,glow:0,crown:0,heads:1,fin:0,brain:0,cute:0,tuft:0,web:0,stink:0,loaf:0,gill:0,hump:0,mask:0,sock:0,wool:0,bird:0,snail:0,star:0,flip:0,rhino:0,trunk:0,tusk:0,ridge:0,skunk:0,dome:0,ruff:0,scowl:0,shc:'',ring:0,palm:0,tl:1,arc:0,fly:0,haunch:0,plate:0,blaze:0,gold:0,grin:0,bulge:0,lt:1};
+/* parts that can't share a place: a shell leaves no room for quills, a beak has no teeth or whiskers, antlers push out horns */
+function tidy(L){L={...L};if(L.shell||L.snail){L.quill=L.hump=L.fin=L.wool=L.ridge=0;}if(L.fin)L.ridge=0;if(L.quill)L.ridge=0;if(L.snout==='beak'){L.fang=L.whisk=L.tusk=0;}if(L.antler)L.horn=0;if(L.horn)L.crown=0;if(L.tail==='fish')L.tails=1;if(L.wool)L.fur=0;if(L.shell||L.quill)L.plate=0;if(L.heads>1)L.eyes=2;if(L.trunk){L.snout='';L.whisk=L.fang=L.grin=0;}return L;}
 const lookOf=v=>Object.assign({},LOOK,v);
 const POSES={idle:0,idle2:1,w0:2,w1:3,w2:4,w3:5,w4:6,w5:7,bite:8,shut:9,ko:10,mad:11};
-function model(L,pose,look=0){/* look: how far the head turns to show its face */const p=[],m=[{c:L.c,f:L.wool?0:Math.min(.24,.08+L.fur*.05)},{c:L.c2,f:.08},{c:L.c3||shade(L.c,-.34),f:.08},{c:'#FF93A8'},{c:'#FFF1D6',s:1},{c:'#8A5A3A'},{c:'#FFCB45',s:1},{c:'#F58FB0',s:1},{c:L.shell>5?'#D9803A':'#8E6A48',s:1},{c:'#3A2A4A'},{c:'#FFFFFF'},{c:'#B85F2C',f:.3},{c:'#FFB02E',s:1}];
+function model(L,pose,look=0){/* look: how far the head turns to show its face */L=tidy(L);const p=[],m=[{c:L.c,f:L.wool?0:Math.min(.24,.08+L.fur*.05)},{c:L.c2,f:.08},{c:L.glow?'#FFE98A':L.gold?'#E3B23C':L.c3||shade(L.c,-.34),f:.08,s:L.glow||L.gold?1:0},{c:'#FF93A8'},{c:'#FFF1D6',s:1},{c:'#8A5A3A'},{c:'#FFCB45',s:1},{c:'#F58FB0',s:1},{c:L.shc||(L.shell>5?'#D9803A':'#8E6A48'),s:1},{c:'#3A2A4A'},{c:'#FFFFFF'},{c:'#'+rgbOf(L.c).map((v,i)=>Math.round(v*.28+[176,84,40][i]*.66).toString(16).padStart(2,'0')).join(''),f:.3},{c:'#FFB02E',s:1}];
   const [BASE,BELLY,DARK,PINK,BONE,BROWN,GOLD,BRAIN,SHELL,INK,WHITE,MANE,BEAK]=m.map((_,i)=>i);
   const wk=pose>=2&&pose<=7?(pose-2)/6*TAU:null,bite=pose===8,br=pose===1?.35:0,shut=pose===9;
   const lw=L.leg,blob=L.head<.2&&!L.bird,nl=L.legs,hN=clamp(.62+L.head*.4,.6,1.02);
   const rb=(blob?11:8.1)*L.h*(shut?.9:1),lb=(blob?12.5:12)*L.w,zc=(shut?1:lw)+rb*(blob?.86:.84)+br-(wk===null?0:Math.abs(Math.sin(wk))*.5);
   const patch=(x,y,z)=>Math.sin(x*.42+1.3)+Math.sin(y*.5+z*.37+2)+Math.sin((x-z)*.3);
-  const body=(x,y,z,u0,u1,u2,mm)=>{if(L.spot===2){const q=patch(x,y,z);if(q>.7)return INK;if(q<-.75)return BELLY;}
+  const body=(x,y,z,u0,u1,u2,mm)=>{if(L.plate&&u2>-.05&&mm===BASE)return Math.abs(((x/3.1)%1+1)%1-.5)>.36?BROWN:SHELL;if(L.skunk&&z>zc+rb*.3&&Math.abs(y)<rb*.42&&(L.skunk<2||Math.abs(y)>rb*.13))return WHITE;if(L.spot===2){const q=patch(x,y,z);if(q>.7)return INK;if(q<-.75)return BELLY;}
     if(u2<(L.bird?.05:-.5)&&!L.fur||u2<-.72)return BELLY;if(L.stripe&&z>zc-rb*.35){const s=Math.sin(x*(.62)+Math.sin(z*.5)*.5-Math.abs(y)*.16);if(s>.86-L.stripe*.16)return DARK;}
+    if(L.spot===3&&u2>-.6){const a=Math.round(x/4.6),X=x/4.6-a,b=Math.round(z/4.6+(a&1)*.5),Z=z/4.6+(a&1)*.5-b;return Math.abs(X)<.36&&Math.abs(Z)<.36?DARK:mm;}
     if(L.spot===1&&u2>-.1){const a=Math.round(x/4.4),b=Math.round((y+z*.6)/4.4),ox=(hsh(a,b,3)-.5)*1.8,oy=(hsh(a,b,4)-.5)*1.8;if(hsh(a,b,5)>.35&&Math.hypot(x-a*4.4-ox,y+z*.6-b*4.4-oy)<1.55)return DARK;}
     if(L.scale&&((Math.round(x*.55+100)+Math.round((z+Math.abs(y))*.55+100))%3===0)&&u2>-.3)return DARK;return mm;};
   const B={pat:body,rag:L.fur?3+L.fur*2.5:0};
@@ -236,34 +265,44 @@ function model(L,pose,look=0){/* look: how far the head turns to show its face *
   else if(L.bird){p.push(lump(0,0,zc+1,lb*.72,rb*.92,rb*1.05,BASE,{...B,p:.25}));p.push(lump(lb*.2,0,zc,lb*.6,rb*.84,rb*.9,BELLY,{pat:(x,y,z,u)=>u>.12?BELLY:BASE}));p.push(lump(-lb*.72,0,zc+1.4,5,3.4,1.6,DARK,{p:-.35}));}
   else{p.push(lump(-lb*.52,0,zc+.2,rb*1.06,rb*.94,rb*1.02,BASE,B),lump(0,0,zc-.2,lb*.78,rb*.9,rb*.92,BASE,B),lump(lb*.46,0,zc+.5,rb*1.04,rb*.92,rb*1.04,BASE,B));}
   if(L.wool){for(let i=0;i<30;i++){const a=i*2.4,h=1-(i/29)*1.35,r=Math.sqrt(Math.max(0,1-h*h));p.push(lump(Math.cos(a)*r*lb*1.02,Math.sin(a)*r*rb*1.02,zc+h*rb*1.02,3.7,3.5,3.4,BASE,{t:(hsh(i,2)-.5)*.1}));}}
-  if(L.hump)for(const x of L.hump>1?[-.5,.35]:[-.05])p.push(lump(x*lb,0,zc+rb*.9,rb*.62,rb*.5,rb*.75,DARK,{pat:(X,Y,Z)=>Z>zc+rb*1.15?DARK:BASE}));
+  if(L.hump)for(const x of L.hump>1?[-.55,.3]:[-.08])p.push(lump(x*lb,0,zc+rb*.8,rb*.66,rb*.55,rb*.8,BASE));
   /* legs */
-  if(!L.loaf&&!L.snail&&nl&&!shut){const pairs=Math.ceil(nl/2);for(let i=0;i<pairs;i++)for(const s of[-1,1]){const u=pairs===1?(L.bird||blob?.02:0):(i/(pairs-1)-.5)*1.24,x=u*lb,yy=s*(blob?5:rb*.52),ph=wk===null?0:wk+(s>0?0:Math.PI)+(pairs>1?i*(pairs>2?1.3:Math.PI):0),sw=wk===null?0:Math.sin(ph)*(2.2+lw*.22),up=wk===null?0:Math.max(0,Math.cos(ph))*(1.6+lw*.12),lg=L.bird?1.3:2.75+Math.min(1.1,rb*.05),lm=L.bird?BEAK:L.sock?BASE:BASE;
-      const top=lw+rb*.18;chain(p,L.bird?3:4,[x,yy,top],[x+sw,yy,1.9+up],lg*1.12,lg*.86,t=>L.sock&&t>.6?DARK:lm);
-      p.push(lump(x+sw+(L.bird?1.7:1.1),yy,1.4+up,(L.web?4.6:L.bird?3:3.3)*(blob?.95:1),L.web?3.8:2.6,1.55,L.bird?BEAK:L.sock?DARK:L.bean?WHITE:lm));
+  if(!L.loaf&&!L.snail&&nl&&!shut){const pairs=Math.ceil(nl/2);for(let i=0;i<pairs;i++)for(const s of[-1,1]){const u=pairs===1?(L.bird||blob?.02:0):(i/(pairs-1)-.5)*1.24,x=u*lb,yy=s*(blob?5:rb*.52),ph=wk===null?0:wk+(s>0?0:Math.PI)+(pairs>1?i*(pairs>2?1.3:Math.PI):0),sw=wk===null?0:Math.sin(ph)*(2.2+lw*.22),up=wk===null?0:Math.max(0,Math.cos(ph))*(1.6+lw*.12),lg=L.bird?1.3:(2.75+Math.min(1.1,rb*.05))*L.lt,lm=L.bird?BEAK:L.sock?BASE:BASE;
+      const top=lw+rb*.18;chain(p,Math.max(L.bird?3:4,Math.ceil(lw/1.5)),[x,yy,top],[x+sw,yy,1.9+up],lg*1.12,lg*.86,t=>L.sock&&t>.6?DARK:lm);
+      p.push(lump(x+sw+(L.bird?1.7:1.1),yy,1.4+up,(L.web?4.6:L.bird?3:3.3*(L.lt<1?.86:1))*(blob?.95:1),L.web?3.8:2.6,1.55,L.bird?BEAK:L.sock?DARK:L.bean?WHITE:lm));
       if(L.claw)for(const c of[-1.5,0,1.5])p.push(lump(x+sw+3.7+L.claw*.35,yy+c,1+up,1.5+L.claw*.3,.65,.7,BONE,{p:-.3}));}}
+  if(L.haunch&&!blob&&!L.bird&&!L.loaf)for(const s of[-1,1])p.push(lump(-lb*.6,s*rb*.52,zc-rb*.28,rb*.74,rb*.5,rb*.78,BASE,{pat:body}));
   /* tails */
   const ts=L.loaf?0:L.tails;for(let i=0;i<(L.tail?ts:0);i++){const f=(i-(ts-1)/2)*.42,bx=-lb*.52-(blob?lb*.42:rb*.78),z0=zc+rb*.25,wag=wk===null?(pose===1?.9:0):Math.sin(wk)*1.6;
-    if(L.tail==='long'||L.tail==='rat'||L.tail==='fluff'){const fl=L.tail==='fluff',r=fl?3.6:L.tail==='rat'?1:1.9,n=fl?16:20,len=fl?15:14;for(let k=0;k<n;k++){const t=k/(n-1),a=t*1.75,x=bx-Math.sin(a)*len*.62,z=z0+(1-Math.cos(a))*len*.86+t*2,y=Math.sin(f)*t*16+wag*t*t*2.2+(fl?Math.sin(k*2.4)*.5:0),rr=r*(fl?.6+Math.sin(t*Math.PI*.9+.25)*.72:1.05-t*.15);
-        p.push(lump(x,y,z,rr,rr,rr,L.tail==='rat'?PINK:t>.76&&(fl||L.stripe||L.sock)?(fl?BELLY:DARK):L.stripe&&k%5>2?DARK:BASE,fl?{t:(hsh(k,3)-.5)*.12}:0));}}
+    if(L.tail==='long'||L.tail==='rat'||L.tail==='fluff'){const fl=L.tail==='fluff',r=fl?3.6:L.tail==='rat'?1:1.9,n=fl?16:20,len=(fl?15:14)*L.tl;for(let k=0;k<n;k++){const t=k/(n-1),a=t*1.75,x=bx-Math.sin(a)*len*.62,z=z0+(1-Math.cos(a))*len*.86+t*2,y=Math.sin(f)*t*16+wag*t*t*2.2+(fl?Math.sin(k*2.4)*.5:0),rr=r*(fl?.6+Math.sin(t*Math.PI*.9+.25)*.72:1.05-t*.15);
+        p.push(lump(x,y,z,rr,rr,rr,L.tail==='rat'?PINK:t>.76&&(fl||L.stripe||L.sock)?(fl?BELLY:DARK):(L.stripe||L.ring)&&k%5>2?DARK:L.skunk&&fl?WHITE:BASE,fl?{t:(hsh(k,3)-.5)*.12}:0));}}
+    else if(L.tail==='hang'){chain(p,8,[bx+1.6,0,zc+rb*.3],[bx-3.2,wag*.9,zc-rb*.75-L.leg*.12],1.35,.95,BASE);p.push(lump(bx-3.4,wag,zc-rb*.95-L.leg*.12,1.6,1.6,2.4,DARK));}
     else if(L.tail==='nub'||L.tail==='stub')p.push(lump(bx-.3,0,z0+1.5,3.2,3,3,L.wool||L.tail==='stub'?BASE:WHITE));
     else if(L.tail==='fish'){chain(p,3,[bx+2,0,zc],[bx-5,0,zc+1],4.6,2.2,BASE);for(const s of[1,-1])p.push(lump(bx-9.5,0,zc+1+s*4.6,6.4,1.3,3.1,BELLY,{p:-s*.75}));}
     else if(L.tail==='croc')chain(p,9,[bx+3,0,zc-.5],[bx-20,wag*1.6,1.8],rb*.68,1.2,BASE,{pat:body});}
   if(L.shell){const h=rb*(1.02+Math.min(3,L.shell)*.07);p.push(lump(-lb*.1,0,zc+rb*.24,lb*(blob?1.02:.96),rb*1.17,h,SHELL,{pat:(x,y,z,a,b,c)=>{if(c<-.1)return -1;if(c<.04)return BONE;if(L.shell>5){const q=patch(x*1.5,y*1.4,z*1.4);return q>.5?INK:q<-.6?BONE:SHELL;}const X=x/5.2,Y=y/4.6+(Math.round(X)&1)*.5;return Math.abs(X-Math.round(X))>.39||Math.abs(Y-Math.round(Y))>.38?BROWN:SHELL;}}));}
   if(L.snail){const a0=p.length;for(let i=0;i<16;i++){const a=i*.62,r=9.4-i*.55;p.push(lump(-4-Math.cos(a)*r*.5,0,zc+7.5-Math.sin(a)*r*.5,Math.max(2,5.6-i*.26),4.6+i*.17,Math.max(2,5.6-i*.26),i%4<2?SHELL:BROWN));}}
-  if(L.quill){const rows=4,cols=3+L.quill;for(let r=0;r<rows;r++)for(let i=0;i<cols;i++){const a=(r/(rows-1)-.5)*2.1,x=lerp(.62,-1.02,(i+(r%2)*.5)/(cols-.5)),e=Math.sqrt(Math.max(.05,1-x*x*.8)),nx=-.55-.25*(1-x),ny=Math.sin(a),nz=Math.cos(a),l=6+L.quill*1.15,X=x*lb*(blob?.85:1),Y=ny*rb*.78*e,Z=zc+nz*rb*.8*e;chain(p,5,[X,Y,Z],[X+nx*l,Y+ny*l*.75,Z+nz*l],1.6,.85,t=>t>.5?BONE:DARK);}}
+  if(L.quill){const rows=6,cols=5+Math.min(3,L.quill),l=3.4+L.quill*.75;for(let q=0;q<rows;q++)for(let i=0;i<cols;i++){const a=(q/(rows-1)-.5)*2.3,x=lerp(.6,-.98,(i+(q%2)*.5)/(cols-.5)),e=Math.sqrt(Math.max(.08,1-x*x*.75)),ny=Math.sin(a),nz=Math.cos(a),X=x*lb*(blob?.8:1.05),Y=ny*rb*.86*e,Z=zc+nz*rb*.86*e;chain(p,4,[X,Y,Z],[X-l*.95,Y+ny*l*.42,Z+nz*l*.62],1.55,.6,t=>t>.7?BONE:DARK);}}
+  /* a ridge of bristles down the back */
+  if(L.ridge){const n=9;for(let i=0;i<n;i++){const t=i/(n-1),x=lerp(.72,-.95,t)*lb,h=(1.7+L.ridge*.7)*(1-t*.45);p.push(lump(x,0,zc+rb*(.98-Math.abs(t-.3)*.2)+h*.4,2,1.1,h,DARK,{p:.5}));}}
+  if(L.ruff&&!L.mane)for(let i=0;i<9;i++){const a=(i/8-.5)*2.5;p.push(lump(lb*.5+rb*.62-Math.abs(a)*1.2,Math.sin(a)*rb*.78,zc+rb*.35-Math.cos(a)*rb*.62,3.1,2.9,3.5,BELLY,{p:.3}));}
   if(L.fin)for(let i=0;i<5;i++)p.push(lump(lb*(.15-i*.13),0,zc+rb*(.95+Math.sin((i+1)*.55)*.34),2.8,.9,4.6-i*.5,BELLY,{p:-.35}));
   if(L.flip)for(const s of[-1,1])p.push(lump(lb*.05,s*rb*.98,zc+1.2-(wk===null?0:Math.abs(Math.sin(wk))*-1.5),2.6,1.2,rb*.72,BASE,{p:.25}));
-  if(L.wing){const sz=.75+L.wing*.17,fl=wk===null?.15:Math.sin(wk*1)*.6;for(const s of[-1,1])for(let i=0;i<5;i++){const l=(12.5-i*1.7)*sz,a=.5+i*.3;p.push(lump(lb*.12-Math.cos(a)*-1-i*1.7-l*.28,s*(rb*.86+l*.36),zc+rb*.52+l*(.34+fl*.3)-i*.7,l*.62,2.7*sz,1.15,i>2?BASE:i%2?BELLY:DARK,{q:-s*(2.25-i*.16)+Math.PI,p:(.38+fl*.5)}));}}
+  if(L.wing){const sz=.62+L.wing*.17,fl=wk===null?0:Math.sin(wk);for(const s of[-1,1]){const R=L.bird?[lb*.12,s*rb*.8,zc+rb*.35]:[lb*.2,s*rb*.62,zc+rb*.62];
+    /* a feather is a long flat lump from the shoulder; each one lies a little lower and shorter than the last */
+    for(let i=0;i<6;i++){const u=i/5;let d,l;if(L.fly){l=(15-u*5)*sz;d=[-.25-u*.75,s*(1-u*.35),.28+fl*.55-u*.15];}else if(L.bird){l=(11-u*3)*sz;d=[-1,s*.12,-.12-u*.42];}else{l=(15-u*6)*sz;d=[-1,s*(.42+fl*.1),.75-u*.85+fl*.12];}
+      const m0=Math.hypot(...d);d=d.map(v=>v/m0);const n=5;for(let k=0;k<n;k++){const t=(k+.6)/n,w=(1.05+Math.sin(t*2.7)*1.25)*sz*1.15;p.push(lump(R[0]+d[0]*l*t,R[1]+d[1]*l*t,R[2]+d[2]*l*t,w*1.25,w*.8,w,t>.75?DARK:i<2?BASE:i<4?BELLY:BASE));}}}}
   /* heads */
   const hr=(L.loaf?rb*.86:7.5*L.hr*hN),faces=[];const nH=L.heads;
   for(let k=0;k<nH;k++){const s=k===0?0:k===1?-1:1;let hx,hy,hz;
     if(blob){if(k&&nH>1){hx=lb*.35;hy=s*rb*.95;hz=zc+rb*.7;p.push(lump(hx,hy,hz,7,7,6.6,BASE,{pat:body}));faces.push([hx,hy,hz,7,s*.35]);continue;}faces.push([lb*.12,0,zc+rb*.02,rb*1.02,look*1.15,1]);continue;}
     hx=L.loaf?lb*.72:L.bird?lb*.3:lb*.52+rb*.42+(L.snail?1:0);hy=s*hr*1.32;hz=(L.loaf?rb*1.18:L.bird?zc+rb*.92+L.neck:zc+rb*.52+hr*.36+L.neck)-(k?0:0)+(k?hr*.35:0)-(bite?1.1:0)-(shut?hr*.5:0);if(bite)hx+=2.4;if(k)hx-=hr*.55;
-    if(!L.loaf)chain(p,L.neck>4?5:3,[L.bird?0:lb*.5,hy*.35,zc+rb*.3],[hx-hr*.3,hy,hz-hr*.25],Math.min(rb*.78,hr*.98),hr*.72,BASE,{pat:L.wool?0:body});
-    const yw0=s*.3+look,cw=Math.cos(yw0),sw=Math.sin(yw0),headPat=(x,y,z)=>{const X=x-hx,Y=y-hy,dx=X*cw+Y*sw,dy=Math.abs(Y*cw-X*sw),dz=z-hz;if(L.spot===2){if(Y*cw-X*sw>.6&&dz>-hr*.3)return INK;if(dz>hr*.35)return BELLY;}if(L.mask===1&&(dz<-hr*.12&&dx>0||dz<hr*.4&&dy>hr*.62&&dx>0))return BELLY;if(L.mask===2&&dy>hr*.22&&dy<hr*.72&&dx>hr*.3&&dz>-hr*.1&&dz<hr*.45)return INK;if(L.mask===3&&dx>hr*.12)return DARK;if(L.mask===4&&dx>0&&dz<hr*.45)return BELLY;
-      if(L.stripe&&dz>hr*.34&&(dy<hr*.13||dy>hr*.36&&dy<hr*.58)&&dx>-hr*.4)return DARK;if(L.stripe>1&&dy>hr*.8&&Math.abs(dz)<hr*.14)return DARK;return dz<-hr*.62?BELLY:BASE;};
-    if(L.mane&&!k)for(let i=0;i<15;i++){const a=i/15*TAU;for(const q of[0,1])p.push(lump(hx-hr*(.35+q*.35),hy+Math.sin(a)*hr*(1.02+q*.26),hz+Math.cos(a)*hr*(1.02+q*.26),3.7,3.5,3.7,q?MANE:BROWN));}
+    if(!L.loaf){const long=L.neck>6,n=L.neck>4?Math.ceil(L.neck/1.6)+3:3;chain(p,n,[L.bird?(long?lb*.42:0):lb*.5,hy*.35,zc+rb*.3],[hx-hr*.3,hy,hz-hr*.25],L.bird&&long?2.9:long?Math.min(rb*.62,hr*.8):Math.min(rb*.78,hr*.98),L.bird&&long?1.9:hr*(long?.52:.72),BASE,{pat:L.wool||L.plate?0:body,bend:L.bird&&long?2.6:0,bx:1});}
+    const yw0=s*.3+look,cw=Math.cos(yw0),sw=Math.sin(yw0),headPat=(x,y,z)=>{const X=x-hx,Y=y-hy,dx=X*cw+Y*sw,dy=Math.abs(Y*cw-X*sw),dz=z-hz;if(L.spot===2){if(Y*cw-X*sw>.6&&dz>-hr*.3)return INK;if(dz>hr*.35)return BELLY;}if(L.mask===1&&(dz<-hr*.12&&dx>0||dz<hr*.4&&dy>hr*.62&&dx>0))return BELLY;if(L.mask===2&&dx>hr*.1&&dz>-hr*.12&&dz<hr*.42&&dy>hr*.1)return DARK;if(L.mask===2&&dx>hr*.1&&(dz>=hr*.42&&dz<hr*.68||dz<=-hr*.12))return BELLY;if(L.mask===3&&dx>hr*.12)return DARK;if(L.mask===4&&dx>0&&dz<hr*.45)return BELLY;
+      if(L.mask===5)return dy<hr*.2?BELLY:dy<hr*.6&&dz>-hr*.45?DARK:BELLY;if(L.mask===6&&dx>-hr*.1&&dy>hr*.55&&dz<hr*.35)return DARK;if(L.mask===7)return DARK;
+      if(L.blaze&&dy<hr*.2&&dz>hr*.05&&dx>-hr*.2)return BELLY;if(L.stripe&&dz>hr*.34&&(dy<hr*.13||dy>hr*.36&&dy<hr*.58)&&dx>-hr*.4)return DARK;if(L.stripe>1&&dy>hr*.8&&Math.abs(dz)<hr*.14)return DARK;return dz<-hr*.62?BELLY:BASE;};
+    /* a mane grows from the cheeks back over the neck and down the chest */
+    if(L.mane&&!k)for(let q=0;q<4;q++){const n=13+q*2;for(let i=0;i<n;i++){const a=(i+(q&1)*.5)/n*TAU,R=hr*[.93,1.16,1.26,1.12][q]*(Math.cos(a)<0?1.12:1),j=(hsh(i,q)-.5)*1.4;p.push(lump(hx-hr*(.12+q*.34),hy+Math.sin(a)*R+j*.4,hz+Math.cos(a)*R-hr*.1+j,3.2,3,3.3,MANE,{t:(hsh(i,q,2)-.5)*.14}));}}
     p.push(lump(hx,hy,hz,hr*.98,hr*1.03,hr*.93,BASE,{pat:headPat,rag:L.fur>3?8:0}));
     faces.push([hx,hy,hz,hr,s*.3+look,0]);}
   const slots=[];
@@ -273,11 +312,17 @@ function model(L,pose,look=0){/* look: how far the head turns to show its face *
       else if(L.ears==='long'){const n=7;for(let i=0;i<n;i++){const t=i/(n-1),q=F(-er*.15-t*2.2,s*er*(.34+t*.16),er*.78+t*er*1.5*E);p.push(lump(q[0],q[1],q[2],1.3,er*(.24+Math.sin(t*2.6+.3)*.1),1.9,BASE,{pat:(x,y,z,a,b)=>a>.2&&Math.abs(b)<.6?PINK:BASE}));}}
       else if(L.ears==='round'){const q=F(-er*.1,s*er*.82,er*(onBody?1.02:.7));p.push(lump(q[0],q[1],q[2],1.5,er*.36*E,er*.38*E,BASE,{pat:(x,y,z,a,b,c)=>a>.2&&b*b+c*c<.45?PINK:BASE}));}
       else if(L.ears==='flop'){const q=F(-er*.12,s*er*1.12,er*.16);p.push(lump(q[0],q[1],q[2],2.1,er*.52,1.5,DARK,{q:yw,p:0}));}
+      else if(L.ears==='fan'){const q=F(-er*.35,s*er*1.25,er*.05);p.push(lump(q[0],q[1],q[2],1.6,er*.62*E,er*.8*E,BASE,{q:yw+s*.5,t:-.07}));}
       else if(L.ears==='point'){const h=er*.85;for(let i=0;i<5;i++){const t=i/4,q=F(-er*.1,s*er*(.55+t*.12),er*.66+h*t);p.push(lump(q[0],q[1],q[2],1.1,er*.36*(1-t*.8),1.6,t>.7?DARK:BASE,{pat:(x,y,z,a,b)=>a>.3&&Math.abs(b)<.55&&t<.7?DARK:t>.7?DARK:BASE}));}}
-      if(L.antler){const a=F(-er*.1,s*er*.4,er*.8),b=F(-er*.5,s*er*1.35,er*2),c=F(er*.2,s*er*1.5,er*1.7),d=F(-er*.7,s*er*.95,er*2.45);chain(p,6,a,b,1.25,.8,BONE);chain(p,4,[lerp(a[0],b[0],.55),lerp(a[1],b[1],.55),lerp(a[2],b[2],.55)],c,.95,.6,BONE);chain(p,4,b,d,.85,.55,BONE);}}
-    if(L.horn&&!k){const n=Math.min(3,L.horn);for(let i=0;i<n;i++){const sd=n===1?0:(i/(n-1)-.5)*er*1.05,l=5+L.horn*1.5,a=F(er*.32,sd,er*(onBody?.98:.78)),b=F(er*.62+l*.25,sd*1.25,er*.8+l);chain(p,6,a,b,2,.55,BONE,{bend:-1.4,bx:1});}}
-    if(L.horn<0)for(const s of[-1,1]){const pts=[[-.1,.5,.85],[-.7,.72,1.15],[-1.2,.95,.8],[-1,1.12,.2],[-.45,1.2,-.05]];for(let i=0;i<pts.length-1;i++)chain(p,3,F(pts[i][0]*er,s*pts[i][1]*er,pts[i][2]*er),F(pts[i+1][0]*er,s*pts[i+1][1]*er,pts[i+1][2]*er),2.2-i*.35,2-i*.38,i%2?BROWN:BONE);}
-    if(L.brain&&!k)for(let i=0;i<9;i++){const a=i*2.4,q=F(-er*.2+Math.cos(a)*er*.36,Math.sin(a)*er*.46,er*(onBody?1.02:.86)+(i%3)*.8);p.push(lump(q[0],q[1],q[2],2.1+L.brain*.32,2+L.brain*.3,1.9+L.brain*.3,BRAIN));}
+      if(L.palm){const a=F(-er*.1,s*er*.45,er*.8),b=F(-er*.15,s*er*1.35,er*1.1);chain(p,5,a,b,1.5,1.3,BONE);const P=L.palm;for(let i=0;i<5;i++){const u=i/4,q=F(er*(.35-u*1.25*P),s*er*(1.35+Math.sin(u*2.6)*.22),er*(1.35+Math.sin(u*2.6)*.2)),e=F(er*(.5-u*1.5*P),s*er*(1.55+Math.sin(u*2.6)*.3),er*(1.85+Math.sin(u*2.6)*.35));p.push(lump(q[0],q[1],q[2],2.2,1.9,2.1,BONE));chain(p,3,q,e,1.3,.7,BONE);}}
+      else if(L.antler&&!k){const A=.55+L.antler*.45,a=F(-er*.1,s*er*.4,er*.8),b=F(-er*.5*A,s*er*(.4+.95*A),er*(.8+1.2*A)),c=F(er*.2*A,s*er*(.4+1.1*A),er*(.8+.9*A)),d=F(-er*.7*A,s*er*(.4+.55*A),er*(.8+1.65*A));chain(p,11,a,b,1.3,.9,BONE);chain(p,8,[lerp(a[0],b[0],.55),lerp(a[1],b[1],.55),lerp(a[2],b[2],.55)],c,1,.7,BONE);chain(p,8,b,d,.95,.65,BONE);}}
+    if(L.horn>0&&!k){const l=er*(.38+Math.min(4,L.horn)*.24),w=1.25+L.horn*.32;for(const s of[-1,1]){const a=F(er*.12,s*er*.4,er*(onBody?1:.78)),b=F(-er*.05,s*(er*.52+l*.35),er*(onBody?1:.8)+l);chain(p,6,a,b,w,.55,BONE,{bend:l*.22,bx:.4,by:s*.8});}}
+    if(L.rhino&&!k){const l=er*(.35+L.rhino*.16),a=F(r*1.5,0,-r*.1),b=F(r*1.9,0,r*.0+l),c=F(r*1.12,0,r*.12),d=F(r*1.22,0,r*.14+l*.42);chain(p,6,a,b,1.8,.55,BONE,{bend:.8,bx:1});chain(p,4,c,d,1.3,.55,BONE);}
+    if(L.trunk&&!k){const pts=[[.75,-.2],[1.2,-.45],[1.42,-1],[1.42,-1.6],[1.6,-2.05]];for(let i=0;i<4;i++)chain(p,4,F(pts[i][0]*r,0,pts[i][1]*r),F(pts[i+1][0]*r,0,pts[i+1][1]*r),r*(.42-i*.06),r*(.36-i*.06),BASE);}
+    if(L.tusk&&!k)for(const s of[-1,1]){const T=.6+L.tusk*.35,pt=L.trunk?[[.8,.42,-.5],[1.2,.55,-.85],[1.2+.35*T,.55,-.8],[1.2+.62*T,.42,-.8+.45*T]]:[[1,.36,-.42],[1.2,.5,-.46],[1.28,.56,-.4+.14*T],[1.22,.56,-.38+.34*T]];for(let i=0;i<3;i++)chain(p,4,F(pt[i][0]*r,s*pt[i][1]*r,pt[i][2]*r),F(pt[i+1][0]*r,s*pt[i+1][1]*r,pt[i+1][2]*r),1.35-i*.2,1.15-i*.25,BONE);}
+    if(L.arc&&!k)for(const s of[-1,1]){const n=9,pr=[];for(let i=0;i<n;i++){const t=i/(n-1),a=t*1.75;pr.push(F(-er*(.05+(1-Math.cos(a))*.62*L.arc),s*er*(.34+t*.34),er*(.8+Math.sin(a)*.72*L.arc)));}pr.forEach((q,i)=>p.push(lump(q[0],q[1],q[2],lerp(1.9,.75,i/8),lerp(1.8,.75,i/8),lerp(1.9,.75,i/8),i%3===2?BROWN:BONE)));}
+    if(L.horn<0&&!k)for(const s of[-1,1]){const n=13,R=er*(.34+Math.min(.26,-L.horn*.12)),tw=3.1-L.horn*1;for(let i=0;i<n;i++){const t=i/(n-1),a=1.9+t*tw,q=F(-er*.2+Math.cos(a)*R*(1-t*.3),s*er*(.86+t*.3),er*.42+Math.sin(a)*R*(1-t*.3)),w=lerp(2.5,1,t);p.push(lump(q[0],q[1],q[2],w,w,w,i%4===3?BROWN:BONE));}}
+    if(L.dome&&!k){const q=F(-er*.12,0,er*(onBody?.62:.5)),d=.72+L.dome*.09;p.push(lump(q[0],q[1],q[2],er*d,er*(d+.06),er*(d-.04),BASE,{pat:L.plate?0:body}));}
     if(L.crown&&!k){for(let i=0;i<20;i++){const a=i/20*TAU,tp=i%4===0,q=F(-er*.08+Math.cos(a)*er*.42,Math.sin(a)*er*.42,er*(onBody?1.1:.98)+(tp?er*.24:0));p.push(lump(q[0],q[1],q[2],er*.12,er*.12,tp?er*.34:er*.17,GOLD));}}
     /* snouts */
     const mz=L.snout,fz=onBody?-r*.02:0;let nose=F(r*.98,0,-r*.14+fz);
@@ -286,22 +331,24 @@ function model(L,pose,look=0){/* look: how far the head turns to show its face *
     else if(mz==='flat'){chain(p,5,F(r*.5,0,-r*.3),F(r*2.35,0,-r*.42),r*.6,r*.42,BASE,{flat:1.05,pat:(x,y,z)=>z<hz-r*.42?BELLY:BASE});nose=null;for(const s of[-1,1])for(let i=0;i<3;i++){const q=F(r*(1.35+i*.42),s*r*.42,-r*.62);p.push(lump(q[0],q[1],q[2],.8,.6,1.3,BONE));}for(const s of[-1,1]){const q=F(r*.25,s*r*.5,r*.72);p.push(lump(q[0],q[1],q[2],r*.34,r*.32,r*.34,BASE));}}
     else if(mz==='pig'){const q=F(r*1.06,0,-r*.22+fz);p.push(lump(q[0],q[1],q[2],r*.42,r*.44,r*.38,BELLY));nose=null;}
     else if(mz==='beak'){const n=5;for(let i=0;i<n;i++){const t=i/(n-1),q=F(r*(.82+t*.82),0,-r*(.1+t*t*.3)+fz);p.push(lump(q[0],q[1],q[2],1.7,r*.36*(1-t*.78),r*.3*(1-t*.6),t>.72&&L.mask!==2?BROWN:BEAK));}nose=null;}
+    if(L.bulge)for(const s of[-1,1]){const q=F(r*.25,s*r*.5,r*.72);p.push(lump(q[0],q[1],q[2],r*.38,r*.36,r*.38,BASE));}
     slots.push({F,r,nose,mz,fz,onBody,yw});});
   /* the face itself, drawn on after shading */
   const after=S=>{const K=S.K,ink=[34,20,46],white=[255,255,255];
     for(const f of slots){const {F,r,nose,mz,fz}=f;const c=(a,s,u)=>F(a*r,s*r,u*r+fz);const front=S.nd(Math.cos(f.yw),Math.sin(f.yw),0);
       const big=r*K*(f.onBody?.27:.34)*L.eye,ew=Math.max(2,Math.round(big*(L.slit?1:.86))),eh=Math.max(3,Math.round(big*(L.slit?1.06:1.2)));
-      for(let i=0;i<L.eyes;i++){let a,s,u,k=1;const flat=mz==='flat';if(i<2){s=(i?1:-1)*(flat?.52:.43);u=flat?.86:.2;a=flat?.56:Math.sqrt(Math.max(.05,1-s*s-u*u))*.99;}else{const j=i-2;s=((j%3)-1)*.34;u=.55+Math.floor(j/3)*.24;a=Math.sqrt(Math.max(.05,1-s*s-u*u));k=.62;}
+      for(let i=0;i<L.eyes;i++){let a,s,u,k=1;const flat=mz==='flat'||L.bulge;if(i<2){s=(i?1:-1)*(flat?.52:.43);u=flat?.86:.2;a=flat?.56:Math.sqrt(Math.max(.05,1-s*s-u*u))*.99;}else{const j=i-2,e=[[.76,.42],[.24,.6],[.55,.72]][j>>1]||[.2,.85];s=(j%2?1:-1)*e[0];u=e[1];a=Math.sqrt(Math.max(.05,1-s*s-u*u));k=j<2?.66:.52;}
         const n=[a*Math.cos(f.yw)-s*Math.sin(f.yw),a*Math.sin(f.yw)+s*Math.cos(f.yw),u],vis=S.nd(...n);if(vis<(f.onBody?.12:.02))continue;const P=S.at(...c(a,s,u)),w=Math.max(1,Math.round(ew*k*(vis<.42?.7:1))),h=Math.max(2,Math.round(eh*k)),x=P[0]-(w>>1),y=P[1]-(h>>1),z=P[2]+3;
         if(pose===9||pose===10&&i>1){for(let q=0;q<w+1;q++)S.dot(x+q,y+(h>>1)+(q===0||q===w?0:1),z,ink);continue;}
         if(pose===10){for(let q=-1;q<w+1;q++){S.dot(x+q,y+q+1,z,ink);S.dot(x+w-1-q,y+q+1,z,ink);}continue;}
         if(L.slit&&w>1){const ic=rgbOf(L.eyeC||'#C8E84A'),mid=x+(w-1)/2;for(let b=-1;b<=h;b++)for(let q=-1;q<=w;q++){const edge=b===-1||b===h||q===-1||q===w;if(w>4){const e=Math.hypot((q-(w-1)/2)/(w/2+.75),(b-(h-1)/2)/(h/2+.75));if(e>1.02)continue;const rim=e>.82||b===-1;S.dot(x+q,y+b,z,rim?ink:Math.abs(x+q-mid)<=w*.13+.3&&Math.abs(b-(h-1)/2)<h*.42?ink:b>h*.6?ic.map(v=>v*.8):b<h*.2?ic.map(v=>lerp(v,255,.35)):ic);continue;}if(edge&&(b===-1||b===h)&&(q===-1||q===w))continue;const pu=Math.abs(x+q-mid)<=(w>5?1.1:w>3?.6:.55)&&b>=0&&b<h;S.dot(x+q,y+b,z,edge?ink:pu?ink:b>h*.6?ic.map(v=>v*.78):ic);}if(w>4){const e=Math.max(1,Math.round(w*.2));for(let b=0;b<e;b++)for(let q=0;q<e;q++)S.dot(x+Math.round(w*.18)+q,y+Math.round(h*.16)+b,z,white);}else if(w>2)S.dot(x,y,z,white);}
-        else{for(let b=0;b<h;b++)for(let q=0;q<w;q++){if(w>3&&(b===0||b===h-1)&&(q===0||q===w-1))continue;S.dot(x+q,y+b,z,b>=h-1&&h>4?[84,58,110]:ink);}if(L.mask===3){for(let b=-1;b<=h;b++){S.dot(x-1,y+b,z,white);S.dot(x+w,y+b,z,white);}}S.dot(x,y,z,white);if(w>3){S.dot(x+1,y,z,white);S.dot(x,y+1,z,white);S.dot(x+1,y+1,z,white);S.dot(x+w-2,y+h-2,z,[180,160,210]);}}
-        if((pose===11||bite)&&i<2){const d=(i?1:-1)*Math.sign(S.nx(-Math.sin(f.yw),Math.cos(f.yw),0)||1);for(let q=-1;q<=w;q++)S.dot(x+q,y-1-Math.round((d>0?q:w-1-q)*.5),z,ink);}}
+        else{for(let b=0;b<h;b++)for(let q=0;q<w;q++){if(w>3&&(b===0||b===h-1)&&(q===0||q===w-1))continue;S.dot(x+q,y+b,z,b>=h-1&&h>4?[84,58,110]:ink);}if(L.mask===3){for(let b=0;b<h;b++)for(let q=0;q<w;q++)S.dot(x+q,y+b,z,b===(h>>1)&&(w<3||q>0&&q<w-1)?ink:[246,232,196]);continue;}S.dot(x,y,z,white);if(w>3){S.dot(x+1,y,z,white);S.dot(x,y+1,z,white);S.dot(x+1,y+1,z,white);S.dot(x+w-2,y+h-2,z,[180,160,210]);}}
+        if((pose===11||bite||L.scowl)&&i<2){const d=(i?1:-1)*Math.sign(S.nx(-Math.sin(f.yw),Math.cos(f.yw),0)||1);for(let q=-1;q<=w;q++)S.dot(x+q,y-1-Math.round((d>0?q:w-1-q)*.5),z,ink);}}
       if(nose){const n=S.at(...nose);if(front>-.12){const nw=mz==='long'?Math.max(2,Math.round(K*r*.22)):Math.max(1,Math.round(K*r*.17)),col=mz==='long'?ink:[232,98,130];if(mz==='long'||mz==='cat'||L.whisk)for(let q=0;q<nw;q++){S.dot(n[0]-(nw>>1)+q,n[1],n[2]+3,col);if(mz==='long'||q>0&&q<nw-1)S.dot(n[0]-(nw>>1)+q,n[1]+1,n[2]+3,col);}
           const my=n[1]+(mz==='cat'||L.whisk?2:mz==='long'?3:2),mw=Math.max(1,Math.round(K*r*.13));if(bite){for(let b=0;b<Math.max(2,Math.round(K*r*.3));b++)for(let q=-mw;q<=mw;q++)S.dot(n[0]+q,my+b,n[2]+4,b===0?ink:[158,40,66]);}
-          else if(mz!=='long'){S.dot(n[0]-mw-1,my,n[2]+3,ink);S.dot(n[0]+mw+1,my,n[2]+3,ink);for(let q=-mw;q<=mw;q++)S.dot(n[0]+q,my+(mz==='cat'&&q===0?0:1),n[2]+3,ink);}
+          else if(L.bulge){for(let q=-3;q<=3;q++)S.dot(n[0]+q*Math.max(1,Math.round(K*r*.09)),my+1-(Math.abs(q)===3?1:0),n[2]+3,ink);}else if(mz!=='long'&&!L.trunk){S.dot(n[0]-mw-1,my,n[2]+3,ink);S.dot(n[0]+mw+1,my,n[2]+3,ink);for(let q=-mw;q<=mw;q++)S.dot(n[0]+q,my+(mz==='cat'&&q===0?0:1),n[2]+3,ink);}
           if(L.fang){const fl=Math.max(1,Math.round(K*r*(.07+L.fang*.045)));for(const s of[-1,1])for(let b=0;b<fl;b++)for(let e=0;e<(fl>3&&b<fl/2?2:1);e++)S.dot(n[0]+s*(mw+1)-(s>0?e:-e),my+1+b,n[2]+5,[255,252,236]);}}}
+      if(L.grin&&nose&&front>-.05&&!bite){const n=S.at(...nose),w=Math.max(3,Math.round(K*r*.42));for(let q=-w;q<=w;q++){const u=Math.round(-(q*q)/w*.55);for(let b=0;b<3;b++)S.dot(n[0]+q,n[1]+4+u+b,n[2]+2.6,b===1&&q%2===0||b!==1?(b===1?[255,252,236]:ink):[255,252,236]);}}
       if(mz==='pig'&&front>0){const n=S.at(...c(1.44,0,-.2));for(const s of[-1,1]){S.dot(n[0]+s,n[1],n[2]+3,ink);S.dot(n[0]+s,n[1]+1,n[2]+3,ink);}if(L.fang)for(const s of[-1,1]){const q=S.at(...c(1.05,s*.46,-.42));for(let b=0;b<3;b++)S.dot(q[0],q[1]-b,q[2]+3,[255,250,232]);}}
       if(L.cute&&front>-.1)for(const s of[-1,1]){const q=c(.72,s*.66,-.16),P=S.at(...q);if(S.nd(.72,s*.66,-.1)>.1)for(let e=0;e<Math.max(2,Math.round(K*1.5));e++)S.dot(P[0]+e-1,P[1],P[2]+2,[255,130,160],.75);}
       if(L.whisk)for(const s of[-1,1])for(const u of L.whisk>2?[-.02,-.22,-.42]:[-.06,-.36]){const l=.42+L.whisk*.15;S.line(c(.78,s*.52,u-.06),c(.72,s*(.78+l),u*1.5+.04),[255,255,255],.8);}}
@@ -327,42 +374,56 @@ function portrait(cv,look,bg,o={}){const w=cv.offsetWidth||300,h=cv.offsetHeight
 function shadowAt(c,x,y,a,b){c.fillStyle='rgba(28,16,52,.28)';c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill();}
 /* ---------- the facts ---------- */
 const AFF={hunt:'Hunter',chonk:'Chonk',trick:'Trickster',pals:'Social',prick:'Prickly',cat:'Cat'};
-const SETS={hunt:['+15% damage','+20% damage, and hits heal you a little'],chonk:['+30 health','+60 health and thicker skin'],trick:['Dodge comes back 25% sooner','1 hit in 6 misses you'],pals:['One more friend, and friends hit 30% harder','Two more friends, 60% harder'],prick:['Anything that hits you takes 6 damage','They take 16, and you get thicker skin']};
+const SETS={hunt:['+15% damage','+20% damage, and hits heal you a little'],chonk:['+30 health','+60 health and thicker skin'],trick:['Dash comes back 25% sooner','1 hit in 6 misses you'],pals:['One more friend, and friends hit 30% harder','Two more friends, 60% harder'],prick:['Anything that hits you takes 6 damage','They take 16, and you get thicker skin']};
 const RAR=['Common','Rare','Epic','Legendary'];
-/* t: p passive, a attack, m move, u special. You hold one each of a, m and u. s changes your numbers, v changes your body. cat = Catness per level */
+/* t: p passive, a attack, m move, u buff. Everything you learn stays yours; the loadout holds two attacks, one dash and one buff. base = what everyone starts with, st = stages you must have cleared. s changes your numbers, v changes your body. cat = Catness per level */
 const EVO={
   /* attacks */
+  bop:{n:'Bite',base:1,r:0,t:'a',a:[],m:4,d:l=>`A plain bite for ${85+l*15}% damage.`,v:()=>{}},
   claws:{n:'Claws',r:0,t:'a',a:['cat','hunt'],m:4,cat:1,d:l=>`Quick swipes for ${70+l*12}% damage. Every third one is a critical hit.`,v:(l,L)=>{L.claw=l;}},
   peck:{n:'Beak',r:0,t:'a',a:['hunt'],m:4,d:l=>`A long, sharp jab for ${125+l*22}% damage that goes through everything in line. You eat ${l*10}% faster.`,s:(l,s)=>{s.chew*=1-l*.1;},v:(l,L)=>{L.snout='beak';}},
-  butt:{n:'Headbutt',r:0,t:'a',a:['chonk'],m:4,d:l=>`A slow thump that sends them flying. Adds ${7+l*4}% of your full health as damage.`,v:(l,L)=>{L.tuft=1;L.horn=Math.max(L.horn,1);}},
+  butt:{n:'Headbutt',r:0,t:'a',a:['chonk'],m:4,d:l=>`A slow thump that sends them flying. Adds ${7+l*4}% of your full health as damage.`,v:(l,L)=>{L.horn=Math.max(L.horn,1);}},
   spit:{n:'Venom spit',r:1,t:'a',a:['trick','prick'],m:4,d:l=>`Spit from a distance. Poisons for ${8+l*7} damage over 4 seconds.`,v:(l,L)=>{L.spot=Math.max(L.spot,1);}},
-  whip:{n:'Tail whip',r:1,t:'a',a:['trick','chonk'],m:4,d:l=>`Spin and hit everything around you for ${85+l*18}% damage.`,v:(l,L)=>{L.tail=L.tail==='fluff'?'fluff':'long';}},
-  hairball:{n:'Hairball',r:2,t:'a',a:['cat','trick'],m:4,cat:1,d:l=>`Hack up a hairball that bounces between ${1+l} animals for ${95+l*18}% damage.`,v:(l,L)=>{L.fur=Math.max(L.fur,1);}},
-  /* moves */
-  pounce:{n:'Pounce',r:1,t:'m',a:['cat','hunt'],m:3,cat:1,d:l=>`A big leap. Landing hits everything near you for ${100+l*50}% damage.`,v:(l,L)=>{}},
-  roll:{n:'Barrel roll',r:1,t:'m',a:['chonk','prick'],m:3,d:l=>`Roll through animals, knocking them aside for ${70+l*40}% damage.`,v:(l,L)=>{L.w+=.05*l;}},
+  whip:{n:'Tail whip',r:1,t:'a',a:['trick','chonk'],m:4,d:l=>`Spin and hit everything around you for ${85+l*18}% damage.`,v:(l,L)=>{L.tail=L.tail==='fluff'?'fluff':'long';L.tl=1.3;}},
+  hairball:{n:'Hairball',r:2,t:'a',a:['cat','trick'],m:4,cat:1,d:l=>`Hack up a hairball that bounces between ${1+l} animals for ${95+l*18}% damage.`,v:(l,L)=>{L.fur=Math.max(L.fur,1);L.ruff=1;}},
+  gore:{n:'Tusks',st:1,r:1,t:'a',a:['hunt','chonk'],m:4,d:l=>`Lunge and stab everything in front of you for ${115+l*20}% damage. They bleed ${l*5} more.`,v:(l,L)=>{L.tusk=.5+l*.4;}},
+  stomp:{n:'Stomp',st:3,r:1,t:'a',a:['chonk'],m:4,d:l=>`Shake the ground. ${85+l*18}% damage all around you, and they're stunned for a moment.`,v:(l,L)=>{L.lt=1.18+l*.04;L.sock=1;}},
+  kick:{n:'Mule kick',st:5,r:1,t:'a',a:['chonk','hunt'],m:4,d:l=>`${120+l*22}% damage, and they fly. Anything they land near is hurt as well.`,v:(l,L)=>{L.haunch=1;}},
+  bolt:{n:'Quill shot',st:11,r:2,t:'a',a:['prick','hunt'],m:4,d:l=>`Fire ${2+l} quills at once, each for 45% damage.`,v:(l,L)=>{L.quill=Math.max(L.quill,2+l);}},
+  breath:{n:'Dragon breath',sn:'Breath',st:13,r:2,t:'a',a:['hunt','trick'],m:4,d:l=>`A cone of fire. ${70+l*15}% damage, then they burn for ${10+l*7}.`,v:(l,L)=>{L.ridge=Math.max(L.ridge,2);L.scale=Math.max(L.scale,1);}},
+  /* dashes */
+  hop:{n:'Quick dash',sn:'Dash',base:1,r:0,t:'m',a:[],m:3,d:l=>`A short burst of speed. Nothing can hit you on the way.${l>1?` Comes back ${(l-1)*12}% sooner.`:''}`,s:(l,s)=>{s.dcd*=1-(l-1)*.12;},v:()=>{}},
+  pounce:{n:'Pounce',r:1,t:'m',a:['cat','hunt'],m:3,cat:1,d:l=>`A big leap. Landing hits everything near you for ${100+l*50}% damage.`,v:(l,L)=>{L.haunch=1;}},
+  roll:{n:'Barrel roll',r:1,t:'m',a:['chonk','prick'],m:3,d:l=>`Roll through animals, knocking them aside for ${70+l*40}% damage.`,v:(l,L)=>{L.plate=1;}},
   burrow:{n:'Burrow',r:1,t:'m',a:['trick'],m:3,d:l=>`Dive underground for ${(.8+l*.3).toFixed(1)} seconds. Nothing can see or hit you.`,v:(l,L)=>{L.claw=Math.max(L.claw,1);}},
-  wings:{n:'Wings',r:2,t:'m',a:['trick'],m:3,d:l=>`Dodge becomes a long flight over water and danger. ${l>1?`+${(l-1)*8}% speed.`:''}`,s:(l,s)=>{s.spd*=1+(l-1)*.08;},v:(l,L)=>{L.wing=l;}},
-  zoom:{n:'3am zoomies',r:2,t:'m',a:['cat','trick'],m:3,cat:1,d:l=>`Dodge, then run ${50+l*15}% faster for 2 seconds and shrug off anything you brush past.`,v:(l,L)=>{L.eye*=1.12;}},
-  /* specials */
+  wings:{n:'Wings',r:2,t:'m',a:['trick'],m:3,d:l=>`Dash becomes a long flight over water and danger. ${l>1?`+${(l-1)*8}% speed.`:''}`,s:(l,s)=>{s.spd*=1+(l-1)*.08;},v:(l,L)=>{L.wing=l;}},
+  zoom:{n:'3am zoomies',sn:'Zoomies',r:2,t:'m',a:['cat','trick'],m:3,cat:1,d:l=>`Dash, then run ${50+l*15}% faster for 2 seconds and shrug off anything you brush past.`,v:(l,L)=>{L.eye*=1.12;L.sock=1;}},
+  slide:{n:'Belly slide',sn:'Slide',st:7,r:1,t:'m',a:['trick','chonk'],m:3,d:l=>`Slide a long way, knocking things over for ${60+l*30}% damage, then run faster for a second.`,v:(l,L)=>{L.web=1;L.c2=shade(L.c2,.2);}},
+  blink:{n:'Shadow step',sn:'Shadow',st:12,r:2,t:'m',a:['trick','cat'],m:3,cat:1,d:l=>`Vanish and turn up somewhere else. Nothing sees you for ${(.8+l*.4).toFixed(1)} seconds.`,v:(l,L)=>{L.sock=1;L.mask=2;}},
+  /* buffs */
+  sharpen:{n:'Sharpen',r:0,t:'u',a:['hunt'],m:4,d:l=>`Sharpen your claws. ${30+l*12}% more damage for 8 seconds.`,v:(l,L)=>{L.claw=Math.max(L.claw,1);}},
+  puff:{n:'Puff up',r:0,t:'u',a:['prick','chonk'],m:4,d:l=>`Fluff up big. For 8 seconds you have ${40+l*20} more armour and anything that hits you takes ${6+l*6}.`,v:(l,L)=>{L.fur=Math.max(L.fur,2);L.ruff=1;}},
+  mate:{n:'Find a mate',sn:'Mate',r:1,t:'u',a:['pals'],m:4,d:l=>`Someone who looks just like you comes to fight beside you${l>1?`, ${(l-1)*30}% stronger`:''}. They stay until they're beaten.`,v:(l,L)=>{L.cute=1;}},
+  howl:{n:'Pack howl',sn:'Howl',st:2,r:1,t:'u',a:['pals','hunt'],m:3,d:l=>`For 9 seconds you run ${15+l*5}% faster, and you and your friends hit ${20+l*10}% harder.`,v:(l,L)=>{L.ruff=1;L.fang=Math.max(L.fang,1);}},
+  frenzy:{n:'Frenzy',st:8,r:2,t:'u',a:['hunt','trick'],m:3,d:l=>`Attack twice as fast for ${3+l} seconds.`,v:(l,L)=>{L.scowl=1;L.stripe=Math.max(L.stripe,1);}},
   yowl:{n:'Yowl',r:1,t:'u',a:['cat','hunt'],m:3,cat:1,d:l=>`A terrible noise. Everything near you freezes for ${(1+l*.6).toFixed(1)} seconds, then runs.`,v:(l,L)=>{L.fang=Math.max(L.fang,1);}},
-  bump:{n:'Head bump',r:1,t:'u',a:['pals','cat'],m:3,cat:1,d:l=>`Bump heads with the nearest animal to make it your friend${l>1?`, ${(l-1)*25}% stronger`:''}.`,s:(l,s)=>{s.pals+=1;},v:(l,L)=>{L.cute=1;}},
-  nap:{n:'Cat nap',r:1,t:'u',a:['cat','chonk'],m:3,cat:1,d:l=>`Curl up for 2 seconds. Nothing hurts you, and you heal ${20+l*12}% of your health.`,v:(l,L)=>{L.w+=.04;}},
-  stink:{n:'Big stink',r:1,t:'u',a:['prick','trick'],m:3,d:l=>`Leave a cloud that poisons and slows. ${6+l*5} damage a second.`,v:(l,L)=>{L.stink=1;}},
+  bump:{n:'Head bump',r:1,t:'u',a:['pals','cat'],m:3,cat:1,d:l=>`Bump heads with the nearest animal to make it your friend${l>1?`, ${(l-1)*25}% stronger`:''}.`,s:(l,s)=>{s.pals+=1;},v:(l,L)=>{L.cute=1;L.blaze=1;}},
+  nap:{n:'Cat nap',r:1,t:'u',a:['cat','chonk'],m:3,cat:1,d:l=>`Curl up for 2 seconds. Nothing hurts you, and you heal ${20+l*12}% of your health.`,v:(l,L)=>{L.w+=.06;L.mask=1;}},
+  stink:{n:'Big stink',r:1,t:'u',a:['prick','trick'],m:3,d:l=>`Leave a cloud that poisons and slows. ${6+l*5} damage a second.`,v:(l,L)=>{L.skunk=2;}},
   belly:{n:'Belly trap',r:2,t:'u',a:['cat','prick'],m:3,cat:1,d:l=>`Show your belly. Everyone comes to look, then ${200+l*90}% damage with all your paws.`,v:(l,L)=>{L.bean=1;L.c2=shade(L.c2,.3);}},
-  litter:{n:'Call the litter',r:2,t:'u',a:['cat','pals'],m:3,cat:1,d:l=>`${1+l} kittens turn up and fight for you for 15 seconds.`,v:(l,L)=>{L.cute=1;}},
+  litter:{n:'Call the litter',sn:'Litter',r:2,t:'u',a:['cat','pals'],m:3,cat:1,d:l=>`${1+l} kittens turn up and fight for you for 15 seconds.`,v:(l,L)=>{L.cute=1;L.mask=1;L.bean=1;}},
   /* bodies */
-  legs:{n:'More legs',r:0,t:'p',a:['trick'],m:3,d:l=>`Two extra legs. +${l*9}% speed.`,s:(l,s)=>{s.spd*=1+l*.09;},v:(l,L)=>{L.legs=2+l*2;}},
+  legs:{n:'More legs',r:0,t:'p',a:['trick'],m:3,d:l=>`Two extra legs. +${l*9}% speed.`,s:(l,s)=>{s.spd*=1+l*.09;},v:(l,L)=>{L.legs=Math.min(8,2+l*2);L.w+=.07*l;}},
   eyes:{n:'Extra eyes',r:0,t:'p',a:['hunt','trick'],m:4,d:l=>`+${l*7}% critical hits, you see further at night and spot hidden places from further away.`,s:(l,s)=>{s.sense+=l;s.crit+=l*.07;s.night+=l;},v:(l,L)=>{L.eyes=2+l*2-(l>3?1:0);}},
   ears:{n:'Pointy ears',r:0,t:'p',a:['cat'],m:3,cat:1,d:l=>`Animals hear you later than you hear them. +${l*8}% stealth, +${l*4}% speed.`,s:(l,s)=>{s.sneak+=l*.08;s.spd*=1+l*.04;},v:(l,L)=>{L.ears='cat';L.ear=.8+l*.3;}},
   whisk:{n:'Whiskers',r:0,t:'p',a:['cat','trick'],m:3,cat:1,d:l=>`You feel it coming. ${l*6}% of hits miss you, and hidden places show from further away.`,s:(l,s)=>{s.sense+=l;s.miss+=l*.06;},v:(l,L)=>{L.whisk=l;}},
-  tail:{n:'Swishy tail',r:0,t:'p',a:['cat'],m:3,cat:1,d:l=>`Balance. Dodge comes back ${l*10}% sooner.`,s:(l,s)=>{s.dcd*=1-l*.1;},v:(l,L)=>{L.tail=l>2?'fluff':'long';}},
+  tail:{n:'Swishy tail',r:0,t:'p',a:['cat'],m:3,cat:1,d:l=>`Balance. Your dash comes back ${l*10}% sooner.`,s:(l,s)=>{s.dcd*=1-l*.1;},v:(l,L)=>{L.tail=l>2?'fluff':'long';}},
   beans:{n:'Toe beans',r:0,t:'p',a:['cat','trick'],m:3,cat:1,d:l=>`Silent feet. +${l*10}% stealth, and +${l*20}% damage to animals that haven't noticed you.`,s:(l,s)=>{s.sneak+=l*.1;s.ambush+=l*.2;},v:(l,L)=>{L.bean=1;}},
   stripes:{n:'Tabby stripes',r:0,t:'p',a:['cat','hunt'],m:3,cat:1,d:l=>`+${l*9}% damage.`,s:(l,s)=>{s.dmg*=1+l*.09;},v:(l,L)=>{L.stripe=l;}},
   purr:{n:'Purr',r:1,t:'p',a:['cat','pals'],m:3,cat:1,d:l=>`Heal ${(l*.8).toFixed(1)} health a second, and so do your friends.`,s:(l,s)=>{s.regen+=l*.8;s.purr+=l;},v:(l,L)=>{L.cute=1;}},
   slits:{n:'Slit eyes',r:1,t:'p',a:['cat','hunt'],m:2,cat:1,d:l=>`See in the dark, and critical hits do ${l*30}% more.`,s:(l,s)=>{s.night+=2*l;s.critd+=l*.3;},v:(l,L)=>{L.slit=1;}},
-  fur:{n:'Thick fur',r:0,t:'p',a:['chonk','cat'],m:3,cat:1,d:l=>`Snow can't slow you down. +${l*8} armour.`,s:(l,s)=>{s.cold=1;s.arm+=l*8;},v:(l,L)=>{L.fur=l;}},
-  bigears:{n:'Satellite ears',r:0,t:'p',a:['prick'],m:2,d:l=>`Big ears keep you cool on the dunes. Dodge ${l*8}% sooner.`,s:(l,s)=>{s.heat=1;s.dcd*=1-l*.08;},v:(l,L)=>{if(L.ears!=='cat'){L.ears='round';}L.ear=1.2+l*.35;}},
+  fur:{n:'Thick fur',r:0,t:'p',a:['chonk','cat'],m:3,cat:1,d:l=>`Snow can't slow you down. +${l*8} armour.`,s:(l,s)=>{s.cold=1;s.arm+=l*8;},v:(l,L)=>{L.fur=Math.max(L.fur,l);if(l>1)L.ruff=1;}},
+  bigears:{n:'Satellite ears',r:0,t:'p',a:['prick'],m:2,d:l=>`Big ears keep you cool on the dunes. Your dash comes back ${l*8}% sooner.`,s:(l,s)=>{s.heat=1;s.dcd*=1-l*.08;},v:(l,L)=>{if(L.ears!=='cat'){L.ears='round';}L.ear=1.2+l*.35;}},
   scales:{n:'Scales',r:0,t:'p',a:['prick','chonk'],m:3,d:l=>`Fine in the heat. +${l*11} armour.`,s:(l,s)=>{s.heat=1;s.arm+=l*11;},v:(l,L)=>{L.scale=l;}},
   webs:{n:'Webbed paws',r:0,t:'p',a:['trick'],m:2,d:l=>`Swim at full speed${l>1?', and hit 25% harder in water':''}. Fish give 40% more food.`,s:(l,s)=>{s.swim=l;s.fish+=.4;},v:(l,L)=>{L.web=1;}},
   shell:{n:'Shell',r:1,t:'p',a:['chonk','prick'],m:3,d:l=>`+${l*18} armour, a little slower.`,s:(l,s)=>{s.arm+=l*18;s.spd*=1-l*.03;},v:(l,L)=>{L.shell=l;}},
@@ -371,83 +432,134 @@ const EVO={
   fangs:{n:'Fangs',r:0,t:'p',a:['hunt'],m:4,d:l=>`Meat gives ${l*20}% more food. +${l*5}% damage.`,s:(l,s)=>{s.meat+=l*.2;s.dmg*=1+l*.05;},v:(l,L)=>{L.fang=l;}},
   tum:{n:'Big tum',r:0,t:'p',a:['chonk'],m:4,d:l=>`+${l*18} health. You get rounder.`,s:(l,s)=>{s.hp+=l*18;s.size+=l*.06;},v:(l,L)=>{L.w+=l*.07;L.h+=l*.08;}},
   tooth:{n:'Sweet tooth',r:0,t:'p',a:['prick','pals'],m:3,d:l=>`Fruit and mushrooms give ${l*25}% more food and heal ${l*4}.`,s:(l,s)=>{s.fruit+=l*.25;s.fheal+=l*4;},v:(l,L)=>{L.cute=1;}},
-  brain:{n:'Big brain',r:1,t:'p',a:['trick','pals'],m:3,d:l=>`+${l*10}% food from everything, and 2 mutagen now.`,s:(l,s)=>{s.xp+=l*.1;},v:(l,L)=>{L.brain=l;}},
+  brain:{n:'Big brain',r:1,t:'p',a:['trick','pals'],m:3,d:l=>`+${l*10}% food from everything, and 2 mutagen now.`,s:(l,s)=>{s.xp+=l*.1;},v:(l,L)=>{L.dome=l;}},
   venom:{n:'Venom sacs',r:1,t:'p',a:['prick','trick'],m:3,d:l=>`All your hits poison for ${l*6} more.`,s:(l,s)=>{s.venom+=l*6;},v:(l,L)=>{L.spot=Math.max(L.spot,1);}},
-  pack:{n:'Pack leader',r:1,t:'p',a:['pals','hunt'],m:3,d:l=>`An animal joins you now. Friends are ${l*20}% stronger.`,s:(l,s)=>{s.pals+=1;s.palp+=l*.2;},v:(l,L)=>{L.mane=0;L.tuft=1;}},
+  pack:{n:'Pack leader',r:1,t:'p',a:['pals','hunt'],m:3,d:l=>`An animal joins you now. Friends are ${l*20}% stronger.`,s:(l,s)=>{s.pals+=1;s.palp+=l*.2;},v:(l,L)=>{L.ruff=1;L.tuft=1;}},
   cute:{n:'Too cute',r:1,t:'p',a:['pals','prick'],m:3,d:l=>`Hunters pause before they attack you. ${l*8}% less damage taken.`,s:(l,s)=>{s.soft*=1-l*.08;s.cute+=l;},v:(l,L)=>{L.cute=1;L.eye=1+l*.13;}},
   leech:{n:'Greedy bite',r:2,t:'p',a:['hunt'],m:3,d:l=>`Your hits heal you for ${l*4}% of the damage.`,s:(l,s)=>{s.leech+=l*.04;},v:(l,L)=>{L.fang=Math.max(L.fang,2);}},
-  temper:{n:'Bad temper',r:2,t:'p',a:['hunt','prick'],m:2,d:l=>`Below half health, do ${l*35}% more damage.`,s:(l,s)=>{s.rage+=l*.35;},v:(l,L)=>{L.horn=Math.max(L.horn,1);}},
-  glow:{n:'Glow',r:2,t:'p',a:['trick','pals'],m:2,d:l=>`Light up the night. Animals near you take ${l*4} damage a second.`,s:(l,s)=>{s.glow+=l;s.night+=3;},v:(l,L)=>{L.glow=1;}},
+  temper:{n:'Bad temper',r:2,t:'p',a:['hunt','prick'],m:2,d:l=>`Below half health, do ${l*35}% more damage.`,s:(l,s)=>{s.rage+=l*.35;},v:(l,L)=>{L.scowl=1;L.horn=Math.max(L.horn,1);}},
+  glow:{n:'Glow',r:2,t:'p',a:['trick','pals'],m:2,d:l=>`Light up the night. Animals near you take ${l*4} damage a second.`,s:(l,s)=>{s.glow+=l;s.night+=3;},v:(l,L)=>{L.glow=1;if(!L.stripe)L.spot=1;}},
+  hackles:{n:'Hackles',st:4,r:1,t:'p',a:['hunt','prick'],m:3,d:l=>`Get angry. For 4 seconds after something hits you, do ${l*18}% more damage.`,s:(l,s)=>{s.vex+=l*.18;},v:(l,L)=>{L.ridge=Math.max(L.ridge,l+1);}},
+  trunk:{n:'Trunk',st:6,r:1,t:'p',a:['chonk','pals'],m:2,d:l=>`Pick up food from further away. Fruit gives ${l*20}% more.`,s:(l,s)=>{s.grab+=l*26;s.fruit+=l*.2;},v:(l,L)=>{L.trunk=1;}},
+  antlers:{n:'Antlers',st:9,r:1,t:'p',a:['prick','hunt'],m:3,d:l=>`+${l*6}% damage, and anything that hits you takes ${l*6}.`,s:(l,s)=>{s.dmg*=1+l*.06;s.thorn+=l*6;},v:(l,L)=>{L.antler=.6+l*.35;}},
+  hump:{n:'Hump',st:10,r:1,t:'p',a:['chonk'],m:2,d:l=>`Packed lunch. Below 40% health you heal ${(l*2.5).toFixed(1)} a second.`,s:(l,s)=>{s.hump+=l*2.5;},v:(l,L)=>{L.hump=l;}},
   /* legendary: each needs something first */
+  nine:{n:'Nine tails',st:14,r:3,t:'p',a:['trick','cat'],m:1,cat:2,req:e=>e.tail>=2,need:'Swishy tail 2',d:()=>'Buffs come back 40% sooner and last half as long again. +12% critical hits.',s:(l,s)=>{s.buff=1;s.crit+=.12;},v:(l,L)=>{L.tail='fluff';L.tails=5;}},
+  god:{n:'Cat god',st:15,r:3,t:'p',a:['cat'],m:1,cat:2,req:(e,c)=>c>=40,need:'4 Catness',d:()=>'What you get for clearing all 15 stages. +30% damage, +15% speed, +50 health.',s:(l,s)=>{s.dmg*=1.3;s.spd*=1.15;s.hp+=50;},v:(l,L)=>{L.c='#E8B23A';L.c2='#FFF0B8';L.c3='#A86A14';L.ears='cat';L.ear=1.4;}},
   mane:{n:"Lion's mane",r:3,t:'p',a:['cat','chonk'],m:1,cat:2,req:e=>e.fur>=2,need:'Thick fur 2',d:()=>'+30% damage, +40 health. Small animals run on sight.',s:(l,s)=>{s.dmg*=1.3;s.hp+=40;s.size+=.12;s.king=1;},v:(l,L)=>{L.mane=1;}},
   sabre:{n:'Sabre teeth',r:3,t:'p',a:['hunt','cat'],m:1,cat:2,req:e=>e.fangs>=3,need:'Fangs 3',d:()=>'+20% critical hits, and they do 60% more.',s:(l,s)=>{s.crit+=.2;s.critd+=.6;},v:(l,L)=>{L.fang=8;}},
   tortie:{n:'Tortoiseshell',r:3,t:'p',a:['cat','chonk','prick'],m:1,cat:2,req:e=>e.shell>=2,need:'Shell 2',d:()=>'Half a cat, half a tortoise. +40 armour, and every 8 seconds a hit does nothing.',s:(l,s)=>{s.arm+=40;s.block=8;},v:(l,L)=>{L.shell=6;}},
   heads:{n:'Cerberpuss',r:3,t:'p',a:['hunt','cat'],m:1,cat:2,req:e=>e.eyes>=3,need:'Extra eyes 3',d:()=>'Three heads. Every attack happens two more times at 40% damage.',s:(l,s)=>{s.echo=2;},v:(l,L)=>{L.heads=3;}},
-  sphinx:{n:'Sphinx',r:3,t:'p',a:['trick','cat'],m:1,cat:2,req:e=>e.brain>=2,need:'Big brain 2',d:()=>'Know the answer. Choose from 4 evolutions, and rare ones turn up far more.',s:(l,s)=>{s.cards=4;s.luck+=1.2;},v:(l,L)=>{L.crown=1;L.fur=0;}},
+  sphinx:{n:'Sphinx',r:3,t:'p',a:['trick','cat'],m:1,cat:2,req:e=>e.brain>=2,need:'Big brain 2',d:()=>'Know the answer. Choose from 4 evolutions, and rare ones turn up far more.',s:(l,s)=>{s.cards=4;s.luck+=1.2;},v:(l,L)=>{L.gold=1;L.stripe=Math.max(2,L.stripe);L.sock=1;L.ears='cat';L.ear=1.4;}},
   pillar:{n:'Caterpillar',r:3,t:'p',a:['trick','cat'],m:1,cat:2,req:e=>e.legs>=3,need:'More legs 3',d:()=>'So many legs. +25% speed, and moving fast makes you hit 30% harder.',s:(l,s)=>{s.spd*=1.25;s.dmg*=1.3;},v:(l,L)=>{L.legs=12;L.w+=.4;L.h-=.08;}},
   catfish:{n:'Catfish',r:3,t:'p',a:['cat','trick'],m:1,cat:2,req:e=>e.webs>=2&&e.whisk,need:'Webbed paws 2 and Whiskers',d:()=>'Water heals you, 4 a second, and makes you 40% faster.',s:(l,s)=>{s.fishy=1;},v:(l,L)=>{L.fin=1;L.tail='fish';L.gill=1;}},
-  cheshire:{n:'Cheshire grin',r:3,t:'p',a:['cat','trick'],m:1,cat:2,req:e=>e.beans>=2,need:'Toe beans 2',d:()=>'After a dodge you vanish for 1.5 seconds. Your next hit is critical.',s:(l,s)=>{s.vanish=1.5;},v:(l,L)=>{L.c='#C77FD6';L.c2='#F3B9E4';L.stripe=Math.max(L.stripe,2);}},
-  lives:{n:'Nine lives',r:3,t:'p',a:['cat'],m:1,cat:2,req:(e,c)=>c>=50,need:'5 Catness',d:()=>'When you would die, you get up again with half your health. Twice.',s:(l,s)=>{s.lives=2;},v:(l,L)=>{L.crown=0;L.glow=L.glow;L.tails=Math.max(L.tails,2);}},
-  warren:{n:'Cat lady',r:3,t:'p',a:['pals','cat'],m:1,cat:2,req:e=>e.pack>=2,need:'Pack leader 2',d:()=>'Three more friends. Any animal you beat may join you instead.',s:(l,s)=>{s.pals+=3;s.recruit=.25;},v:(l,L)=>{L.cute=1;L.tuft=1;}},
+  cheshire:{n:'Cheshire grin',r:3,t:'p',a:['cat','trick'],m:1,cat:2,req:e=>e.beans>=2,need:'Toe beans 2',d:()=>'After a dash you vanish for 1.5 seconds. Your next hit is critical.',s:(l,s)=>{s.vanish=1.5;},v:(l,L)=>{L.c='#C77FD6';L.c2='#F3B9E4';L.grin=1;L.stripe=Math.max(L.stripe,2);}},
+  lives:{n:'Nine lives',r:3,t:'p',a:['cat'],m:1,cat:2,req:(e,c)=>c>=50,need:'5 Catness',d:()=>'When you would die, you get up again with half your health. Twice.',s:(l,s)=>{s.lives=2;},v:(l,L)=>{L.tail=L.tail==='fluff'?'fluff':'long';L.tails=Math.max(L.tails,2);}},
+  warren:{n:'Cat lady',r:3,t:'p',a:['pals','cat'],m:1,cat:2,req:e=>e.pack>=2,need:'Pack leader 2',d:()=>'Three more friends. Any animal you beat may join you instead.',s:(l,s)=>{s.pals+=3;s.recruit=.25;},v:(l,L)=>{L.cute=1;L.tuft=1;L.ruff=1;L.blaze=1;}},
 };
 
 /* who lives here. role: prey run, neutral hit back, pred hunt, slow neither */
 const KIND={
   bunny:{n:'Bunny',b:0,role:'prey',hp:15,d:3,sp:92,r:12,xp:5,s:.8,v:{c:'#B98A5E',c2:'#FBE9D2',ears:'long',tail:'nub',head:1,hr:.98,legs:4,leg:2.6,w:.72,h:.9,mask:1}},
   sheep:{n:'Sheep',b:0,role:'prey',hp:32,d:4,sp:62,r:17,xp:11,s:1.05,v:{c:'#F4EFE4',c2:'#FFFFFF',c3:'#4A3B4C',ears:'flop',wool:1,head:.9,hr:.9,mask:3,legs:4,leg:5,sock:1,w:.86,h:1.06,neck:1}},
-  boar:{n:'Boar',b:0,role:'neutral',hp:44,d:11,sp:84,r:18,xp:13,s:1.12,v:{c:'#7A5143',c2:'#D59C86',c3:'#3F2A2E',ears:'point',snout:'pig',tail:'stub',head:1,hr:1.05,legs:4,leg:3.6,fang:2,fur:1,sock:1,w:.95,h:1.16}},
-  fox:{n:'Fox',b:0,role:'pred',hp:32,d:9,sp:98,r:15,xp:11,s:.95,v:{c:'#E8702A',c2:'#FFF3E2',c3:'#3B2432',ears:'point',snout:'long',tail:'fluff',head:1,hr:.98,legs:4,leg:5.6,sock:1,mask:1,w:.92,h:.82}},
+  boar:{n:'Boar',rd:1,b:0,role:'neutral',hp:44,d:11,sp:84,r:18,xp:13,s:1.12,v:{c:'#7A5143',c2:'#D59C86',c3:'#3F2A2E',ears:'point',snout:'pig',tail:'stub',head:1,hr:1.05,legs:4,leg:3.6,fang:2,fur:1,sock:1,w:.95,h:1.16}},
+  fox:{n:'Fox',rd:1,b:0,role:'pred',hp:32,d:9,sp:98,r:15,xp:11,s:.95,v:{c:'#E8702A',c2:'#FFF3E2',c3:'#3B2432',ears:'point',snout:'long',tail:'fluff',head:1,hr:.98,legs:4,leg:5.6,sock:1,mask:1,w:.92,h:.82}},
   slug:{n:'Snail',b:0,role:'slow',hp:40,d:0,sp:14,r:15,xp:15,s:.95,v:{c:'#C9A7D8',c2:'#F2E2F4',legs:0,leg:-2,head:.8,hr:.78,neck:4.5,snail:1,w:1.05,h:.62,eye:1.15}},
   penguin:{n:'Penguin',b:1,role:'prey',hp:22,d:4,sp:58,r:13,xp:8,s:.95,v:{c:'#2F3A5C',c2:'#FFFFFF',snout:'beak',bird:1,w:.9,h:1.22,legs:2,leg:1.6,flip:1,head:1,hr:.95,mask:4}},
-  goat:{n:'Ibex',b:1,role:'neutral',hp:50,d:13,sp:88,r:18,xp:15,s:1.12,v:{c:'#C9CFDB',c2:'#FFFFFF',c3:'#5E6478',ears:'flop',horn:-1,snout:'long',fur:2,head:.95,hr:.92,neck:3,legs:4,leg:7.5,sock:1,w:.92,tail:'nub'}},
-  wolf:{n:'Wolf',b:1,role:'pred',hp:42,d:12,sp:104,r:17,xp:15,s:1.12,pack:2,v:{c:'#7486A6',c2:'#EAF0F8',c3:'#3C4663',ears:'point',snout:'long',tail:'fluff',fur:2,head:1,mask:1,legs:4,leg:6.6,fang:1,w:1.02,h:.95}},
+  goat:{n:'Ibex',b:1,role:'neutral',hp:50,d:13,sp:88,r:18,xp:15,s:1.12,v:{c:'#C9CFDB',c2:'#FFFFFF',c3:'#5E6478',ears:'flop',arc:.8,snout:'long',fur:2,head:.95,hr:.92,neck:3,legs:4,leg:7.5,sock:1,w:.92,tail:'nub'}},
+  wolf:{n:'Wolf',rd:1,b:1,role:'pred',hp:42,d:12,sp:104,r:17,xp:15,s:1.12,pack:2,v:{c:'#7486A6',c2:'#EAF0F8',c3:'#3C4663',ears:'point',snout:'long',tail:'fluff',fur:2,head:1,mask:1,legs:4,leg:6.6,fang:1,w:1.02,h:.95}},
   gecko:{n:'Gecko',b:2,role:'prey',hp:18,d:3,sp:100,r:12,xp:7,s:.85,v:{c:'#4FBF8B',c2:'#F2F5C2',c3:'#E8783C',tail:'croc',spot:1,eye:1.35,head:.95,hr:.95,legs:4,leg:1.6,h:.62,w:.95}},
-  camel:{n:'Camel',b:2,role:'neutral',hp:64,d:12,sp:74,r:20,xp:17,s:1.2,v:{c:'#CF9750',c2:'#F6DCAE',c3:'#8C5A36',ears:'round',ear:.7,snout:'long',tail:'stub',head:.85,hr:.86,neck:9,hump:2,legs:4,leg:9,w:1,h:.95}},
-  jackal:{n:'Jackal',b:2,role:'pred',hp:38,d:12,sp:108,r:15,xp:14,s:1.02,v:{c:'#C48A48',c2:'#FBE3BC',c3:'#3E2C38',ears:'point',snout:'long',tail:'long',head:.95,hr:.92,legs:4,leg:7.6,fang:1,mask:1,sock:1,w:.92,h:.78}},
+  camel:{n:'Camel',rd:1,b:2,role:'neutral',hp:64,d:12,sp:74,r:20,xp:17,s:1.2,v:{c:'#CF9750',c2:'#F6DCAE',c3:'#8C5A36',ears:'round',ear:.6,snout:'long',tail:'hang',head:.75,hr:.76,neck:12,hump:1,legs:4,leg:10.5,lt:.8,w:1,h:.92}},
+  jackal:{n:'Jackal',rd:1,b:2,role:'pred',hp:38,d:12,sp:108,r:15,xp:14,s:1.02,v:{c:'#C48A48',c2:'#FBE3BC',c3:'#3E2C38',ears:'point',snout:'long',tail:'long',head:.95,hr:.92,legs:4,leg:7.6,fang:1,mask:1,sock:1,w:.92,h:.78}},
   hedgehog:{n:'Hedgehog',b:3,role:'neutral',hp:26,d:6,sp:54,r:13,xp:9,s:.85,thorn:4,v:{c:'#A98567',c2:'#F6DFC4',c3:'#4E3A44',quill:4,snout:'long',head:.7,hr:.85,ears:'round',ear:.7,legs:4,leg:1.6,w:.85,h:1}},
-  deer:{n:'Deer',b:3,role:'prey',hp:34,d:6,sp:106,r:17,xp:12,s:1.12,v:{c:'#B5723C',c2:'#FBE6C8',c3:'#F4D9AE',ears:'flop',antler:1,snout:'long',spot:1,tail:'nub',head:.85,hr:.86,neck:6,legs:4,leg:9,w:.9,h:.86}},
-  owl:{n:'Owl',b:3,role:'pred',hp:34,d:13,sp:100,r:14,xp:14,s:1.05,air:1,v:{c:'#76583F',c2:'#EBD3A6',c3:'#46323A',ears:'point',snout:'beak',wing:1.6,bird:1,eye:1.6,slit:0,w:.95,h:1.12,legs:2,leg:1.6,head:1,hr:1.15,mask:4,spot:1}},
+  deer:{n:'Deer',b:3,role:'prey',hp:34,d:6,sp:106,r:17,xp:12,s:1.12,v:{c:'#B5723C',c2:'#FBE6C8',c3:'#F4D9AE',ears:'flop',antler:1,snout:'long',spot:1,tail:'nub',head:.85,hr:.86,neck:6,legs:4,lt:.78,leg:9,w:.9,h:.86}},
+  owl:{n:'Owl',rd:1,b:3,role:'pred',hp:34,d:13,sp:100,r:14,xp:14,s:1.05,air:1,v:{c:'#76583F',c2:'#EBD3A6',c3:'#46323A',ears:'point',snout:'beak',wing:2,fly:1,bird:1,eye:1.6,slit:0,w:.95,h:1.12,legs:2,leg:1.6,head:1,hr:1.15,mask:4,spot:1}},
   duck:{n:'Duck',b:4,role:'prey',hp:18,d:3,sp:74,r:12,xp:7,s:.86,swim:1,v:{c:'#E9E4D8',c2:'#FFFFFF',c3:'#2E7D5B',snout:'beak',bird:1,wing:.4,head:.9,hr:.86,neck:2,legs:2,leg:2,web:1,w:1.1,h:.86}},
-  frog:{n:'Frog',b:4,role:'prey',hp:16,d:3,sp:92,r:12,xp:6,s:.86,swim:1,v:{c:'#6CBF3F',c2:'#F0F7B8',c3:'#2F7D46',eye:1.45,legs:4,leg:1.4,h:.82,w:.72,web:1,head:1,hr:1.08,spot:1}},
-  croc:{n:'Crocodile',b:4,role:'pred',hp:66,d:15,sp:80,r:20,xp:19,s:1.28,swim:1,v:{c:'#5A8F4E',c2:'#E9E8A8',c3:'#35603F',snout:'flat',tail:'croc',scale:2,head:.9,hr:.9,legs:4,leg:1.6,h:.72,w:1.2}},
+  frog:{n:'Frog',b:4,role:'prey',hp:16,d:3,sp:92,r:12,xp:6,s:.86,swim:1,v:{c:'#6CBF3F',c2:'#F0F7B8',c3:'#2F7D46',eye:1.2,bulge:1,legs:4,leg:1.4,h:.82,w:.72,web:1,head:1,hr:1.08,spot:1}},
+  croc:{n:'Crocodile',rd:1,b:4,role:'pred',hp:66,d:15,sp:80,r:20,xp:19,s:1.28,swim:1,v:{c:'#5A8F4E',c2:'#E9E8A8',c3:'#35603F',snout:'flat',tail:'croc',scale:2,head:.9,hr:.9,legs:4,leg:1.6,h:.72,w:1.2}},
+  /* these turn up once you've cleared a stage. st = stages cleared */
+  badger:{n:'Badger',rd:1,st:1,b:3,role:'neutral',hp:42,d:10,sp:72,r:15,xp:13,s:1,v:{c:'#6F6A72',c2:'#F4F1EA',c3:'#2C2830',ears:'round',ear:.7,snout:'long',tail:'stub',head:.8,hr:.92,skunk:0,mask:5,legs:4,leg:2,w:1,h:.95,sock:1,claw:2}},
+  flamingo:{n:'Flamingo',st:2,b:4,role:'prey',hp:26,d:5,sp:92,r:14,xp:11,s:1.05,swim:1,v:{c:'#F58BA8',c2:'#FFC3D0',c3:'#D85F86',snout:'beak',bird:1,neck:13,head:.7,hr:.72,legs:2,leg:13,w:.95,h:.82}},
+  bear:{n:'Bear',rd:2,st:3,b:3,role:'pred',hp:78,d:16,sp:86,r:21,xp:23,s:1.3,v:{c:'#6B4530',c2:'#B98A5E',c3:'#3E2820',ears:'round',ear:.85,snout:'long',tail:'stub',head:1,hr:1.08,legs:4,leg:4.6,claw:2,fur:2,w:1,h:1.22}},
+  raccoon:{n:'Raccoon',st:4,b:0,role:'prey',hp:30,d:6,sp:88,r:14,xp:11,s:.95,v:{c:'#8B8A92',c2:'#EDEBE6',c3:'#34303C',ears:'round',ear:.9,snout:'long',tail:'fluff',ring:1,mask:2,head:1,hr:1,legs:4,leg:3,sock:1,w:.82,h:.95}},
+  tortoise:{n:'Tortoise',rd:1,st:5,b:2,role:'slow',hp:85,d:0,sp:12,r:18,xp:22,s:1.15,v:{c:'#8F9A5A',c2:'#DCD9A0',c3:'#5E6A3C',shell:2,shc:'#8A6A3E',head:.6,hr:.78,neck:2,legs:4,leg:2,w:1,h:.92,tail:'stub'}},
+  polar:{n:'Polar bear',rd:3,st:6,b:1,role:'pred',hp:88,d:17,sp:88,r:22,xp:26,s:1.36,v:{c:'#EEF0F2',c2:'#FFFFFF',c3:'#BFC9D6',ears:'round',ear:.75,snout:'long',tail:'stub',head:.95,hr:.98,neck:1.5,legs:4,leg:5,claw:2,fur:2,w:1.08,h:1.18}},
+  buffalo:{n:'Buffalo',rd:2,st:7,b:0,role:'neutral',hp:98,d:18,sp:82,r:22,xp:25,s:1.36,v:{c:'#5B3E33',c2:'#8A6650',c3:'#33231F',ears:'flop',horn:2,snout:'long',tail:'hang',hump:1,ruff:0,fur:1,head:1,hr:1.08,legs:4,leg:4.4,sock:1,w:1.05,h:1.22}},
+  hippo:{n:'Hippo',rd:2,st:8,b:4,role:'neutral',hp:115,d:20,sp:76,r:23,xp:28,s:1.4,swim:1,v:{c:'#8C7A8E',c2:'#E3B8B8',c3:'#5F5064',ears:'round',ear:.55,snout:'pig',tail:'hang',head:1,hr:1.22,legs:4,leg:2.4,w:1.12,h:1.28}},
+  ostrich:{n:'Ostrich',rd:1,st:9,b:2,role:'prey',hp:44,d:9,sp:128,r:17,xp:18,s:1.25,v:{c:'#3B3440',c2:'#EFE6DA',c3:'#F4EEE4',snout:'beak',bird:1,neck:15,head:.6,hr:.7,legs:2,leg:13,w:1.12,h:1,wing:.4}},
+  moose:{n:'Moose',rd:2,st:10,b:1,role:'neutral',hp:120,d:21,sp:92,r:23,xp:30,s:1.4,v:{c:'#5E4334',c2:'#9A7A62',c3:'#C9B49A',ears:'flop',palm:1,snout:'long',tail:'nub',ruff:1,head:.95,hr:1.05,neck:4,legs:4,leg:9.5,lt:.82,sock:1,w:1,h:1.05}},
+  skunk:{n:'Skunk',rd:1,st:11,b:3,role:'neutral',hp:40,d:12,sp:78,r:13,xp:17,s:.95,v:{c:'#2E2A36',c2:'#4A4454',c3:'#F6F4F0',ears:'round',ear:.7,snout:'long',tail:'fluff',tl:1.15,skunk:2,head:.8,hr:.88,legs:4,leg:2.6,w:.82,h:.85}},
+  rhino:{n:'Rhino',rd:3,st:12,b:2,role:'neutral',hp:150,d:25,sp:96,r:25,xp:36,s:1.48,v:{c:'#8D8A94',c2:'#B9B4BC',c3:'#66636E',ears:'point',snout:'long',rhino:2,tail:'hang',head:1,hr:1.1,legs:4,leg:4,w:1.12,h:1.22}},
+  giraffe:{n:'Giraffe',rd:2,st:13,b:0,role:'prey',hp:95,d:18,sp:112,r:20,xp:32,s:1.35,v:{c:'#EBC06A',c2:'#FFF0CE',c3:'#A5642C',ears:'flop',horn:1,snout:'long',spot:3,tail:'hang',lt:.82,neck:20,head:.7,hr:.8,legs:4,leg:13,w:.88,h:.92}},
+  mammoth:{n:'Mammoth',rd:3,st:14,b:1,role:'neutral',hp:220,d:30,sp:74,r:29,xp:50,s:1.75,v:{c:'#7A4E34',c2:'#9C6B48',c3:'#4E3022',ears:'fan',ear:.7,trunk:1,tusk:3,dome:2,tail:'stub',fur:4,head:1,hr:1.12,legs:4,leg:4.2,w:1,h:1.35}},
   kitten:{n:'Kitten',b:-1,role:'pred',hp:16,d:6,sp:112,r:10,xp:4,s:.72,v:{c:'#F2A04E',c2:'#FFF1DC',c3:'#C4641F',ears:'cat',tail:'long',whisk:1,stripe:1,snout:'cat',cute:1,head:1,hr:1.18,legs:4,leg:2.6,slit:1,w:.75,h:.8,mask:1}},
 };
-/* what each animal evolves into, a stage after every boss. Each stage keeps what the one before it grew. They stay the animal they were: the cat parts are yours alone */
+/* what each animal evolves into, a step after every round or so: its bigger, tougher relatives. Each step keeps what the one before had */
 const GROW={
-  bunny:[['Buck-toothed bunny',{fang:1,claw:1}],['Jackalope',{antler:1,fur:1}],['Dire jackalope',{fang:3,claw:3,fur:3,quill:2}]],
-  sheep:[['Ram',{horn:-1}],['War ram',{claw:2,shell:1,leg:6}],['Thunder ram',{quill:4,c3:'#2A2440'}]],
-  boar:[['Horned boar',{horn:1,fang:3}],['Razorback',{horn:0,quill:3,claw:1}],['Iron boar',{scale:1,shell:1,claw:3}]],
-  fox:[['Imp fox',{horn:2,claw:1}],['Three-tailed fox',{tails:3,fur:2}],['Nine-tailed fox',{tails:5,glow:1,fur:3}]],
-  slug:[['Spiky snail',{horn:2}],['Toxic snail',{spot:1,horn:3}],['Doom snail',{quill:3,fang:2,horn:3}]],
-  penguin:[['Spiky penguin',{quill:1}],['Emperor penguin',{crown:1,claw:2}],['Ice emperor',{horn:3,claw:3,quill:2}]],
-  goat:[['Spiny ibex',{quill:1,fur:3}],['Frost ibex',{claw:2,crown:1,quill:2}],['Mountain king',{quill:3,fang:2,fur:5}]],
-  wolf:[['Maned wolf',{mane:1,fang:3}],['Dire wolf',{claw:2,quill:2,fur:4}],['Frost wolf',{quill:3,horn:2,fur:5}]],
-  gecko:[['Frilled gecko',{quill:1}],['Horned gecko',{horn:3,claw:1}],['Little dragon',{wing:1,horn:3,fang:2,scale:1}]],
-  camel:[['Woolly camel',{wool:1}],['Horned camel',{horn:2,fang:1}],['Dune titan',{hump:3,scale:1,shell:0,horn:2,claw:3}]],
-  jackal:[['Spiny jackal',{quill:1,fang:3}],['Tomb jackal',{claw:2,crown:1,scale:1}],['Two-headed jackal',{heads:2,quill:2,claw:3}]],
-  hedgehog:[['Horned hedgehog',{horn:1,quill:5}],['Thornback',{quill:6,claw:2}],['Living bramble',{quill:7,horn:2,fang:2,claw:3}]],
-  deer:[['Thorn stag',{quill:1}],['Crowned stag',{crown:1,fang:3,claw:1}],['Forest spirit',{glow:1,fur:3,tails:2,horn:1}]],
-  owl:[['Horned owl',{horn:2,claw:2}],['Night owl',{eyes:3,claw:3}],['Storm owl',{quill:2,horn:2,wing:1.9}]],
-  duck:[['Unicorn duck',{horn:1}],['Spurred duck',{quill:2,tuft:1}],['Hydra duck',{heads:3,claw:3}]],
-  frog:[['Horned frog',{horn:2}],['Poison frog',{horn:2,quill:1,eyes:4}],['Bull frog',{horn:3,claw:3,fang:3,shell:1}]],
-  croc:[['Spiny crocodile',{quill:1,fang:3}],['Armoured crocodile',{shell:2,claw:3}],['River dragon',{horn:3,quill:3,wing:1}]],
+  bunny:[['Hare',{c:'#8F6F52',leg:4.6,ear:1.2,w:.8}],['Jackalope',{antler:.7,c:'#A07A50'}],['Great jackalope',{antler:1.3,c:'#7C5A40',fur:1,h:1}]],
+  sheep:[['Ram',{horn:-1,c3:'#5A4038'}],['Bighorn ram',{horn:-1.7,c:'#D9C3A0',c2:'#F6EAD2'}],['Black ram',{horn:-2,c:'#4E4654',c2:'#6D6474',c3:'#2A2430',mask:0,scowl:1}]],
+  boar:[['Tusked boar',{tusk:.6,ridge:1}],['Razorback',{c:'#5E4038',ridge:3,tusk:1}],['Giant forest hog',{c:'#3E3238',c2:'#8F6A62',tusk:1.6,ridge:3,scowl:1}]],
+  fox:[['Silver fox',{c:'#5F6472',c2:'#E9ECF2',fur:1}],['Three-tailed fox',{c:'#F0A03C',tails:3,fur:1}],['Nine-tailed fox',{c:'#FFF2DC',c2:'#FFFFFF',c3:'#E0562E',tails:5,fur:2,scowl:1}]],
+  slug:[['Banded snail',{shc:'#D9A94A'}],['Giant snail',{shc:'#A8483E',c:'#D9A08C'}],['Volcano snail',{shc:'#3A3440',c:'#C8503A',c2:'#F0A070'}]],
+  penguin:[['Rockhopper',{c:'#262C40'}],['King penguin',{c:'#4A5E86',h:1.3,mask:6,c3:'#FFB02E'}],['Emperor penguin',{c:'#20222E',h:1.42,w:1,mask:6,c3:'#FFB02E',scowl:1}]],
+  goat:[['Long-horned ibex',{arc:1.1}],['Alpine ibex',{c:'#9A7B62',c2:'#EADCCB',ruff:1,arc:1.35}],['Black ibex',{c:'#40404E',c2:'#A8AAB8',arc:1.6,scowl:1}]],
+  wolf:[['Timber wolf',{c:'#8A7460',c2:'#F0E4D4',c3:'#4A3A34',ruff:1}],['Black wolf',{c:'#34343F',c2:'#7E808E',c3:'#1E1E28',ruff:1,fang:2}],['Dire wolf',{c:'#5A2F34',c2:'#C9A9A2',c3:'#2E181E',ridge:3,ruff:1,fang:3,claw:2,scowl:1}]],
+  gecko:[['Banded gecko',{spot:0,stripe:3,c:'#E9C46A',c3:'#7A4A2E'}],['Monitor lizard',{stripe:0,spot:1,c:'#7E8A4E',c3:'#4A5230',w:1.2,claw:1,snout:'long',eye:1}],['Komodo dragon',{c:'#6E6A60',c3:'#48453E',spot:0,scale:1,w:1.35,h:.78,claw:3,snout:'long',eye:.9,scowl:1}]],
+  camel:[['Bactrian camel',{hump:2,c:'#A8703C'}],['Woolly camel',{hump:2,fur:3,ruff:1,c:'#8A5A34'}],['White camel',{hump:2,fur:4,ruff:1,c:'#F0E4CC',c2:'#FFFFFF',c3:'#B89A70'}]],
+  jackal:[['Black-backed jackal',{ridge:1,c3:'#26202A'}],['Striped hyena',{stripe:2,ridge:3,c:'#B9A58A',c3:'#3A3036'}],['Spotted hyena',{stripe:0,spot:1,ridge:2,c:'#A88A58',c3:'#4A3628',w:1.05,h:.95,fang:3,scowl:1}]],
+  hedgehog:[['Desert hedgehog',{c:'#D9BC92',quill:4}],['Porcupine',{c:'#6A5248',quill:6,w:1}],['Crested porcupine',{c:'#3E3238',c3:'#2A2228',quill:7,w:1.1,h:1.1,claw:2,scowl:1}]],
+  deer:[['Stag',{antler:1.4,spot:0,ruff:1}],['Red stag',{antler:1.7,c:'#9A4A2C',ruff:1}],['Great elk',{antler:2.1,c:'#6A4A38',c2:'#CDB08E',ruff:1,fur:2,h:1}]],
+  owl:[['Long-eared owl',{ear:1.6,c:'#9A6A3C'}],['Snowy owl',{c:'#F2F2F6',c2:'#FFFFFF',c3:'#8A90A2',ears:''}],['Eagle owl',{c:'#5A3E2E',c2:'#D9A868',c3:'#2C2026',ears:'point',ear:1.6,wing:2.2,scowl:1}]],
+  duck:[['Mallard',{mask:7,c:'#A9A29A',c3:'#1F7A55'}],['Goose',{mask:0,c:'#8E8478',c2:'#F2EEE6',c3:'#5E564E',neck:9,h:1}],['Swan',{mask:0,c:'#FFFFFF',c2:'#FFFFFF',c3:'#D5DAE6',neck:13,h:1.05,w:1.25,wing:1,scowl:1}]],
+  frog:[['Tree frog',{c:'#A6D83A',c3:'#F07A2E',spot:0,sock:1}],['Poison frog',{c:'#2E7FD9',c2:'#7CC8F2',c3:'#15233F',spot:1,sock:1}],['Bullfrog',{c:'#5E7A34',c2:'#E8E2A0',c3:'#3A4A24',spot:1,sock:0,w:1,h:1.05,scowl:1}]],
+  croc:[['Alligator',{c:'#4A5A48',c3:'#2C3A30'}],['Nile crocodile',{c:'#8A8A54',c3:'#565A34',w:1.32,claw:1,ridge:2}],['Ancient crocodile',{c:'#3E4650',c2:'#C8C8A8',c3:'#262C36',w:1.45,h:.85,claw:3,ridge:4,scowl:1}]],
+  badger:[['Honey badger',{c:'#2C2830',c3:'#201C24',skunk:1,mask:0}],['Great badger',{c:'#4A444E',claw:4,ridge:1,skunk:0,mask:5}],['Old badger',{c:'#8E8890',claw:4,fur:3,scowl:1}]],
+  flamingo:[['Bright flamingo',{c:'#FF6A8E'}],['Scarlet ibis',{c:'#E0383E',c2:'#FF8A7A',c3:'#8E1E2C'}],['Great crane',{c:'#F2F2F6',c2:'#FFFFFF',c3:'#C23A3A',neck:16,leg:15,wing:1}]],
+  bear:[['Black bear',{c:'#33303A',c2:'#A07A58',c3:'#201E26'}],['Grizzly',{c:'#8A5C36',c2:'#D0A070',fur:4,hump:1,claw:3}],['Cave bear',{c:'#4E3428',c2:'#8A6448',fur:5,ruff:1,claw:4,fang:3,scowl:1}]],
+  raccoon:[['Ringtail',{c:'#B99A72',c2:'#FFF4E0',tl:1.25}],['Red panda',{c:'#C6522A',c2:'#FFF0DC',c3:'#3A1E1E',mask:1,ear:1.1}],['Bandit raccoon',{c:'#5A5866',c3:'#1E1A26',mask:2,fur:3,claw:2,scowl:1}]],
+  tortoise:[['Leopard tortoise',{shc:'#D0A85A'}],['Spurred tortoise',{shc:'#B9824A',c:'#B98E5A',claw:2}],['Giant tortoise',{shc:'#5E5A50',c:'#7E7A6A',shell:3,neck:5}]],
+  polar:[['Big polar bear',{fur:3}],['Ice bear',{c:'#D5E4F2',c3:'#93AECB',claw:3,ruff:1}],['Great white bear',{c:'#FFFFFF',fur:5,ruff:1,claw:4,fang:3,scowl:1}]],
+  buffalo:[['Bison',{fur:3,ruff:1,c:'#6E4A34'}],['Cape buffalo',{c:'#3A3236',c2:'#6A5E60',horn:3,ruff:0,fur:0}],['White bison',{c:'#EFE4D2',c2:'#FFFFFF',c3:'#A89078',horn:3,fur:4,ruff:1,scowl:1}]],
+  hippo:[['River hippo',{tusk:.5}],['Bull hippo',{c:'#6E5E74',tusk:1}],['Great hippo',{c:'#54485E',c2:'#C99AA0',tusk:1.5,scowl:1}]],
+  ostrich:[['Rhea',{c:'#8A7A6A',c3:'#D9CBB8'}],['Emu',{c:'#5E4A3A',c3:'#3A6E9A',mask:7}],['Cassowary',{c:'#1E1A24',c3:'#2E7FC9',mask:7,dome:1,claw:3,scowl:1}]],
+  moose:[['Bull moose',{palm:1.25,c:'#4E362C'}],['Snow moose',{c:'#A89A90',c2:'#E9E2DA',fur:3}],['Giant moose',{c:'#3A2C2A',c2:'#7A6456',fur:4,h:1.2,scowl:1}]],
+  skunk:[['Striped skunk',{skunk:1}],['Spotted skunk',{skunk:0,spot:1}],['King skunk',{skunk:1,spot:0,fur:3,tails:2,scowl:1}]],
+  rhino:[['White rhino',{c:'#B9B5B6',c2:'#E2DDDC',rhino:3}],['Black rhino',{c:'#4E4C58',c2:'#7E7A86',rhino:3}],['Woolly rhino',{c:'#7E5638',c2:'#A87C58',rhino:4,fur:5,scowl:1}]],
+  giraffe:[['Tall giraffe',{neck:23}],['Dark giraffe',{c:'#D9A04A',c3:'#6E3A1E'}],['White giraffe',{c:'#FFF6E4',c2:'#FFFFFF',c3:'#D8BE98',neck:25}]],
+  mammoth:[['Woolly mammoth',{fur:6}],['Great tusker',{tusk:4,c:'#5E3A2A'}],['Ice age king',{tusk:5,c:'#C9B8A4',c2:'#EFE6DA',c3:'#8A7664',scowl:1}]],
 };
-function evolved(kind,n){const k=KIND[kind],v={...k.v},G=GROW[kind];if(!G)return v;for(let i=0;i<Math.min(3,n);i++)Object.assign(v,G[i][1]);if(n>0){v.c=shade(v.c,-.05*n);if(n>2){v.slit=1;v.eyeC='#FF6A4A';}}return v;}
+function evolved(kind,n){const v={...KIND[kind].v},G=GROW[kind];if(G)for(let i=0;i<Math.min(3,n);i++)Object.assign(v,G[i][1]);return v;}
 const mobName=(kind,n)=>n>0&&GROW[kind]?GROW[kind][Math.min(3,n)-1][0]:KIND[kind].n;
 const BLOOK={
   loaf:{c:'#D08A3E',c2:'#FBE0AC',c3:'#A35F22',loaf:1,w:1.15,h:1.2,head:1,legs:0,leg:0,ears:'cat',ear:1.1,whisk:2,snout:'cat',slit:1},
   dot:{c:'#EE8430',c2:'#FFF0D8',c3:'#A9481A',ears:'cat',tail:'long',whisk:2,snout:'cat',slit:1,stripe:2,head:1,hr:1.05,legs:4,leg:7,claw:2,mask:1,eyeC:'#FF5A5A',w:1.05},
-  hair:{c:'#6B5480',c2:'#B49ACB',c3:'#3F2E54',fur:6,w:1.05,h:1.25,legs:2,leg:2,eyes:5,eye:1.05,slit:1,ears:'cat',ear:1.2,snout:'cat',fang:3},
-  fish:{c:'#3F86A8',c2:'#D8F3EC',c3:'#235578',fin:1,tail:'fish',gill:1,scale:1,whisk:4,legs:2,leg:2,web:1,ears:'cat',snout:'cat',slit:1,head:1,hr:1.15,w:1.1,h:1.1},
-  queen:{c:'#F3EFFA',c2:'#FFFFFF',c3:'#C7BCE6',ears:'cat',ear:1.2,tuft:1,tail:'fluff',tails:5,whisk:3,snout:'cat',slit:1,eyeC:'#6FCBFF',fur:3,crown:1,head:1,hr:1.12,legs:4,leg:6,claw:1,bean:1,cute:1},
+  hair:{c:'#6B5480',c2:'#B49ACB',c3:'#3F2E54',fur:6,w:1.05,h:1.25,legs:2,leg:2,slit:1,eye:1.2,ears:'cat',ear:1.2,snout:'cat',fang:3},
+  fish:{c:'#3F86A8',c2:'#D8F3EC',c3:'#235578',fin:1,tail:'fish',gill:1,scale:1,whisk:4,legs:4,leg:2,web:1,snout:'cat',slit:1,head:1,hr:1.15,w:1.1,h:1.1},
+  tusk:{c:'#54383A',c2:'#B0807A',c3:'#2A1C22',ears:'point',snout:'pig',tail:'stub',tusk:2.6,ridge:4,head:1,hr:1.15,legs:4,leg:3.6,fur:2,sock:1,w:1.05,h:1.25,scowl:1},
+  bear:{c:'#7A4E2E',c2:'#D0A070',c3:'#3E2820',ears:'round',ear:.85,snout:'long',tail:'stub',head:1,hr:1.12,legs:4,leg:4.6,claw:4,fur:4,hump:1,ruff:1,w:1.05,h:1.28,scowl:1,fang:2},
+  croc:{c:'#4A6A48',c2:'#D9DCA0',c3:'#2C4230',snout:'flat',tail:'croc',ridge:4,scale:1,head:.9,hr:.95,legs:4,leg:2,claw:3,h:.85,w:1.35,scowl:1},
+  owl:{c:'#5A4668',c2:'#E0CFEA',c3:'#33283F',ears:'point',ear:1.6,snout:'beak',wing:2.6,fly:1,bird:1,eye:1.6,slit:1,eyeC:'#FFC23A',w:1.05,h:1.2,legs:2,leg:1.8,head:1,hr:1.2,mask:4,scowl:1},
+  wolf:{c:'#3A4260',c2:'#B8C6E4',c3:'#1E2438',ears:'point',snout:'long',tail:'fluff',ruff:1,ridge:3,fur:3,head:1,mask:1,legs:4,leg:7,fang:3,claw:3,w:1.08,h:1.02,scowl:1,slit:1,eyeC:'#9FE0FF'},
+  mam:{c:'#8A5638',c2:'#B07A50',c3:'#4E3022',ears:'fan',ear:.7,trunk:1,tusk:4,dome:2,tail:'stub',fur:5,head:1,hr:1.12,legs:4,leg:4.2,w:1,h:1.35,scowl:1},
+  queen:{c:'#F3EFFA',c2:'#FFFFFF',c3:'#C7BCE6',ears:'cat',ear:1.2,tuft:1,tail:'fluff',tails:3,whisk:3,snout:'cat',slit:1,eyeC:'#6FCBFF',fur:3,ruff:1,crown:1,head:1,hr:1.12,legs:4,leg:6,claw:1,bean:1,cute:1},
 };
+/* four of these end rounds 1 to 4. st = stages you must have cleared before it turns up */
 const BOSS={
   loaf:{n:'Loaf',sub:'has tucked in every single paw',hp:300,d:16,r:46,s:2.5,sp:62,p:['slam','ring','slam','crumbs'],v:BLOOK.loaf},
   dot:{n:'Dottie',sub:'will get that red dot',hp:270,d:14,r:38,s:2.2,sp:118,p:['charge','charge','fan','charge3'],v:BLOOK.dot},
   hair:{n:'The Hairball',sub:'was coughed up by something bigger',hp:320,d:14,r:44,s:2.4,sp:70,p:['fan','spiral','summon','fan'],v:BLOOK.hair},
   fish:{n:'Captain Catfish',sub:'smells like dinner, and knows it',hp:320,d:16,r:44,s:2.4,sp:92,p:['rain','charge','ring','rain'],v:BLOOK.fish},
-  queen:{n:'Queen Tabitha the Ninth',sub:'everything is hers, and everything is cat',hp:520,d:19,r:48,s:2.6,sp:104,p:['charge','ring','fan','slam','summon','charge3','spiral','rain'],v:BLOOK.queen},
+  tusk:{n:'Old Trufflesnout',sub:'was here first',hp:310,d:16,r:44,s:2.4,sp:96,p:['charge','slam','charge','charge3'],v:BLOOK.tusk},
+  wolf:{n:'Moonhowler',sub:'never hunts alone',st:2,hp:290,d:15,r:40,s:2.3,sp:120,p:['charge','summon','charge3','ring'],pup:'wolf',v:BLOOK.wolf},
+  owl:{n:'Professor Hoot',sub:'has read about you',st:3,hp:280,d:14,r:42,s:2.4,sp:104,p:['fan','slam','spiral','fan'],shot:'#D9C6E8',v:BLOOK.owl},
+  croc:{n:'Snapjaw',sub:'was pretending to be a log',st:5,hp:340,d:17,r:44,s:2.4,sp:84,p:['charge','ring','charge','rain'],v:BLOOK.croc},
+  bear:{n:'Big Bramble',sub:'has been woken up early',st:7,hp:360,d:18,r:46,s:2.5,sp:88,p:['slam','ring','charge','slam'],v:BLOOK.bear},
+  mam:{n:'The Last Mammoth',sub:'remembers the ice',st:10,hp:400,d:18,r:52,s:2.6,sp:72,p:['ring','slam','charge3','crumbs'],v:BLOOK.mam},
+  queen:{n:'Queen Tabitha',sub:'everything is hers, and everything is cat',hp:700,d:19,r:56,s:3.05,sp:106,p:['charge','ring','fan','slam','summon','charge3','spiral','rain'],v:BLOOK.queen},
 };
+/* the mega boss is a different Tabitha at each stage: name, coat, belly, markings, extras */
+const QUEENS=[['First','#F3EFFA','#FFFFFF','#C7BCE6'],['Second','#E9A04C','#FFF0D8','#A9571C',{stripe:2}],['Third','#8F94A8','#E6E8F0','#4E5268',{stripe:2}],['Fourth','#3A3444','#8A8098','#1E1A28'],['Fifth','#E8D2B0','#FFF6E4','#6A4434',{mask:3,sock:1}],['Sixth','#B5562E','#F6D2B0','#6E2A14',{stripe:1}],['Seventh','#D9C08A','#FFF4D8','#5A4020',{spot:1}],['Eighth','#F4F1EA','#FFFFFF','#2E2838',{spot:2}],['Ninth','#6E88B8','#D8E4F8','#34466E'],['Tenth','#7A4E3A','#D8B49A','#3E241A',{stripe:3}],['Eleventh','#D8E8F0','#FFFFFF','#6FA0C0',{stripe:1}],['Twelfth','#54304A','#C090B0','#2A1424',{ridge:3}],['Thirteenth','#17141E','#4A4458','#8E2F58',{stripe:2}],['Fourteenth','#C77FD6','#F3B9E4','#7E3A94',{stripe:3}],['Fifteenth','#F2C14A','#FFF3C4','#B06A12',{stripe:2,mane:1}]];
+const ROUNDS=5,STAGES=15;
 /* where you start. ok(save) says if you've earned it */
 const GENES={
   blob:{n:'Plain blob',d:'Nothing. Yet.',c:'#7F9BF0',c2:'#D3DEFF',ok:()=>1},
@@ -597,10 +709,11 @@ addEventListener('resize',fit);fit();
 /* ---------- what is kept on this phone ---------- */
 const KEY='eic:save',RUNKEY='eic:run';
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'));}catch(e){return d;}};
-const SV=load(KEY,{life:1,pick:1,gene:'blob',world:'isle',wins:0,bosses:0,kills:0,friends:0,fullcat:0,runs:0,best:0,evo:{},met:{},album:[],mute:0,auto:0});
+const SV=load(KEY,{life:1,pick:1,clear:0,gene:'blob',world:'isle',wins:0,bosses:0,kills:0,friends:0,fullcat:0,runs:0,best:0,evo:{},met:{},album:[],mute:0,auto:0});
+SV.clear=clamp(Math.max(SV.clear,SV.life-1),0,STAGES);SV.life=Math.min(STAGES,SV.clear+1);SV.pick=clamp(SV.pick,1,SV.life);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV));}catch(e){}};
 const dropRun=()=>{try{localStorage.removeItem(RUNKEY);}catch(e){}};
-function keptRun(){try{const r=JSON.parse(localStorage.getItem(RUNKEY));return r&&r.v===3&&GENES[r.gene]&&WORLDS[r.world]?r:null;}catch(e){return null;}}
+function keptRun(){try{const r=JSON.parse(localStorage.getItem(RUNKEY));return r&&r.v===4&&GENES[r.gene]&&WORLDS[r.world]?r:null;}catch(e){return null;}}
 
 /* ---------- sound: tiny synth noises, no files ---------- */
 let ac=null;const lastS={};
@@ -617,14 +730,16 @@ function sfx(n){if(!ac||SV.mute||demo||ac.state!=='running')return;const t=perfo
 /* ---------- a run ---------- */
 if(!Object.hasOwn(WORLDS,SV.world))SV.world='isle';
 let S=null,demo=true,paused=false,P=null,mobs=[],foods=[],shots=[],zones=[],fx=[],pois=[],boss=null,arena=null,cam={x:CX,y:CY,sh:0},slow=0,T=0;
-const DAY=100,BOSS_AT=[190,390,600,820],END=3;
+const DAY=100,BOSS_AT=[150,315,485,655,830],END=ROUNDS-1;
 const joy={x:0,y:0,on:false,atk:false};
-const BASE=()=>({hp:70,dmg:10,spd:106,size:.82,arm:0,regen:.35,dcd:1.5,crit:.05,critd:1.8,xp:1,fruit:1,meat:1,fish:1,fheal:0,sneak:0,ambush:0,thorn:0,venom:0,leech:0,miss:0,night:0,pals:1,palp:1,kb:1,luck:0,cards:3,soft:1,cute:0,rage:0,glow:0,purr:0,echo:0,lives:0,block:0,vanish:0,recruit:0,cold:0,heat:0,swim:0,fishy:0,king:0,chew:1,sense:0});
+const BASE=()=>({hp:70,dmg:10,spd:106,size:.82,arm:0,regen:.35,dcd:1.5,crit:.05,critd:1.8,xp:1,fruit:1,meat:1,fish:1,fheal:0,sneak:0,ambush:0,thorn:0,venom:0,leech:0,miss:0,night:0,pals:1,palp:1,kb:1,luck:0,cards:3,soft:1,cute:0,rage:0,glow:0,purr:0,echo:0,lives:0,block:0,vanish:0,recruit:0,cold:0,heat:0,swim:0,fishy:0,king:0,chew:1,sense:0,vex:0,grab:0,hump:0,buff:0});
+/* four different bosses for rounds 1 to 4; the newest one you've unlocked is always among them */
+function bossOrder(c){const all=Object.keys(BOSS).filter(k=>k!=='queen'&&(BOSS[k].st||0)<=c).sort(()=>Math.random()-.5),nu=all.find(k=>BOSS[k].st&&BOSS[k].st===c);const o=(nu?[...all.filter(k=>k!==nu).slice(0,3),nu]:all).slice(0,4),e=o.findIndex(k=>!BOSS[k].st);/* round 1 is never one of the wilder ones */if(e>0)o.unshift(...o.splice(e,1));else if(e<0)o[0]=all.find(k=>!BOSS[k].st);return o;}
 function newRun(from){
   const ge=GENES[from?from.gene:demo?'blob':SV.gene];world=from?from.world:demo?'isle':SV.world;newLand(from?from.seed:Math.floor(Math.random()*1e6));
-  S={v:3,seed:runSeed,gene:from?from.gene:demo?'blob':SV.gene,world,life:from?from.life:SV.pick,time:0,lvl:1,xp:0,evo:{},atk:[],cat:0,bossN:0,kills:0,bosses:0,friends:0,mut:1,perm:{},queue:[],endless:0,used:0,done:[],full:0,order:Object.keys(BOSS).filter(k=>k!=='queen').sort(()=>Math.random()-.5),...(from?from.s:{})};
+  S={v:4,seed:runSeed,gene:from?from.gene:demo?'blob':SV.gene,world,life:from?from.life:SV.pick,time:0,lvl:1,xp:0,evo:{bop:1,hop:1},eq:{a:['bop'],m:'hop',u:null},unl:SV.clear,cat:0,bossN:0,kills:0,bosses:0,friends:0,mut:1,perm:{},queue:[],endless:0,used:0,done:[],full:0,order:bossOrder(from?0:SV.clear),...(from?from.s:{})};
   mobs=[];foods=[];shots=[];zones=[];fx=[];boss=null;arena=null;slow=0;
-  P={cds:[0,0],ang:.8,x:from?from.x:CX,y:from?from.y:CY,vx:0,vy:0,dir:1,hp:1,cd:0,dcd:0,ucd:0,inv:1,ph:0,swing:0,dash:0,hide:0,nap:0,fast:0,combo:0,blockT:0,crit:0,sq:0,hit:0,me:1};
+  P={cds:[0,0],ang:.8,x:from?from.x:CX,y:from?from.y:CY,vx:0,vy:0,dir:1,hp:1,cd:0,dcd:0,ucd:0,sharp:0,puffed:0,howl:0,frenzy:0,inv:1,ph:0,swing:0,dash:0,hide:0,nap:0,fast:0,combo:0,blockT:0,crit:0,sq:0,hit:0,me:1};
   if(!from&&!demo){for(const e of ge.e||[])S.evo[e]=(S.evo[e]||0)+1;}
   decor.clear();tune();P.hp=from?Math.min(P.st.hp,from.hp):P.st.hp;
   placeAt.clear();pois=[];poiFor='';findPlaces();
@@ -635,39 +750,46 @@ const PG=1050,placeAt=new Map();let poiFor='';
 function place(i,j){const k=key(i,j);let q=placeAt.get(k);if(q!==undefined)return q;q=null;const id=i+','+j;if((i||j)&&(Math.abs(i)<2&&Math.abs(j)<2?hash(i,j,61)<.75:hash(i,j,61)<.5))for(let n=0;n<8&&!q;n++){const x=CX+(i-.4+hash(i,j,62+n)*.8)*PG,y=CY+(j-.4+hash(i,j,82+n)*.8)*PG;if(inWater(x,y)||inWater(x+30,y)||inWater(x-30,y))continue;const h=hash(i,j,60),b=biome(x,y),t=h<.3?'box':h<.45?'egg':h<.72?['nip','spring','post','post','spring'][b]:['spring','post','nip','nip','post'][b];q={t,x,y,p:0,used:S.done.includes(id)?1:0,i:id,n:0};}
   placeAt.set(k,q);return q;}
 function findPlaces(){const a=Math.round((P.x-CX)/PG),b=Math.round((P.y-CY)/PG);if(poiFor===a+','+b)return;poiFor=a+','+b;pois=[];for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){const q=place(i,j);if(q)pois.push(q);}}
-function saveRun(){if(demo||!S||S.over)return;const {seed,gene,world,life,...s}=S;try{localStorage.setItem(RUNKEY,JSON.stringify({v:3,seed,gene,world,life,x:P.x,y:P.y,hp:P.hp,s}));}catch(e){}}
+function saveRun(){if(demo||!S||S.over)return;const {seed,gene,world,life,...s}=S;try{localStorage.setItem(RUNKEY,JSON.stringify({v:4,seed,gene,world,life,x:P.x,y:P.y,hp:P.hp,s}));}catch(e){}}
 
+/* the loadout: two attacks, a dash and a buff. Everything learned stays in S.evo; only what's worn counts and shows */
+const wear=(evo,eq)=>{const o={};for(const k in evo)if(evo[k]&&(EVO[k].t==='p'||eq.a.includes(k)||eq.m===k||eq.u===k))o[k]=evo[k];return o;};
+/* where a new thing goes: an empty slot, or in place of the plain one you started with. force puts it on anyway, for the picture on its card */
+function slotIn(eq,k,evo,force){const q={a:[...eq.a],m:eq.m,u:eq.u},t=EVO[k].t;if(t==='a'&&!q.a.includes(k)){const i=q.a.findIndex(z=>z==='bop'&&evo.bop<2);if(q.a.length<2)q.a.push(k);else if(i>=0)q.a[i]=k;else if(force)q.a[1]=k;}
+  if(t==='m'&&(q.m==='hop'||!q.m||force))q.m=k;if(t==='u'&&(!q.u||force))q.u=k;return q;}
 /* evolutions change numbers (tune) and looks (lookNow) */
 const setsOf=evo=>{const n={};for(const k in evo)if(evo[k])for(const a of EVO[k].a)n[a]=(n[a]||0)+1;return n;};
 /* Catness goes from 0 to 10: one for each cat part, two for a legendary one. Kept as 0 to 100 inside */
 const catOf=evo=>{let c=0;for(const k in evo)if(evo[k]&&EVO[k].cat)c+=EVO[k].cat;return Math.min(100,c*10);};
-function lookNow(evo,gene,full){const ge=GENES[gene],L=lookOf({c:ge.c,c2:ge.c2});let n=0;for(const k in EVO)if(evo[k]){n+=evo[k];EVO[k].v&&EVO[k].v(evo[k],L);}
+function lookNow(evo,gene,full){const ge=GENES[gene],L=lookOf({c:ge.c,c2:ge.c2});let n=0;for(const k in EVO)if(evo[k]&&!EVO[k].base){n+=evo[k];EVO[k].v&&EVO[k].v(evo[k],L);}
   L.head=n<2?0:clamp(.3+n/8,0,1);L.leg=Math.min(8,3+n*.22+(evo.pounce?.6:0));L.hr=1+(L.cute?.08:0);if(L.legs===2&&n>=2)L.legs=4;if(n<2)L.w*=.95;
   if(catOf(evo)>=60&&L.snout!=='beak')L.snout='cat';if(catOf(evo)>=30)L.mask=1;
   if(full){L.ears='cat';L.whisk=Math.max(2,L.whisk);L.slit=1;L.snout='cat';if(!L.tail||L.tail==='rat')L.tail='long';L.stripe=Math.max(1,L.stripe);L.bean=1;L.mask=1;L.head=1;L.legs=Math.max(4,L.legs);if(!evo.cheshire){L.c='#F0913C';L.c2='#FFF0DA';L.c3='#B9581C';}}return L;}
-const ATKS=['claws','peck','butt','spit','whip','hairball'];
 function tune(){const s=BASE(),ge=GENES[S.gene],n=setsOf(S.evo),old=P.st?P.st.hp:0;
   s.hp+=(S.lvl-1)*4+(ge.hp||0);s.dmg+=(S.lvl-1)*.75;s.size+=(S.lvl-1)*.014;s.spd+=(S.lvl-1)*1.1;const pm=S.perm;s.regen+=(pm.regen||0)*.5;s.dmg*=1+(pm.dmg||0)*.08;s.spd*=1+(pm.spd||0)*.06;s.xp+=(pm.xp||0)*.08;s.hp+=(pm.hp||0)*15;s.spd*=ge.sp||1;s.dmg*=ge.dm||1;
-  for(const k in S.evo)if(S.evo[k]&&EVO[k].s)EVO[k].s(S.evo[k],s);
+  const q=S.eq,own=t=>Object.keys(S.evo).filter(k=>S.evo[k]&&EVO[k].t===t);q.a=q.a.filter(k=>S.evo[k]);for(const k of own('a'))if(q.a.length<2&&!q.a.includes(k))q.a.push(k);if(!S.evo[q.m])q.m=own('m')[0];if(!S.evo[q.u])q.u=own('u')[0]||null;
+  const on=wear(S.evo,q);for(const k in on)if(EVO[k].s)EVO[k].s(on[k],s);
   if(n.hunt>=3)s.dmg*=1.15;if(n.hunt>=6){s.dmg*=1.2;s.leech+=.04;}if(n.chonk>=3)s.hp+=30;if(n.chonk>=6){s.hp+=60;s.arm+=15;}
   if(n.trick>=3)s.dcd*=.75;if(n.trick>=6)s.miss+=.16;if(n.pals>=3){s.pals+=1;s.palp+=.3;}if(n.pals>=6){s.pals+=2;s.palp+=.6;}if(n.prick>=3)s.thorn+=6;if(n.prick>=6){s.thorn+=16;s.arm+=15;}
   S.cat=S.full?100:catOf(S.evo);
   if(S.full){s.hp+=50;s.dmg*=1.25;s.spd*=1.08;s.night+=4;s.miss+=.05;}
-  P.st=s;P.n=n;P.look=lookNow(S.evo,S.gene,S.full);P.r=13*s.size;if(old&&s.hp>old)P.hp+=s.hp-old;P.hp=Math.min(P.hp,s.hp);
-  /* two attacks at most; the first one you grow replaces the bop */
-  S.atk=S.atk.filter(k=>S.evo[k]);for(const k of ATKS)if(S.evo[k]&&!S.atk.includes(k))S.atk.push(k);P.atks=S.atk.length?S.atk:['bop'];P.atk=P.atks[0];P.move=['pounce','roll','burrow','wings','zoom'].find(k=>S.evo[k])||'hop';P.ult=['yowl','bump','nap','stink','belly','litter'].find(k=>S.evo[k])||null;}
+  P.st=s;P.n=n;P.look=lookNow(on,S.gene,S.full);P.r=13*s.size;if(old&&s.hp>old)P.hp+=s.hp-old;P.hp=Math.min(P.hp,s.hp);
+  P.atks=q.a;P.atk=q.a[0];P.move=q.m;P.ult=q.u;}
 const needXp=l=>Math.round(9+l*6+l*l*1.05);
 /* after each boss the animals evolve */
-const stageNow=()=>{if(WORLDS[S.world].old)return 3;return clamp(S.bossN*.9+S.time/3000+(S.endless?1:0)-.1,0,3);};
-const hard=()=>1+(S.life-1)*.105+(S.endless?(S.time-BOSS_AT[3])/500:0);
+const stageNow=()=>{if(WORLDS[S.world].old)return 3;return clamp(S.bossN*.72+S.time/3000+(S.endless?1:0)-.1,0,3);};
+const hard=()=>1+(S.life-1)*.05+(S.endless?(S.time-BOSS_AT[END])/500:0);
 
 /* ---------- animals ---------- */
 function mob(kind,x,y,tier,star){const k=KIND[kind],b=(WORLDS[S.world].big||1),big=(1+.1*tier)*b,m={kind,k,x,y,tier,vx:0,vy:0,dir:Math.random()<.5?1:-1,ph:rnd(9),max:k.hp*1.15*(1+.6*tier)*(1+(hard()-1)*.8)*(b>1?1.35:1),dmg:k.d*1.15*(1+.32*tier)*hard()*(b>1?1.15:1),spd:k.sp*(1+.04*tier),r:k.r*big,s:k.s*big,look:lookOf(evolved(kind,Math.round(tier))),think:rnd(.3),mode:'idle',cd:rnd(1),wind:0,lunge:0,stun:0,fear:0,mad:0,pois:0,poisT:0,full:rnd(4),wx:x,wy:y,hit:0,seen:0,inv:0};
   m.ang=rnd(TAU);if(star){m.star=1;m.max*=2.3;m.dmg*=1.3;m.s*=1.28;m.r*=1.25;}m.hp=m.max;mobs.push(m);return m;}
 function spot(ax,ay,r0,r1,land){for(let i=0;i<14;i++){const a=rnd(TAU),d=rnd(r0,r1),x=ax+Math.cos(a)*d,y=ay+Math.sin(a)*d;if(!(land&&inWater(x,y))&&!(arena&&Math.hypot(x-arena.x,y-arena.y)<arena.r+60))return[x,y];}return null;}
-function spawn(first){const q=spot(P.x,P.y,first?230:430,900);if(!q)return;const b=biome(q[0],q[1]),opts=Object.keys(KIND).filter(k=>KIND[k].b===b);if(!opts.length)return;
-  const st=stageNow(),wPred=clamp(.08+S.bossN*.09+S.time/2600+S.cat/600+(night()?.12:0),0,.5),r=Math.random();const role=r<wPred?'pred':r<wPred+.2?'neutral':r<wPred+.3&&b===0?'slow':'prey';
-  const pool=opts.filter(k=>KIND[k].role===role),kind=pickOf(pool.length?pool:opts);let t=clamp(Math.floor(st+rnd(-.75,.85)),0,3);if(WORLDS[S.world].old)t=3;
+/* who lives here in this round. New animals join every round, and one more kind for each stage you've cleared */
+const kindsAt=b=>Object.keys(KIND).filter(k=>KIND[k].b===b&&(KIND[k].st||0)<=S.unl&&(KIND[k].rd||0)<=S.bossN+(S.life>3?1:0)+(S.time>75?1:0));
+function spawn(first){const q=spot(P.x,P.y,first?230:430,900);if(!q)return;const b=biome(q[0],q[1]);let opts=kindsAt(b);if(!opts.length)return;
+  /* from round 3 on, some wander in from the land next door */if(S.bossN>1&&Math.random()<.07*S.bossN)opts=kindsAt(pickOf([[2,3,4],[3],[0],[0,1,4],[0,3]][b]));
+  const st=stageNow(),wPred=clamp(.08+S.bossN*.09+S.time/2600+S.cat/600+(night()?.12:0),0,.5),r=Math.random();let role=r<wPred?'pred':r<wPred+.2?'neutral':r<wPred+.3&&b===0?'slow':'prey';
+  if(!opts.some(k=>KIND[k].role===role))role=opts.some(k=>KIND[k].role==='neutral')&&S.bossN?'neutral':'prey';const pool=opts.filter(k=>KIND[k].role===role),kind=pickOf(pool.length?pool:opts);let t=clamp(Math.floor(st+rnd(-.75,.85)),0,3);if(WORLDS[S.world].old)t=3;
   const n=S.time>150&&KIND[kind].pack||1;for(let i=0;i<n;i++)mob(kind,q[0]+rnd(-30,30)*i,q[1]+rnd(-30,30)*i,t,!i&&S.time>45&&Math.random()<.06+S.bossN*.02);}
 /* food is eaten in bites. n bites left of N; shine means it heals */
 const BITES={fruit:2,shroom:2,meat:3,fish:2,gold:3,gene:1,bossfruit:5},FOODV={fruit:4,shroom:5,meat:5,fish:9,gold:22,gene:0,bossfruit:0};
@@ -684,7 +806,7 @@ const shake=n=>{if(!still)cam.sh=Math.max(cam.sh,n);};
 
 /* everything that hurts goes through here */
 function hurtMob(m,d,by,o={}){if(m.hp<=0||m.inv>0)return;let c=false;
-  if(by===P){const s=P.st;if(m.seen<=0&&m.mode!=='boss')d*=1+s.ambush;if(s.rage&&P.hp<s.hp*.5)d*=1+s.rage;if(s.swim>1&&inWater(P.x,P.y))d*=1.25;c=o.crit||P.crit>0||Math.random()<s.crit;if(c){d*=s.critd;}if(s.leech)P.hp=Math.min(s.hp,P.hp+d*s.leech);if(s.venom&&!o.dot)venom(m,s.venom);m.mad=8;m.last=P;}
+  if(by===P){const s=P.st;if(m.seen<=0&&m.mode!=='boss')d*=1+s.ambush;if(s.rage&&P.hp<s.hp*.5)d*=1+s.rage;if(s.swim>1&&inWater(P.x,P.y))d*=1.25;if(P.sharp>0)d*=1.3+(S.evo.sharpen||1)*.12;if(P.howl>0)d*=1.2+(S.evo.howl||1)*.1;if(s.vex&&(P.since||9)<4)d*=1+s.vex;c=o.crit||P.crit>0||Math.random()<s.crit;if(c){d*=s.critd;}if(s.leech)P.hp=Math.min(s.hp,P.hp+d*s.leech);if(s.venom&&!o.dot)venom(m,s.venom);m.mad=8;m.last=P;}
   else if(by){m.mad=Math.max(m.mad,4);m.last=by;}
   m.hp-=d;m.hit=.14;m.seen=3;if(!o.dot){word(m.x,m.y-m.r*2.4,Math.max(1,Math.round(d)),c?'#FFD04F':by===P?'#fff':'#D9CFE4',c);puff(m.x,m.y-m.r,shade(m.look.c,.2),4);if(by===P){sfx(c?'crit':'hit');if(c)shake(3);}}
   if(o.kb&&by){const a=Math.atan2(m.y-by.y,m.x-by.x),k=o.kb*(m.boss?.12:1)*18/m.r;m.vx+=Math.cos(a)*k;m.vy+=Math.sin(a)*k;}
@@ -700,43 +822,54 @@ function die(m,by){const mine=by===P||(by&&by.pal);puff(m.x,m.y-m.r,shade(m.look
 function hurtMe(d,by,o={}){const s=P.st;if(S.over||P.inv>0||P.nap>0||P.hide>0)return false;if(demo){P.inv=.6;P.hit=.2;return true;}
   if(Math.random()<s.miss){word(P.x,P.y-40,'missed','#CDE9FF');P.inv=.25;return false;}
   if(s.block&&P.blockT<=0){P.blockT=s.block;word(P.x,P.y-40,'clonk','#FFD9A0',1);P.inv=.4;return false;}
-  d*=s.soft*100/(100+s.arm);P.hp-=d;P.inv=.45;P.hit=.25;P.since=0;word(P.x,P.y-42,'-'+Math.max(1,Math.round(d)),'#FF7480',1);sfx('hurt');shake(5);
-  if(by&&s.thorn&&by.hp>0)hurtMob(by,s.thorn,P,{dot:0});
+  d*=s.soft*100/(100+s.arm+(P.puffed>0?40+(S.evo.puff||1)*20:0));P.hp-=d;P.inv=.45;P.hit=.25;P.since=0;word(P.x,P.y-42,'-'+Math.max(1,Math.round(d)),'#FF7480',1);sfx('hurt');shake(5);
+  {const th=s.thorn+(P.puffed>0?6+(S.evo.puff||1)*6:0);if(by&&th&&by.hp>0)hurtMob(by,th,P,{dot:0});}
   if(by&&by.x!==undefined){const a=Math.atan2(P.y-by.y,P.x-by.x);P.vx+=Math.cos(a)*(o.kb||130);P.vy+=Math.sin(a)*(o.kb||130);}
   if(P.hp<=0){if(s.lives&&S.used<s.lives){S.used++;P.hp=s.hp*.5;P.inv=2.5;banner('Still got lives left',`${s.lives-S.used} to go`);blast(P.x,P.y,170,s.dmg*2,'#FFD04F');sfx('meow');}
     else{P.hp=0;S.over=1;slow=1.3;sfx('dead');puff(P.x,P.y-15,P.look.c2,18,140);setTimeout(()=>finish(false),still?200:1300);}}
   return true;}
 function blast(x,y,r,d,c,o={}){fx.push({t:'ring',x,y,r0:10,r1:r,c,l:.35,m:.35});for(const m of[...mobs])if(foes(m)&&dist(m,{x,y})<r+m.r)hurtMob(m,d,P,{kb:260,...o});}
-const pals=()=>mobs.filter(m=>m.pal&&!m.tmp);
+const pals=()=>mobs.filter(m=>m.pal&&!m.tmp&&!m.mate);
 function befriend(m){m.pal=1;m.mad=0;m.fear=0;m.stun=0;m.wind=0;m.max*=1.3;m.hp=m.max;m.mode='pal';fx.push({t:'word',x:m.x,y:m.y-m.r*2.6,s:'♥',c:'#FF9DB2',big:1,l:1.3,m:1.3});S.friends++;if(!demo)SV.friends++;}
-function joinPal(){const b=biome(P.x,P.y),o=Object.keys(KIND).filter(k=>KIND[k].b===b&&KIND[k].role!=='prey');befriend(mob(pickOf(o),P.x+30,P.y+20,Math.round(stageNow())));}
+function joinPal(){const b=biome(P.x,P.y),o=Object.keys(KIND).filter(k=>KIND[k].b===b&&!KIND[k].st&&KIND[k].role!=='prey');befriend(mob(pickOf(o),P.x+30,P.y+20,Math.round(stageNow())));}
 
 /* ---------- you ---------- */
 function aimFor(range){let best=null,bd=range;for(const m of mobs){if(!foes(m))continue;const d=dist(m,P)-m.r-(m.k.role==='pred'||m.mad>0||m.boss?26:0)+(m.k.role==='slow'&&S.bossN>1?40:0);if(d<bd){bd=d;best=m;}}return best;}
-const REACH={bop:38,claws:44,peck:76,butt:46,spit:220,whip:66,hairball:220},RATE={bop:.5,claws:.33,peck:.55,butt:.95,spit:.6,whip:.7,hairball:.85};
-function attack(slot,echo){const s=P.st,k=P.atks[slot],l=S.evo[k]||0,reach=REACH[k]*(k==='spit'||k==='hairball'?1:s.size*.55+.55)+P.r;const m=aimFor(reach+60),a=m?Math.atan2(m.y-P.y,m.x-P.x):P.face||(P.dir>0?0:Math.PI);const mul=echo?.4:1,d=s.dmg*mul;
-  if(!echo){P.cds[slot]=RATE[k];P.swing=.22;P.eat=null;P.ang=a;if(Math.abs(Math.cos(a))>.15)P.dir=Math.cos(a)>0?1:-1;sfx('swipe');if(k!=='spit'&&k!=='hairball'){P.vx+=Math.cos(a)*70;P.vy+=Math.sin(a)*70;}for(let i=1;i<=s.echo;i++)later.push([.09*i,()=>attack(slot,true)]);}
+const REACH={bop:38,claws:44,peck:76,butt:46,spit:220,whip:66,hairball:220,gore:62,stomp:82,kick:48,bolt:190,breath:112},RATE={bop:.5,claws:.33,peck:.55,butt:.95,spit:.6,whip:.7,hairball:.85,gore:.8,stomp:1.1,kick:.8,bolt:.8,breath:.95},FAR={spit:1,hairball:1,bolt:1};
+function attack(slot,echo){const s=P.st,k=P.atks[slot],l=S.evo[k]||0,reach=REACH[k]*(FAR[k]?1:s.size*.55+.55)+P.r;const m=aimFor(reach+60),a=m?Math.atan2(m.y-P.y,m.x-P.x):P.face||(P.dir>0?0:Math.PI);const mul=echo?.4:1,d=s.dmg*mul;
+  if(!echo){P.cds[slot]=RATE[k]*(P.frenzy>0?.5:1);P.swing=.22;P.eat=null;P.ang=a;if(Math.abs(Math.cos(a))>.15)P.dir=Math.cos(a)>0?1:-1;sfx('swipe');if(!FAR[k]){const v=k==='gore'?260:k==='stomp'?0:70;P.vx+=Math.cos(a)*v;P.vy+=Math.sin(a)*v;}for(let i=1;i<=s.echo;i++)later.push([.09*i,()=>attack(slot,true)]);}
   const arc=(r,h,dm,o)=>{for(const m of[...mobs]){if(!foes(m))continue;const dd=dist(m,P);if(dd>r+m.r)continue;let q=Math.abs(Math.atan2(m.y-P.y,m.x-P.x)-a);if(q>Math.PI)q=TAU-q;if(q<h||dd<P.r+m.r*.6)hurtMob(m,dm,P,o);}};
-  if(k==='bop'){arc(reach,.9,d,{kb:130*s.kb});fx.push({t:'arc',a,r:reach,h:.6,c:'#fff',l:.16,m:.16,o:P});}
+  if(k==='bop'){arc(reach,.9,d*(.85+l*.15),{kb:130*s.kb});fx.push({t:'arc',a,r:reach,h:.6,c:'#fff',l:.16,m:.16,o:P});}
   else if(k==='claws'){P.combo=(P.combo+(echo?0:1))%3;arc(reach,1.05,d*(.7+l*.12),{kb:60*s.kb,crit:P.combo===0&&!echo});fx.push({t:'claw',a,r:reach,c:P.combo===0?'#FFD04F':'#fff',l:.17,m:.17,o:P,f:P.combo%2?1:-1});}
   else if(k==='peck'){for(const m of[...mobs]){if(!foes(m))continue;const dx=m.x-P.x,dy=m.y-P.y,al=dx*Math.cos(a)+dy*Math.sin(a),ac2=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(al>-8&&al<reach+m.r&&ac2<15+m.r)hurtMob(m,d*(1.25+l*.22),P,{kb:90*s.kb});}fx.push({t:'jab',a,r:reach,c:'#FFD9A0',l:.14,m:.14,o:P});}
   else if(k==='butt'){arc(reach,.95,d*1.35+s.hp*(.07+l*.04)*mul,{kb:430*s.kb,stun:.45});fx.push({t:'arc',a,r:reach,h:.8,c:'#FFB46B',l:.2,m:.2,o:P});shake(3);}
   else if(k==='whip'){arc(reach,9,d*(.85+l*.18),{kb:170*s.kb});fx.push({t:'ring',x:P.x,y:P.y-8,r0:P.r,r1:reach,c:'#fff',l:.2,m:.2});}
+  else if(k==='gore'){arc(reach,.6,d*(1.15+l*.2),{kb:240*s.kb});for(const m of mobs)if(foes(m)&&m.hit>.12&&dist(m,P)<reach+m.r)venom(m,l*5+s.venom);fx.push({t:'jab',a,r:reach,c:'#FFF1D6',l:.18,m:.18,o:P});}
+  else if(k==='stomp'){arc(reach,9,d*(.85+l*.18),{kb:120*s.kb,stun:.7});fx.push({t:'ring',x:P.x,y:P.y,r0:P.r,r1:reach,c:'#D9B48A',l:.32,m:.32});if(!echo){shake(5);sfx('boom');puff(P.x,P.y,'#C9A070',10,120);}}
+  else if(k==='kick'){const hit=mobs.filter(m=>foes(m)&&dist(m,P)<reach+m.r);arc(reach,.9,d*(1.2+l*.22),{kb:560*s.kb});for(const m of hit)if(m.hit>.12)later.push([.22,()=>{for(const o of[...mobs])if(o!==m&&foes(o)&&dist(o,m)<m.r+o.r+18)hurtMob(o,d*.6,P,{kb:160});}]);fx.push({t:'arc',a,r:reach,h:.7,c:'#FFD9A0',l:.18,m:.18,o:P});if(!echo)shake(3);}
+  else if(k==='bolt'){const n=2+l;for(let i=0;i<n;i++){const q=a+(i-(n-1)/2)*.15;shots.push({x:P.x,y:P.y-P.r,vx:Math.cos(q)*360,vy:Math.sin(q)*360,r:4,d:d*.45,v:0,mine:1,l:.6,c:'#FFF1D6',dart:1});}}
+  else if(k==='breath'){arc(reach,.5,d*(.7+l*.15),{kb:40*s.kb});for(const m of mobs)if(foes(m)&&m.hit>.12&&dist(m,P)<reach+m.r)venom(m,10+l*7+s.venom);for(let i=0;i<18;i++){const q=a+rnd(-.42,.42),v=rnd(.4,1)*reach*3.4;if(fx.length<170)fx.push({t:'dot',x:P.x+Math.cos(a)*P.r,y:P.y-P.r*.9+Math.sin(a)*P.r,vx:Math.cos(q)*v,vy:Math.sin(q)*v,r:rnd(3,6.5),c:pickOf(['#FFD04F','#FF8A3C','#F0503C']),l:.34,m:.34});}}
   else if(k==='spit')shots.push({x:P.x,y:P.y-P.r,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,d:d*.62,v:8+l*7,mine:1,l:.85,c:'#A6D94E'});
   else shots.push({x:P.x,y:P.y-P.r,vx:Math.cos(a)*260,vy:Math.sin(a)*260,r:9,d:d*(.95+l*.18),mine:1,l:1.5,c:'#A48EB8',hop:l,hair:1,got:[]});
   if(P.crit>0&&!echo)P.crit=0;}
 let later=[];
-function dodge(){if(P.dcd>0||P.nap>0||P.hide>0||S.over)return;const s=P.st,k=P.move,l=S.evo[k]||0;const mv=Math.hypot(joy.x,joy.y)>.15,a=mv?Math.atan2(joy.y,joy.x):P.face||0;P.dcd=(k==='hop'?1.3:k==='burrow'?3.2:k==='wings'?2.2:k==='zoom'?3.4:1.9)*s.dcd/1.5;P.dashA=a;P.dash=k==='wings'?.55:k==='pounce'?.34:k==='roll'?.42:.2;P.eat=null;P.dashV=k==='pounce'?380:k==='roll'?340:k==='wings'?320:330;P.dash0=P.dash;P.inv=Math.max(P.inv,P.dash+.12);P.got=[];sfx('hop');puff(P.x,P.y,'#FFFFFF',4,50);P.sq=1;
-  if(k==='burrow'){P.hide=.8+l*.3;P.dash=0;}if(k==='zoom')P.fast=2.2;if(k==='pounce')later.push([.34,()=>{blast(P.x,P.y,70+P.r,s.dmg*(1+l*.5),'#FFB46B');shake(4);sfx('boom');}]);if(s.vanish)later.push([P.dash+.02,()=>{P.van=s.vanish;P.crit=2;}]);}
-const UCD={yowl:13,bump:16,nap:20,stink:14,belly:15,litter:24};
-function ult(){const k=P.ult;if(!k||P.ucd>0||P.nap>0||S.over)return;const l=S.evo[k],s=P.st;
+function dodge(){if(P.dcd>0||P.nap>0||P.hide>0||S.over)return;const s=P.st,k=P.move,l=S.evo[k]||0;const mv=Math.hypot(joy.x,joy.y)>.15,a=mv?Math.atan2(joy.y,joy.x):P.face||0;P.dcd=(k==='hop'?1.3:k==='slide'?2.1:k==='blink'?2.8:k==='burrow'?3.2:k==='wings'?2.2:k==='zoom'?3.4:1.9)*s.dcd/1.5;P.dashA=a;P.dash=k==='wings'?.55:k==='pounce'?.34:k==='roll'?.42:k==='slide'?.5:.2;P.eat=null;P.dashV=k==='pounce'?380:k==='roll'?340:k==='wings'?320:k==='slide'?400:330;P.dash0=P.dash;P.inv=Math.max(P.inv,P.dash+.12);P.got=[];sfx('hop');puff(P.x,P.y,'#FFFFFF',4,50);P.sq=1;
+  if(k==='burrow'){P.hide=.8+l*.3;P.dash=0;}if(k==='zoom')P.fast=2.2;if(k==='slide')P.fast=1.4;if(k==='blink'){const D=150+l*20,x=P.x+Math.cos(a)*D,y=P.y+Math.sin(a)*D;puff(P.x,P.y-14,'#5A4A78',14,90);P.x=x;P.y=y;P.dash=0;P.van=.8+l*.4;puff(x,y-14,'#5A4A78',14,90);}if(k==='pounce')later.push([.34,()=>{blast(P.x,P.y,70+P.r,s.dmg*(1+l*.5),'#FFB46B');shake(4);sfx('boom');}]);if(s.vanish)later.push([P.dash+.02,()=>{P.van=s.vanish;P.crit=2;}]);}
+const UCD={sharpen:15,puff:16,mate:24,howl:18,frenzy:18,yowl:13,bump:16,nap:20,stink:14,belly:15,litter:24};
+function ult(){const k=P.ult;if(!k&&!demo)toast('Level up by eating to find your first buff');if(!k||P.ucd>0||P.nap>0||S.over)return;const l=S.evo[k],s=P.st;
   if(k==='bump'){const m=mobs.filter(m=>foes(m)&&!m.boss&&!m.tmp&&dist(m,P)<150).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(!m){toast('No one close enough to bump heads with');return;}const have=pals();if(have.length>=s.pals){const o=have[0];o.pal=0;o.mode='idle';}befriend(m);m.dmg*=1+(l-1)*.25;m.max*=1+(l-1)*.25;m.hp=m.max;sfx('meow');}
+  const last=s.buff?1.5:1;
+  if(k==='sharpen'){P.sharp=8*last;puff(P.x,P.y-20,'#FFF1D6',14,120);sfx('crit');}
+  if(k==='puff'){P.puffed=8*last;P.sq=1;puff(P.x,P.y-16,P.look.c2,18,120);sfx('hop');}
+  if(k==='howl'){P.howl=9*last;fx.push({t:'ring',x:P.x,y:P.y,r0:20,r1:150,c:'#9FC8FF',l:.6,m:.6});sfx('meow');}
+  if(k==='frenzy'){P.frenzy=(3+l)*last;P.cds=[0,0];puff(P.x,P.y-20,'#FF8A9C',14,130);sfx('meow');}
+  if(k==='mate'){for(const m of mobs)if(m.mate){m.gone=1;puff(m.x,m.y,'#FF9DB2');}const m=mob('kitten',P.x+34,P.y+16,Math.min(3,stageNow()));m.look=P.look;m.s=P.st.size*.9;m.r=P.r*.9;m.mate=1;m.max=m.hp=(40+P.st.hp*.6)*(1+(l-1)*.3);m.dmg=s.dmg*.9*(1+(l-1)*.3);m.spd=s.spd*1.05;befriend(m);sfx('meow');}
   if(k==='yowl'){fx.push({t:'ring',x:P.x,y:P.y,r0:20,r1:200,c:'#FFB46B',l:.6,m:.6});for(const m of mobs)if(foes(m)&&dist(m,P)<200){m.stun=Math.max(m.stun,(1+l*.6)*(m.boss?.5:1));m.fear=m.boss?0:3+l;m.wind=0;}shots=shots.filter(q=>q.mine);sfx('meow');shake(5);}
   if(k==='nap'){P.nap=2;}
   if(k==='stink')zones.push({t:'gas',x:P.x,y:P.y,r:120,l:6,d:6+l*5});
   if(k==='belly'){for(const m of mobs)if(foes(m)&&dist(m,P)<230)m.pull=.7;P.inv=1;P.flop=.75;later.push([.7,()=>{blast(P.x,P.y,120+P.r,s.dmg*(2+l*.9),'#FF9DB2');shake(7);sfx('boom');}]);sfx('meow');}
   if(k==='litter'){for(let i=0;i<=l;i++){const m=mob('kitten',P.x+rnd(-30,30),P.y+rnd(-30,30),Math.min(3,stageNow()));m.pal=1;m.tmp=15;m.dmg*=1.3;puff(m.x,m.y,'#FFD9A0');}sfx('meow');}
-  P.ucd=UCD[k]*(1-.08*(l-1));P.ucd0=P.ucd;}
+  P.ucd=UCD[k]*(1-.08*(l-1))*(s.buff?.6:1);P.ucd0=P.ucd;}
 
 /* an autopilot plays behind the title, and helps balance the game */
 const d0=o=>dist(o,P);
@@ -752,28 +885,28 @@ function pilot(dt){let ax=0,ay=0,want=null,wd=1e9;joy.atk=joy.atk2=false;const s
   if(want){const d=dist(want,P)||1,near=want===P.eat||want.i!==undefined&&d<30?0:want.max?(d<REACH[P.atk]*.7+P.r+want.r?-.25:1):1;ax+=(want.x-P.x)/d*near;ay+=(want.y-P.y)/d*near;}else{ax+=Math.cos(T*.3);ay+=Math.sin(T*.23);}
   const n=Math.hypot(ax,ay)||1;P.jx=lerp(P.jx||0,ax/n,Math.min(1,dt*9));P.jy=lerp(P.jy||0,ay/n,Math.min(1,dt*9));joy.x=P.jx;joy.y=P.jy;if(P.ult&&P.ucd<=0&&mobs.some(m=>foes(m)&&dist(m,P)<120))ult();}
 
-function stepMe(dt){const s=P.st;P.cds=P.cds.map(v=>Math.max(0,v-dt));for(const k of['dcd','ucd','inv','swing','hide','nap','fast','blockT','crit','hit','van','flop'])P[k]=Math.max(0,(P[k]||0)-dt);joy.tap=Math.max(0,(joy.tap||0)-dt);P.sq=Math.max(0,P.sq-dt*5);P.since=(P.since||0)+dt;
+function stepMe(dt){const s=P.st;P.cds=P.cds.map(v=>Math.max(0,v-dt));for(const k of['dcd','ucd','inv','swing','hide','nap','fast','blockT','crit','hit','van','flop','sharp','puffed','howl','frenzy'])P[k]=Math.max(0,(P[k]||0)-dt);joy.tap=Math.max(0,(joy.tap||0)-dt);P.sq=Math.max(0,P.sq-dt*5);P.since=(P.since||0)+dt;
   let sp=s.spd;const b=biome(P.x,P.y),wet=inWater(P.x,P.y),fly=P.dash>0&&P.move==='wings';let note='';
   if(wet&&!fly){if(s.fishy){sp*=1.4;P.hp=Math.min(s.hp,P.hp+4*dt);}else if(!s.swim){sp*=.62;note='Water slows you down. Webbed paws would help.';}}
   if(b===1&&!s.cold){sp*=.8;note='Brr. You move slower in snow without Thick fur.';}
-  if(b===2&&!s.heat){P.heat=1;note='Too hot. Your dodge comes back slowly without Scales or Satellite ears.';if(P.dcd>0)P.dcd+=dt*.45;}
+  if(b===2&&!s.heat){P.heat=1;note='Too hot. Your dash comes back slowly without Scales or Satellite ears.';if(P.dcd>0)P.dcd+=dt*.45;}
   if(note&&!P['n'+b]&&!demo){P['n'+b]=1;toast(note,4);}
-  if(P.fast>0)sp*=1.5+(S.evo.zoom||0)*.15;if(P.van>0)sp*=1.1;
+  if(P.fast>0)sp*=1.5+(S.evo.zoom||0)*.15;if(P.van>0)sp*=1.1;if(P.howl>0)sp*=1.15+(S.evo.howl||1)*.05;
   const jl=Math.min(1,Math.hypot(joy.x,joy.y)),a=Math.atan2(joy.y,joy.x);let tx=0,ty=0;
   if(P.eat)sp*=.62;if(jl>.12&&P.nap<=0&&!P.flop&&!S.over){tx=Math.cos(a)*sp*jl;ty=Math.sin(a)*sp*jl;P.face=a;if(P.swing<=0)P.ang=a;if(Math.abs(tx)>12&&P.swing<=0)P.dir=tx>0?1:-1;}
-  if(P.dash>0){P.dash-=dt;P.vx=Math.cos(P.dashA)*P.dashV;P.vy=Math.sin(P.dashA)*P.dashV;if(P.move==='roll')for(const m of[...mobs])if(foes(m)&&!P.got.includes(m)&&dist(m,P)<P.r+m.r+10){P.got.push(m);hurtMob(m,s.dmg*(.7+S.evo.roll*.4),P,{kb:300,stun:.4});}if(P.dash<=0){P.vx*=.35;P.vy*=.35;}}
+  if(P.dash>0){P.dash-=dt;P.vx=Math.cos(P.dashA)*P.dashV;P.vy=Math.sin(P.dashA)*P.dashV;if(P.move==='roll'||P.move==='slide')for(const m of[...mobs])if(foes(m)&&!P.got.includes(m)&&dist(m,P)<P.r+m.r+10){P.got.push(m);hurtMob(m,s.dmg*(P.move==='roll'?.7+S.evo.roll*.4:.6+S.evo.slide*.3),P,{kb:300,stun:.4});}if(P.dash<=0){P.vx*=.35;P.vy*=.35;}}
   else{const k=Math.min(1,dt*11);P.vx=lerp(P.vx,tx,k);P.vy=lerp(P.vy,ty,k);}
   P.x+=P.vx*dt;P.y+=P.vy*dt;P.spd=Math.hypot(P.vx,P.vy);P.ph+=P.spd*dt*.14/s.size;if(!fly&&P.hide<=0)solid(P,P.r);findPlaces();
   if(arena){const d=dist(P,arena);if(d>arena.r-P.r){P.x=arena.x+(P.x-arena.x)/d*(arena.r-P.r);P.y=arena.y+(P.y-arena.y)/d*(arena.r-P.r);}}
   if(P.nap>0)P.hp=Math.min(s.hp,P.hp+s.hp*(.2+(S.evo.nap||0)*.12)*dt/2);
-  if(P.hp>0)P.hp=Math.min(s.hp,P.hp+s.regen*(P.since>5?2:1)*dt);
+  if(P.hp>0)P.hp=Math.min(s.hp,P.hp+(s.regen*(P.since>5?2:1)+(P.hp<s.hp*.4?s.hump:0))*dt);
   if(s.glow&&(P.gt=(P.gt||0)+dt)>.5){P.gt=0;for(const m of[...mobs])if(foes(m)&&m.k.role!=='prey'&&dist(m,P)<105)hurtMob(m,s.glow*2,P,{dot:1});}
   const fight=P.nap<=0&&P.hide<=0&&!P.flop&&!S.over,self=SV.auto&&!demo&&(()=>{const m=aimFor(REACH[P.atk]*.8+P.r);return m&&(m.mad>0||m.boss||m.k.role==='pred');})();
   joy.tap2=Math.max(0,(joy.tap2||0)-dt);if(fight&&(joy.atk||joy.tap>0||self)&&P.cds[0]<=0){joy.tap=0;attack(0);}if(fight&&P.atks[1]&&(joy.atk2||joy.tap2>0||self)&&P.cds[1]<=0){joy.tap2=0;attack(1);}
   /* eating: stand by it and chew, a bite at a time. Walking slows down, a dodge or an attack lets go */
-  let near=null,nd=P.r+13;for(let i=foods.length-1;i>=0;i--){const f=foods[i],d=Math.hypot(f.x-P.x,f.y-P.y);f.age+=dt;if((f.age>80&&d>420&&f.t!=='bossfruit')||d>1100){foods.splice(i,1);continue;}
+  let near=null,nd=P.r+13+s.grab;for(let i=foods.length-1;i>=0;i--){const f=foods[i],d=Math.hypot(f.x-P.x,f.y-P.y);f.age+=dt;if((f.age>80&&d>420&&f.t!=='bossfruit')||d>1100){foods.splice(i,1);continue;}
     if(f.t==='gene'){if(d<P.r+46){f.x+=(P.x-f.x)*dt*6;f.y+=(P.y-f.y)*dt*6;}if(d<P.r+10){foods.splice(i,1);S.mut++;word(P.x,P.y-44,'+1 mutagen','#6CF0B0',1);sfx('box');}continue;}
-    if(f.z<=0&&d<nd&&(f!==P.eat)){nd=d;near=f;}else if(f===P.eat&&d<P.r+20){nd=-1;near=f;}}
+    if(f.z<=0&&d<nd&&(f!==P.eat)){nd=d;near=f;}else if(f===P.eat&&d<P.r+20+s.grab){nd=-1;near=f;}}
   if(near&&P.dash<=0&&P.hide<=0&&P.nap<=0&&!S.over&&P.swing<=0){if(P.eat!==near){P.eat=near;P.chew=.16;}
     if((P.chew-=dt/s.chew)<=0){const f=near;P.chew=.3;f.n--;P.bite=.13;const v=f.v/f.N*(f.t==='fruit'||f.t==='shroom'?s.fruit:f.t==='fish'?s.fish:f.t==='meat'?s.meat:1)*s.xp;S.xp+=v;sfx('eat');puff(f.x,f.y-4,{fruit:'#F0506E',fish:'#8FD0E8',gold:'#FFD23F',bossfruit:'#FF5FA2',shroom:'#C9693E'}[f.t]||'#E9967A',3,40);
       if(!WORLDS[S.world].diet){const h=(f.shine?P.st.hp*.07:0)+(f.t==='fruit'||f.t==='shroom'?s.fheal/f.N:0);if(h){P.hp=Math.min(s.hp,P.hp+h);word(P.x,P.y-40,'+'+Math.max(1,Math.round(h)),'#8CF0A0');}}
@@ -786,7 +919,7 @@ function stepMe(dt){const s=P.st;P.cds=P.cds.map(v=>Math.max(0,v-dt));for(const 
     else if(q.t==='nip'){q.p=clamp(q.p+(d<40?dt/2.5:-dt),0,1);if(q.p>=1){gone();P.fast=5;perm('xp','Catnip!','8% more food from everything, for good');}}
     else if(q.t==='spring'){if(d<46&&P.hp<P.st.hp){q.p+=dt/7;P.hp=Math.min(P.st.hp,P.hp+P.st.hp*.12*dt);if(Math.random()<dt*5)word(P.x,P.y-36,'+','#8CF0A0');}else if(d<46)q.p+=dt/7;if(q.p>=1){gone();perm('regen','Warm all the way through','You heal faster, for good');}}
     else if(d<P.r+44&&P.swing>.15&&!q.h){q.h=1;q.p+=q.t==='egg'?.25:.17;puff(q.x,q.y-20,'#E2C79A',6);sfx('hit');shake(2);if(q.p>=1){gone();if(q.t==='post'){P.crit=8;perm('dmg','Claws sharpened','8% more damage, for good');}
-      else{const b=biome(q.x,q.y),o=Object.keys(KIND).filter(k=>KIND[k].b===b&&KIND[k].role!=='prey'&&KIND[k].role!=='slow');const m=mob(pickOf(o.length?o:['fox']),q.x,q.y-10,Math.min(3,Math.round(stageNow())),1);m.mad=30;m.last=P;drop('gold',q.x-20,q.y+16);drop('gold',q.x+20,q.y+16);perm('hp','Something hatched','15 more health, for good');}}}
+      else{const b=biome(q.x,q.y),o=Object.keys(KIND).filter(k=>KIND[k].b===b&&(KIND[k].st||0)<=S.unl&&KIND[k].role!=='prey'&&KIND[k].role!=='slow');const m=mob(pickOf(o.length?o:['fox']),q.x,q.y-10,Math.min(3,Math.round(stageNow())),1);m.mad=30;m.last=P;drop('gold',q.x-20,q.y+16);drop('gold',q.x+20,q.y+16);perm('hp','Something hatched','15 more health, for good');}}}
     else if(P.swing<=0)q.h=0;}}
 
 /* ---------- how animals think ---------- */
@@ -819,7 +952,7 @@ function stepMob(m,dt){for(const q of['cd','stun','fear','mad','hit','seen','inv
   if(m.stun>0){}
   else if(m.pull>0)go(P.x,P.y,1.6);
   else if(m.wind>0){m.wind-=dt;if(m.wind<=0){m.lunge=.24;m.bit=0;const q=m.goal||P,a=Math.atan2(q.y-m.y,q.x-m.x);m.vx=Math.cos(a)*235;m.vy=Math.sin(a)*235;}}
-  else if(m.lunge>0){m.lunge-=dt;tx=m.vx;ty=m.vy;const q=m.goal;if(!m.bit&&q&&dist(m,q)<m.r+(q.r||12)+9){m.bit=1;if(q===P){if(hurtMe(m.dmg,m))m.full=0;}else if(q.max){hurtMob(q,m.dmg*(m.pal?P.st.palp*1.1:.95),m,{kb:90});if(q.hp<=0)m.full=rnd(7,14);}}}
+  else if(m.lunge>0){m.lunge-=dt;tx=m.vx;ty=m.vy;const q=m.goal;if(!m.bit&&q&&dist(m,q)<m.r+(q.r||12)+9){m.bit=1;if(q===P){if(hurtMe(m.dmg,m))m.full=0;}else if(q.max){hurtMob(q,m.dmg*(m.pal?P.st.palp*(P.howl>0?1.2+(S.evo.howl||1)*.1:1)*1.1:.95),m,{kb:90});if(q.hp<=0)m.full=rnd(7,14);}}}
   else if(m.mode==='flee'&&m.goal){const q=m.goal;go(2*m.x-q.x,2*m.y-q.y,1.02);if(dist(m,q)>290&&m.fear<=0)m.mode='idle';}
   else if(m.mode==='hunt'&&m.goal){const q=m.goal;if(q.hp<=0||q.gone||(q===P&&(S.over||P.van>0||P.hide>0))){m.mode='idle';}else{const d=go(q.x,q.y,1);if(d<m.r+(q.r||12)+24){tx*=.15;ty*=.15;if(m.cd<=0){m.wind=(q===P?.52+P.st.cute*.12:.26);m.cd=rnd(1.2,1.7);if(q===P)m.warn=1;}}}}
   else if(m.mode==='graze'&&m.goal){const f=m.goal,i=foods.indexOf(f);if(i<0||f.t==='bossfruit'||f.t==='gene'||f===P.eat)m.mode='idle';else if(go(f.x,f.y,.6)<m.r+6){foods.splice(i,1);m.full=8;m.hp=Math.min(m.max,m.hp+5);m.mode='idle';}}
@@ -830,15 +963,18 @@ function stepMob(m,dt){for(const q of['cd','stun','fear','mad','hit','seen','inv
   if(arena&&!m.pal&&!m.sum){const d=dist(m,arena);if(d<arena.r+m.r){m.x=arena.x+(m.x-arena.x)/(d||1)*(arena.r+m.r);m.y=arena.y+(m.y-arena.y)/(d||1)*(arena.r+m.r);}}}
 
 /* ---------- bosses ---------- */
-function startBoss(id){const b=BOSS[id],n=S.bossN;const q=[P.x,P.y];
-  arena={x:q[0],y:q[1],r:id==='queen'?285:250,t:0};mobs=mobs.filter(m=>m.pal||dist(m,arena)>arena.r+20);foods=foods.filter(f=>f.t!=='box');
-  const hpk=(n?1+n*.85:.8+(S.endless?(S.time-BOSS_AT[3])/260:0))*hard()*(WORLDS[S.world].big?1.2:1),d0=b.d*(n?1+n*.2:.85)*hard();
+/* the Queen of this stage */
+const queenAt=()=>{const q=QUEENS[clamp(S.life,1,STAGES)-1];return{...BOSS.queen,n:'Queen Tabitha the '+q[0],v:{...BOSS.queen.v,c:q[1],c2:q[2],c3:q[3],...(q[4]||{})}};};
+function startBoss(id){const mega=id==='queen',b=mega?queenAt():BOSS[id],n=S.bossN;const q=[P.x,P.y];
+  arena={x:q[0],y:q[1],r:mega?315:250,t:0};mobs=mobs.filter(m=>m.pal||dist(m,arena)>arena.r+20);foods=foods.filter(f=>f.t!=='box');
+  const hpk=(n?1+n*.68:.8+(S.endless?(S.time-BOSS_AT[END])/260:0))*hard()*(WORLDS[S.world].big?1.2:1),d0=b.d*(n?1+n*.2:.85)*hard();
   let bx=arena.x+(P.x>arena.x?-140:140);const k={n:b.n,role:'pred',xp:0,v:b.v,air:1};const s=b.s*.84*(WORLDS[S.world].big?1.15:1);
   boss={boss:id,k,kind:id,x:bx,y:arena.y-20,vx:0,vy:0,dir:1,ph:0,tier:3,max:b.hp*1.9*hpk*(id==='queen'?1+S.cat/250:1),dmg:d0*.95,spd:b.sp*.76,r:b.r*.78,s,ang:Math.PI,look:lookOf(b.v),mode:'boss',cd:1.8,wind:0,lunge:0,stun:0,fear:0,mad:1,pois:0,poisT:0,hit:0,seen:9,inv:0,step:0,pat:0,left:id==='queen'?0:52,left0:52,z:0,act:null};boss.hp=boss.max;mobs.push(boss);
-  banner(b.n,b.sub);sfx('boss');shake(9);puff(bx,arena.y,'#fff',16,150);}
+  boss.b=b;banner(b.n,mega?'Mega boss. '+b.sub[0].toUpperCase()+b.sub.slice(1):b.sub);sfx('boss');shake(mega?14:9);puff(bx,arena.y,'#fff',16,150);}
 const boom=(x,y,r,t,d,o={})=>zones.push({t:'boom',x,y,r,l:t,m:t,d,...o});
-const shot=(x,y,a,v,d,r=9)=>shots.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r,d,l:3.2,c:'#8C76A0',hair:1});
-function stepBoss(m,dt){const b=BOSS[m.boss],B2=m.hp<m.max*.45,fast=B2?.78:1;m.v=0;
+const shot=(x,y,a,v,d,r=9)=>{const f=boss&&BOSS[boss.boss].shot;shots.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:f?6:r,d,l:3.2,c:f||'#8C76A0',hair:f?0:1,dart:f?1:0});};
+function stepBoss(m,dt){const b=BOSS[m.boss],B2=m.hp<m.max*.45,rg=m.boss==='queen'?m.hp<m.max*.33?2:m.hp<m.max*.66?1:0:0,fast=m.boss==='queen'?[1,.86,.7][rg]:B2?.78:1;m.v=0;
+  /* the Queen gets angry twice: she lands, calls for help and speeds up */if(rg>(m.rg||0)){m.rg=rg;m.act=null;m.z=0;m.stun=0;m.cd=1.7;banner(rg>1?'The Queen is furious':'The Queen is cross','She only gets faster');sfx('boss');shake(10);bossMove(m,'summon',1);zones.push({t:'wave',x:m.x,y:m.y,r:m.r*.7,v:150,l:2.4,d:m.dmg});}
   if(m.stun>0){m.vx*=.9;m.vy*=.9;}
   else if(!m.act&&m.v!==undefined&&(m.ang=Math.atan2(P.y-m.y,P.x-m.x),false)){}
   else if(m.act){const a=m.act;a.t-=dt;
@@ -851,7 +987,7 @@ function stepBoss(m,dt){const b=BOSS[m.boss],B2=m.hp<m.max*.45,fast=B2?.78:1;m.v
   else{const d=dist(m,P)||1,run=m.roam?.55:1;let gx=P.x,gy=P.y;if(m.roam&&d>260){if(!m.wx||Math.hypot(m.wx-m.x,m.wy-m.y)<40){const q=spot(m.x,m.y,200,500);m.wx=q?q[0]:P.x;m.wy=q?q[1]:P.y;}gx=m.wx;gy=m.wy;}
     const gd=Math.hypot(gx-m.x,gy-m.y)||1,stop=m.r+P.r+6;const v=gd>stop?m.spd*run*(B2?1.15:1):0;m.vx=lerp(m.vx,(gx-m.x)/gd*v,dt*4);m.vy=lerp(m.vy,(gy-m.y)/gd*v,dt*4);m.v=v;m.ph+=v*dt*.07;m.x+=m.vx*dt;m.y+=m.vy*dt;if(Math.abs(gx-m.x)>12)m.dir=gx>m.x?1:-1;
     if(d<m.r+P.r+8&&(m.bump=(m.bump||0)-dt)<=0){if(hurtMe(m.dmg*.6,m,{kb:220}))m.bump=.9;}
-    if((m.cd-=0)<=0&&(!m.roam||d<340)&&!S.over){const np=m.boss==='queen'?3+Math.ceil(S.cat/20):b.p.length,p=b.p[m.pat++%Math.min(np,b.p.length)];m.cd=({slam:2,ring:1.7,fan:1.3,charge:1.9,charge3:3.1,spiral:3.3,rain:1.9,summon:2.2,crumbs:1.8})[p]*fast;sfx('warn');bossMove(m,p,fast);}}
+    if((m.cd-=0)<=0&&(!m.roam||d<340)&&!S.over){const np=m.boss==='queen'?3+Math.ceil(S.cat/25)+Math.floor(S.life/4):b.p.length,p=b.p[m.pat++%Math.min(np,b.p.length)];m.cd=({slam:2,ring:1.7,fan:1.3,charge:1.9,charge3:3.1,spiral:3.3,rain:1.9,summon:2.2,crumbs:1.8})[p]*fast;sfx('warn');bossMove(m,p,fast);}}
   const box=arena&&!m.roam?arena:null;if(box){const d=dist(m,box);if(d>box.r-m.r*.7){m.x=box.x+(m.x-box.x)/d*(box.r-m.r*.7);m.y=box.y+(m.y-box.y)/d*(box.r-m.r*.7);}}else if(m.roam&&dist(m,P)>1700){m.gone=1;m.hp=0;boss=null;return;}
   if(m.left>0&&!S.over){m.left-=dt;if(m.left<=0){m.roam=1;arena=null;m.cd=2;banner(m.k.n+' got bored','and wandered off. It is still out there.');dropBossFruit(m);nextBoss();}}
   if(m.roam&&(m.rt=(m.rt||0)+dt)>75&&dist(m,P)>600){m.gone=1;if(boss===m)boss=null;}
@@ -864,14 +1000,14 @@ function bossMove(m,p,f){const d=m.dmg;
   if(p==='charge')charge(m,1,.72*f);if(p==='charge3')charge(m,3,.72*f);
   if(p==='spiral')m.act={k:'spin',t:2.1,m:2.1,a:rnd(TAU)};
   if(p==='rain'||p==='crumbs'){const n=p==='rain'?8:5,c=arena||P;for(let i=0;i<n;i++){const a=rnd(TAU),q=i<2?rnd(0,40):rnd(50,210);later.push([i*.09,()=>boom((i<2?P.x:c.x)+Math.cos(a)*q,(i<2?P.y:c.y)+Math.sin(a)*q,42,.95*f,d*.9,{fish:p==='rain',bread:p==='crumbs'})]);}}
-  if(p==='summon')for(let i=0;i<3;i++){const a=rnd(TAU),k=mob('kitten',m.x+Math.cos(a)*80,m.y+Math.sin(a)*60,Math.min(2.4,S.bossN*.7));k.sum=1;k.mad=30;k.last=P;puff(k.x,k.y,'#fff');}}
+  if(p==='summon')for(let i=0;i<(BOSS[m.boss].pup&&S.bossN<3?2:3);i++){const a=rnd(TAU),k=mob(BOSS[m.boss].pup||'kitten',m.x+Math.cos(a)*80,m.y+Math.sin(a)*60,Math.min(2.4,S.bossN*(BOSS[m.boss].pup?.4:.6)));k.sum=1;k.mad=30;k.last=P;puff(k.x,k.y,'#fff');}}
 /* beaten or outlasted, a boss leaves its fruit: one whole level and a rarer choice */
 function dropBossFruit(m){const q=spot(P.x,P.y,46,80,true)||[P.x+50,P.y];drop('bossfruit',q[0],q[1]);}
-function nextBoss(){if(S.endless){S.nextB=S.time+100;}else S.bossN++;}
+function nextBoss(){if(S.endless){S.nextB=S.time+100;return;}S.bossN++;later.push([3.2,()=>{if(!S.over)banner('Round '+(S.bossN+1)+' of '+ROUNDS,S.bossN===END?'The mega boss is next':'New animals are moving in');}]);}
 function bossDown(m,mine){m.gone=1;boss=null;const was=!m.roam;arena=null;shots=shots.filter(q=>q.mine);zones=zones.filter(z=>z.t==='gas');shake(12);sfx('win');puff(m.x,m.y-30,'#FFD04F',30,230);for(const o of mobs)if(o.sum&&o.hp>0)o.fear=6;
   const n=5;for(let i=0;i<n;i++)drop('fish',m.x+Math.cos(i/n*TAU)*rnd(30,60),m.y+Math.sin(i/n*TAU)*rnd(24,46),11,{shine:i<3});for(let i=0;i<3;i++)drop('gene',m.x+rnd(-40,40),m.y+rnd(-30,30));
   S.bosses++;if(!demo){SV.bosses++;SV.met['b_'+m.boss]=1;}P.hp=Math.min(P.st.hp,P.hp+P.st.hp*.2);
-  if(m.boss==='queen'&&!S.endless){S.won=1;later.push([1.2,()=>finish(true)]);banner('The Queen naps','You rule the wilds');}
+  if(m.boss==='queen'&&!S.endless){S.won=1;later.push([1.2,()=>finish(true)]);banner('The Queen naps','Stage '+S.life+' cleared');}
   else{banner(m.k.n+' is having a lie down',was?'It left you some boss fruit':'Second helpings of mutagen');if(was)dropBossFruit(m);}
   if(was)nextBoss();}
 
@@ -936,17 +1072,18 @@ function drawMob(m){const s=m.boss?m.s:m.s*BIG,air=m.k.air&&!m.boss,lift=air?11+
   if(m.hp<m.max){const w=22,x=X(m.x)-w/2,y=Y(top)+4;g.fillStyle='#2A1C40';g.fillRect(x-1,y-1,w+2,4);g.fillStyle=m.pal?'#FF9DB2':'#FF5C6E';g.fillRect(x,y,Math.round(w*clamp(m.hp/m.max,0,1)),2);if(!m.pal&&m.seen>0&&!m.star)words.push([m.x,top-3,mobName(m.kind,Math.round(m.tier)),'#fff',11]);}}
 function dizzy(x,y){for(let i=0;i<3;i++){const a=T*5+i*2.09,sx=X(x)+Math.round(Math.cos(a)*13),sy=Y(y)+Math.round(Math.sin(a)*4);g.fillStyle='#FFD04F';g.fillRect(sx-1,sy,3,1);g.fillRect(sx,sy-1,1,3);}}
 let puffT=0;
-function drawMe(){const s=P.st.size*1.08*BIG;if(P.hide>0){shadowW(P.x,P.y,15*s,6*s,.5);if(--puffT<0){puffT=4;puff(P.x,P.y,'#8D6242',2,50);}return;}
-  const u=P.dash>0?1-P.dash/P.dash0:0,air=P.dash>0?Math.sin(u*Math.PI)*({roll:3,zoom:4,pounce:34,wings:20}[P.move]||13):0,wet=inWater(P.x,P.y)&&!air,L=P.look,sw=P.swing>0?P.swing/.22:0;
+function drawMe(){const s=P.st.size*1.08*BIG*(P.puffed>0?1.2+Math.sin(T*9)*.015:1);if(P.hide>0){shadowW(P.x,P.y,15*s,6*s,.5);if(--puffT<0){puffT=4;puff(P.x,P.y,'#8D6242',2,50);}return;}
+  const u=P.dash>0?1-P.dash/P.dash0:0,air=P.dash>0?Math.sin(u*Math.PI)*({roll:3,zoom:4,slide:0,pounce:34,wings:20}[P.move]||13):0,wet=inWater(P.x,P.y)&&!air,L=P.look,sw=P.swing>0?P.swing/.22:0;
   shadowW(P.x,P.y,(12.5*L.w+3)*s,5.4*s,wet?.1:.28);
   if(!demo){g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1;g.beginPath();g.ellipse(X(P.x),Y(P.y),17*s*K,7*s*K,0,0,TAU);g.stroke();}
-  const pose=S.over?10:P.nap>0?9:P.flop>0?8:sw>.35||P.bite>0?8:P.dash>0&&P.move!=='wings'?4:P.spd>11?wavePose(P.move==='wings'&&P.dash>0?T*9:P.ph):sw>0?11:P.eat?0:Math.sin(T*2.6)>.2?1:0;
+  const pose=S.over?10:P.nap>0?9:P.flop>0?8:sw>.35||P.bite>0?8:P.dash>0&&P.move==='slide'?9:P.dash>0&&P.move!=='wings'?4:P.spd>11?wavePose(P.move==='wings'&&P.dash>0?T*9:P.ph):sw>0?11:P.eat?0:Math.sin(T*2.6)>.2?1:0;
   g.globalAlpha=P.van>0?.35:P.inv>0&&P.hit<=0&&P.dash<=0&&!P.flop&&!demo&&Math.sin(T*30)>0?.55:1;
   const o={must:true,lift:air+(P.eat?Math.abs(Math.sin(T*10))*1.2:0),squash:P.nap>0?.5:P.sq>.4?-.7:sw>.6?.4:0,white:P.hit>.12?'rgba(255,90,110,.6)':0,dx:Math.round(Math.cos(P.ang)*sw*6)};
   if(P.dash>0&&P.move==='roll'||P.flop>0){const {s:q}=sprite(L,1,P.flop>0?8:0,K*s,true);g.save();g.translate(X(P.x),Y(P.y)-Math.round((air+13*s)*K));g.rotate(P.flop>0?Math.PI:Math.round(u*12)/12*TAU*1.5);g.drawImage(q.c,-q.ax,-q.ay+Math.round(13*s*K));g.restore();}
   else if(wet){const q=sprite(L,dirOf(P.ang),pose,K*s,true).s;g.save();g.beginPath();g.rect(X(P.x)-q.w*1.3,Y(P.y)-q.h*1.4,q.w*2.6,q.h*1.4-1);g.clip();stampCr(L,s,P.x,P.y+3*s,P.ang,pose,o);g.restore();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1;g.beginPath();g.ellipse(X(P.x),Y(P.y)-1,(13+Math.sin(T*4))*s*K,4.6*s*K,0,0,TAU);g.stroke();}
   else stampCr(L,s,P.x,P.y,P.ang,pose,o);
-  g.globalAlpha=1;if(P.nap>0)words.push([P.x+16+Math.sin(T*3)*3,P.y-34-(T*14%16),'z','#fff',16]);
+  g.globalAlpha=1;/* a buff in use rises off you as little sparks */for(const [k,c] of[['sharp','#FFF1D6'],['puffed','#FFC4D6'],['howl','#9FC8FF'],['frenzy','#FF6A7C']])if(P[k]>0)for(let i=0;i<5;i++){const u=(T*1.1+i*.2)%1,a=i*2.4+T*.6;g.fillStyle=c;const z=u<.6?2:1;g.fillRect(X(P.x+Math.cos(a)*17*s)-1,Math.round(Y(P.y+Math.sin(a)*6*s)-u*34*s*K*.7),z,z+1);}
+  if(P.nap>0)words.push([P.x+16+Math.sin(T*3)*3,P.y-34-(T*14%16),'z','#fff',16]);
   if(P.eat&&!demo){const f=P.eat,x=X(f.x),y=Y(f.y)+6,w=14;g.fillStyle='#2A1C40';g.fillRect(x-w/2-1,y,w+2,4);g.fillStyle='#7EDB9A';g.fillRect(x-w/2,y+1,Math.round(w*(1-f.n/f.N)),2);}}
 /* a swipe is a crescent, thick in the middle */
 function crescent(x,y,r,a,h,th,c){g.fillStyle=c;g.beginPath();for(let i=0;i<=12;i++){const u=i/12*2-1;g.lineTo(x+Math.cos(a+u*h)*r,y+Math.sin(a+u*h)*r*.86);}for(let i=12;i>=0;i--){const u=i/12*2-1,q=r-th*(1-u*u);g.lineTo(x+Math.cos(a+u*h)*q,y+Math.sin(a+u*h)*q*.86);}g.fill();}
@@ -997,7 +1134,7 @@ function draw(dt=.016){tick++;budget=3;chunkBudget=1;words=[];let sx=0,sy=0;if(c
     else if(o.i!==undefined)drawPlace(o);
     else{const q=prop(o.t,o.v),tall=q.h>60,x=X(o.x),y=Y(o.y),hid=tall&&[P,boss].some(m=>m&&m.y<o.y+2&&(o.y-m.y)*K<q.ay-8&&Math.abs(m.x-o.x)*K<q.w*.5+6);shadowW(o.x+3,o.y,q.w*.3/K,q.w*.12/K,.24);if(hid)g.globalAlpha=.42;g.drawImage(q.c,x-q.ax,y-q.ay);g.globalAlpha=1;}}
   for(const f of foods)if(f.z&&inV(f))drawFood(f);
-  for(const q of shots){const x=X(q.x),y=Y(q.y),r=q.r*K*.8;shadowW(q.x,q.y+14,q.r*.8,q.r*.35,.22);if(q.hair){for(let i=0;i<10;i++){const a=i/10*TAU+Math.floor(T*12)*.4,l=r*(i%2?1.35:1.05);g.fillStyle='#3F2E54';g.fillRect(Math.round(x+Math.cos(a)*l)-1,Math.round(y+Math.sin(a)*l)-1,3,3);}g.fillStyle='#6B5480';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle='#A78CC2';g.fillRect(x-r*.5|0,y-r*.6|0,r*.7|0,2);}else{g.fillStyle='#3C6B22';g.beginPath();g.arc(x,y,r+1,0,TAU);g.fill();g.fillStyle=q.c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle='#F0FFC0';g.fillRect(x-2,y-3,2,2);}}
+  for(const q of shots){const x=X(q.x),y=Y(q.y),r=q.r*K*.8;shadowW(q.x,q.y+14,q.r*.8,q.r*.35,.22);if(q.hair){for(let i=0;i<10;i++){const a=i/10*TAU+Math.floor(T*12)*.4,l=r*(i%2?1.35:1.05);g.fillStyle='#3F2E54';g.fillRect(Math.round(x+Math.cos(a)*l)-1,Math.round(y+Math.sin(a)*l)-1,3,3);}g.fillStyle='#6B5480';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle='#A78CC2';g.fillRect(x-r*.5|0,y-r*.6|0,r*.7|0,2);}else if(q.dart){const v=Math.hypot(q.vx,q.vy)||1,l=r*2.4;for(const [w,c] of[[4,'#2A1C40'],[2,q.c]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x-q.vx/v*l,y-q.vy/v*l);g.lineTo(x+q.vx/v*l*.6,y+q.vy/v*l*.6);g.stroke();}}else{g.fillStyle='#3C6B22';g.beginPath();g.arc(x,y,r+1,0,TAU);g.fill();g.fillStyle=q.c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle='#F0FFC0';g.fillRect(x-2,y-3,2,2);}}
   for(const f of fx)drawFx(f);
   if(!still&&dk<.5&&me!==3)for(let i=0;i<3;i++){const x=(((i*430+T*9-camX*.98)%(VW+520))+VW+520)%(VW+520)-260,y=(((i*250+60-camY*.98)%(VH+300))+VH+300)%(VH+300)-150;g.globalAlpha=.75*(1-dk*2);g.drawImage(CLOUD,x|0,y|0,260,150);g.globalAlpha=1;}
   if(dk<.6)for(let j=Math.floor(h0/110);j<=(h0+hh)/110;j++)for(let i=Math.floor(w0/120);i<=(w0+ww)/120;i++){const r=hash(i,j,51),x=(i+r)*120,y=(j+hash(i,j,52))*110;if(r<.6&&biome(x,y)===3){const s=(50+r*60)*K;g.globalAlpha=(.2+.07*Math.sin(T*.8+r*9))*(1-dk/.6);g.drawImage(GLOW,X(x)-s/2,Y(y)-s*.35,s,s*.7);g.globalAlpha=1;}}
@@ -1023,67 +1160,79 @@ function drawWords(){const d=Math.min(2,D);g2.setTransform(d,0,0,d,0,0);g2.clear
 const setV=(el,v)=>{v=v.toFixed(3);if(el._v!==v){el._v=v;el.style.setProperty('--v',v);}},setT=(el,s)=>{if(el._s!==s){el._s=s;el.textContent=s;}};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');let mapT=0,toastT=0,bannerT=0;
 function hud(dt){setV($('hpb'),clamp(P.hp/P.st.hp,0,1));setT($('hpt'),Math.ceil(P.hp)+' / '+Math.round(P.st.hp));setV($('xpb'),clamp(S.xp/needXp(S.lvl),0,1));setT($('lvt'),'Level '+S.lvl);setV($('ctb'),S.cat/100);setT($('ctt'),S.cat>=100?'Fully cat':Math.round(S.cat/10)+' / 10');
-  setT($('time'),mmss(S.time));const nb=S.endless?S.nextB:BOSS_AT[S.bossN];setT($('next'),arena?'':nb>S.time?`${S.bossN===END&&!S.endless?'Queen':'boss'} in ${mmss(nb-S.time)}`:'');
+  setT($('time'),mmss(S.time));const nb=S.endless?S.nextB:BOSS_AT[S.bossN];setT($('next'),arena?'':nb>S.time?`${S.endless?'boss':`Round ${S.bossN+1} of ${ROUNDS} · ${S.bossN===END?'mega boss':'boss'}`} in ${mmss(nb-S.time)}`:'');
   const nt=night();if($('sun')._n!==nt){$('sun')._n=nt;$('sun').innerHTML=nt?'<path d="M13 2a8 8 0 1 0 5 12A7 7 0 0 1 13 2z" fill="#C9D6FA"/>':'<circle cx="10" cy="10" r="5" fill="#FFD04F"/><path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.5 3.5l1.5 1.5M15 15l1.5 1.5M16.5 3.5 15 5M5 15l-1.5 1.5" stroke="#FFD04F" stroke-width="1.8" stroke-linecap="round"/>';}
   $('boss').hidden=!(boss&&(!boss.roam||dist(boss,P)<420));if(boss){setT($('bn'),boss.k.n);setV($('bb'),clamp(boss.hp/boss.max,0,1));$('bp').hidden=!(boss.left>0);if(boss.left>0)setV($('bp'),boss.left/boss.left0);}
-  setT($('mut'),S.mut);for(const [b,i] of[['bA',0],['bB',1]]){const k=P.atks[i];$(b).hidden=!k;if(k)setV($(b).firstElementChild,clamp(P.cds[i]/RATE[k],0,1)*.6);}setV($('bD').firstElementChild,clamp(P.dcd/2.2,0,1));$('bU').hidden=!P.ult;if(P.ult)setV($('bU').firstElementChild,clamp(P.ucd/(P.ucd0||1),0,1));
+  setT($('mut'),S.mut);const lab=(b,k,no)=>{const e=k&&EVO[k];$(b).classList.toggle('none',!k);setT($(b).lastElementChild,k?e.sn||e.n:no);};for(const [b,i] of[['bA',0],['bB',1]]){const k=P.atks[i];lab(b,k,'Empty');setV($(b).firstElementChild,k?clamp(P.cds[i]/RATE[k],0,1)*.6:0);}lab('bD',P.move);setV($('bD').firstElementChild,clamp(P.dcd/2.2,0,1));lab('bU',P.ult,'No buff');setV($('bU').firstElementChild,P.ult?clamp(P.ucd/(P.ucd0||1),0,1):0);$('bU').classList.toggle('live',P.sharp>0||P.puffed>0||P.howl>0||P.frenzy>0);
   if(toastT>0&&(toastT-=dt)<=0)$('toast').style.opacity=0;if(bannerT>0&&(bannerT-=dt)<=0)$('banner').style.opacity=0;
   if((mapT-=dt)<=0){mapT=.25;const c=$('map').getContext('2d');c.imageSmoothingEnabled=false;paintGround(P.x,P.y);const M=1.7,X=x=>96+(x-P.x)/MU*M,Y=y=>74+(y-P.y)/MU*M;c.drawImage(ground,X(gAt.x),Y(gAt.y),130*M,100*M);const dot=(o,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(X(o.x),Y(o.y),r,0,TAU);c.fill();};for(const q of pois)if(!q.used&&q.seen)dot(q,4,'#FFD04F');if(boss)dot(boss,7,'#FF3B50');c.strokeStyle='#231B33';c.lineWidth=2;dot(P,6,'#fff');c.stroke();}
-  if(!SV.runs&&!demo){const H1=[[1,touch?'Slide your left thumb to move. Stand by fruit to eat it.':'Move with WASD or the arrow keys. Stand by fruit to eat it.'],[13,touch?'Hold the paw to attack. Snails are slow and full of food.':'Hold Space or J to attack. Snails are slow and full of food.'],[28,touch?'The arrow button dodges. Use it when you see a red !':'Shift or K dodges. Use it when you see a red !'],[46,'Fill the green bar to evolve. Follow a yellow ? to find something hidden.'],[70,'Starred animals are alphas. They hit hard and drop mutagen.'],[95,'Food that sparkles heals you.'],[125,'Cat parts raise your Catness. More fish turn up, but the Queen gets worse.']];if(hintAt<H1.length&&S.time>H1[hintAt][0])toast(H1[hintAt++][1],6.5);}}
+  if(!SV.runs&&!demo){const H1=[[1,touch?'Slide your left thumb to move. Stand by fruit to eat it.':'Move with WASD or the arrow keys. Stand by fruit to eat it.'],[13,touch?'Hold the paw to attack. Snails are slow and full of food.':'Hold Space or J to attack. Snails are slow and full of food.'],[28,touch?'The arrow button dashes. Use it when you see a red !':'Shift or K dashes. Use it when you see a red !'],[46,'Fill the green bar to evolve. New attacks, dashes and buffs go in your loadout.'],[58,'Follow a yellow ? to find something hidden.'],[70,'Starred animals are alphas. They hit hard and drop mutagen.'],[95,'Food that sparkles heals you.'],[125,'Cat parts raise your Catness. More fish turn up, but the Queen gets worse.']];if(hintAt<H1.length&&S.time>H1[hintAt][0])toast(H1[hintAt++][1],6.5);}}
 function toast(s,t=3){if(demo)return;$('toast').textContent=s;$('toast').style.opacity=1;toastT=t;}
 function banner(a,b){if(demo)return;const el=$('banner');el.textContent=a;const s=document.createElement('small');s.textContent=b||'';el.append(s);el.style.opacity=1;bannerT=2.6;}
 
 /* ---------- choosing an evolution ---------- */
 let rare=0;
-function deal(why){const s=P.st,n=s.cards,w=[];const slot={};for(const k in S.evo)if(S.evo[k]&&EVO[k].t!=='p')slot[EVO[k].t]=k;
-  for(const k in EVO){const e=EVO[k],l=S.evo[k]||0;if(l>=e.m)continue;if(e.req&&!e.req(S.evo,S.cat))continue;
+function deal(why){const s=P.st,n=s.cards,w=[];const has=t=>Object.keys(S.evo).some(k=>S.evo[k]&&EVO[k].t===t&&!EVO[k].base);
+  for(const k in EVO){const e=EVO[k],l=S.evo[k]||0;if(l>=e.m||(e.st||0)>S.unl)continue;if(e.req&&!e.req(S.evo,S.cat))continue;
     let q=[10,5.5,2.4,1.7][e.r]*(1+(e.r?s.luck*.5*e.r:0));if(why==='boss')q=[0,1.5,5,16][e.r];if(rare)q*=[.25,1,2.6,3.2][e.r];if(why==='box')q*=e.r?1.8:1;
-    if(l)q*=1.9;else if(e.t!=='p'){q*=(e.t==='a'?S.atk.length>1:slot[e.t])?.4:S.lvl>=3?1.8:1;}if(e.a.some(a=>(P.n[a]||0)>=2))q*=1.25;if(S.lvl<4&&e.t==='u')q*=.5;w.push([k,q]);}
-  const got=[];while(got.length<n&&w.length){let t=w.reduce((a,b)=>a+b[1],0),r=Math.random()*t,i=0;while(i<w.length-1&&(r-=w[i][1])>0)i++;got.push(w[i][0]);w.splice(i,1);}return got;}
-const TYPE={p:'Body',a:'Attack',m:'Dodge',u:'Special'};
+    if(e.base)q*=.35;else if(l)q*=1.9;else if(e.t!=='p')q*=has(e.t)?.6:1.6;if(e.st&&e.st===S.unl&&!l)q*=2.2;if(e.a.some(a=>(P.n[a]||0)>=2))q*=1.25;w.push([k,q]);}
+  /* you always get the chance of a second attack at level 2 and a first buff at level 3 */const got=[],must=S.lvl>=3&&!has('u')?'u':S.lvl>=2&&!has('a')?'a':0;if(must){const c=w.filter(q=>EVO[q[0]].t===must);let t=c.reduce((a,b)=>a+b[1],0)*Math.random(),i=0;while(i<c.length-1&&(t-=c[i][1])>0)i++;if(c.length){got.push(c[i][0]);w.splice(w.indexOf(c[i]),1);}}
+  while(got.length<n&&w.length){let t=w.reduce((a,b)=>a+b[1],0),r=Math.random()*t,i=0;while(i<w.length-1&&(r-=w[i][1])>0)i++;got.push(w[i][0]);w.splice(i,1);}return got;}
+const TYPE={p:'Body',a:'Attack',m:'Dash',u:'Buff'};
 let hand=[],handAt=0;const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* a third attack takes the place of your weaker one */
-const swapOf=k=>{const t=EVO[k].t;if(t==='p'||S.evo[k])return null;if(t==='a')return S.atk.length<2?null:[...S.atk].sort((a,b)=>S.evo[a]-S.evo[b])[0];return Object.keys(S.evo).find(q=>S.evo[q]&&EVO[q].t===t)||null;};
-function withEvo(k){const e={...S.evo},w=swapOf(k);if(w)delete e[w];if(0)for(const q in e)if(EVO[q].t===EVO[k].t&&q!==k)delete e[q];e[k]=(e[k]||0)+1;return e;}
+const withEvo=k=>({...S.evo,[k]:(S.evo[k]||0)+1});
 function choose(){const why=S.queue[0];hand=deal(why);if(!hand.length){S.queue.shift();P.hp=P.st.hp;return;}paused=true;$('hud').style.opacity=0;joy.x=joy.y=0;joy.atk=joy.atk2=false;handAt=performance.now();sfx('level');
   const el=$('choose');el.style.setProperty('--n',hand.length);
-  el.innerHTML=`<h2>${why==='box'?'There was something in the box':why==='boss'?'Boss fruit. Pick a branch':'Level '+S.lvl+'. What will you grow?'}</h2><div id="cards">${hand.map((k,i)=>{const e=EVO[k],l=S.evo[k]||0,sw=swapOf(k);
-    return `<button class="pick" data-k="${k}" style="--k:var(--r${e.r});--i:${i}"><canvas></canvas><span class="rr"><span>${RAR[e.r]}</span><span>${TYPE[e.t]}</span></span><h3>${e.n}${l?' '+(l+1):''}</h3><p>${esc(e.d(l+1).trim())}${sw?` <b>Swaps out ${EVO[sw].n}.</b>`:''}</p><span class="af">${e.a.map(a=>AFF[a]).join(' · ')}${e.cat&&!l?` · +${e.cat} Catness`:''}</span></button>`;}).join('')}</div>
+  el.innerHTML=`<h2>${why==='box'?'There was something in the box':why==='boss'?'Boss fruit. Pick a branch':'Level '+S.lvl+'. What will you grow?'}</h2><div id="cards">${hand.map((k,i)=>{const e=EVO[k],l=S.evo[k]||0,full=!l&&e.t!=='p'&&!Object.values(slotIn(S.eq,k,S.evo)).flat().includes(k);
+    return `<button class="pick" data-k="${k}" style="--k:var(--r${e.r});--i:${i}"><canvas></canvas><span class="rr"><span>${RAR[e.r]}</span><span>${TYPE[e.t]}</span></span><h3>${e.n}${l?' '+(l+1):''}</h3><p>${esc(e.d(l+1).trim())}${full?' <b>Goes in your loadout.</b>':''}</p><span class="af">${e.a.map(a=>AFF[a]).join(' · ')}${e.cat&&!l?` · +${e.cat} Catness`:''}</span></button>`;}).join('')}</div>
     <div class="row"><button class="btn alt" id="shuf" ${S.mut>0?'':'disabled'}>Shuffle <i class="mu">1</i></button><button class="btn alt" id="rarer" ${S.mut>=5?'':'disabled'}>Rarer <i class="mu">5</i></button><span class="have"><i class="mu">${S.mut}</i> mutagen</span><button class="btn alt" id="skip">Skip and heal</button></div>`;
-  el.hidden=false;el.querySelectorAll('.pick').forEach((b,i)=>{const e=withEvo(hand[i]);portrait(b.firstElementChild,lookNow(e,S.gene,S.full),[Math.floor(P.x*K/CH),Math.floor(P.y*K/CH)],{dir:1});b.onclick=()=>take(hand[i]);});
+  el.hidden=false;el.querySelectorAll('.pick').forEach((b,i)=>{const e=withEvo(hand[i]);portrait(b.firstElementChild,lookNow(wear(e,slotIn(S.eq,hand[i],S.evo,true)),S.gene,S.full),[Math.floor(P.x*K/CH),Math.floor(P.y*K/CH)],{dir:1});b.onclick=()=>take(hand[i]);});
   $('shuf').onclick=()=>{if(S.mut>0){S.mut--;choose();}};$('rarer').onclick=()=>{if(S.mut>=5){S.mut-=5;rare=1;choose();rare=0;}};$('skip').onclick=()=>{if(performance.now()-handAt<350)return;P.hp=Math.min(P.st.hp,P.hp+P.st.hp*.4);done();};}
 function done(){S.queue.shift();$('choose').hidden=true;$('hud').style.opacity=1;paused=false;P.inv=Math.max(P.inv,.9);saveRun();}
-function take(k){if(performance.now()-handAt<350)return;const ps0=S.atk.length===2;S.evo=withEvo(k);if(k==='brain')S.mut+=2;SV.evo[k]=Math.max(SV.evo[k]||0,S.evo[k]);keep();const before=P.n;tune();done();sfx('pick');puff(P.x,P.y-20,'#FFD04F',14,130);
-  if(k==='pack')joinPal();if(EVO[k].t==='a'&&S.atk.length===2&&!ps0)toast(touch?'Second attack: the smaller paw':'Second attack: press I or Q',4);if(EVO[k].t==='u'){P.ucd=0;toast(touch?'New special: tap the star':'New special: press L or E',4);}
+function take(k){if(performance.now()-handAt<350)return;const nu=!S.evo[k],t=EVO[k].t;if(nu&&t!=='p')S.eq=slotIn(S.eq,k,S.evo);S.evo=withEvo(k);const on=Object.values(S.eq).flat().includes(k);if(k==='brain')S.mut+=2;SV.evo[k]=Math.max(SV.evo[k]||0,S.evo[k]);keep();const before=P.n;tune();done();sfx('pick');puff(P.x,P.y-20,'#FFD04F',14,130);
+  if(k==='pack')joinPal();if(nu&&t!=='p')toast(!on?`${EVO[k].n} is in your loadout. ${touch?'Tap the swap button':'Press O'} to change what you use.`:t==='a'?S.eq.a[0]===k?'New attack: the big paw':touch?'Second attack: the claw button':'Second attack: press I or Q':t==='m'?`Your dash is now ${EVO[k].n}`:touch?'New buff: tap the star':'New buff: press L or E',4.5);if(t==='u'&&on)P.ucd=0;
   for(const a in P.n)for(const n of[3,6])if((before[a]||0)<n&&P.n[a]>=n&&SETS[a])banner(`${AFF[a]} ${n===3?'instinct':'mastery'}`,SETS[a][n===3?0:1]);}
 
 /* ---------- names, endings, album ---------- */
 const ADJ={legs:'Leggy',eyes:'Many-eyed',fur:'Fluffy',scales:'Scaly',quills:'Prickly',horns:'Horned',fangs:'Fanged',tum:'Round',brain:'Clever',venom:'Venomous',cute:'Adorable',shell:'Armoured',wings:'Winged',mane:'Regal',sabre:'Sabre-toothed',heads:'Three-headed',pillar:'Twelve-legged',glow:'Glowing',stripes:'Stripy',beans:'Soft-footed',purr:'Purring',temper:'Grumpy',webs:'Web-footed',bigears:'Big-eared',sphinx:'All-knowing',cheshire:'Grinning',tail:'Swishy',leech:'Greedy',stink:'Smelly'};
 function nameOf(evo,cat,full){const a=Object.keys(evo).filter(k=>evo[k]&&ADJ[k]).sort((x,y)=>(EVO[y].r*2+evo[y])-(EVO[x].r*2+evo[x])).slice(0,2).map(k=>ADJ[k]);const n=evo.catfish?'Catfish':full?'Cat':cat>=65?'Nearly-Cat':cat>=35?'Half-Cat':cat>=12?'Blob, slightly cat':'Blob';return [...a,n].join(' ');}
-function finish(won){if(S.shown)return;S.shown=1;S.over=1;paused=true;dropRun();const nm=nameOf(S.evo,S.cat,S.full);if(!S.booked){S.booked=1;SV.runs++;if(won){SV.wins++;if(S.life===SV.life&&SV.life<9)SV.life++;}}SV.best=Math.max(SV.best,Math.floor(S.time));
-  if(S.pic!==undefined&&SV.album[S.pic])SV.album.splice(S.pic,1);SV.album.unshift({n:nm,e:S.evo,g:S.gene,f:S.full,l:S.life,t:Math.floor(S.time),w:won||S.endless?1:0,b:S.bosses,lv:S.lvl});SV.album=SV.album.slice(0,24);S.pic=0;keep();
-  const el=$('end');el.innerHTML=`<div class="panel"><div class="two"><div><canvas></canvas><div class="row" style="margin-top:10px"><button class="btn alt" id="pic">Save picture</button></div></div><div style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:26px">${won?'You rule the wilds':S.endless?'What a life':'Back to the soup'}</h2><p>You ended up as: <b>${esc(nm)}</b></p>
-    <div class="stat"><span>Lasted</span><b>${mmss(S.time)}</b><span>Level</span><b>${S.lvl}</b><span>Animals beaten</span><b>${S.kills}</b><span>Bosses beaten</span><b>${S.bosses}</b><span>Catness</span><b>${Math.round(S.cat/10)} / 10</b></div>
-    ${won&&S.life<9?`<p style="color:var(--r3)">Life ${Math.min(9,S.life+1)} is open. The wilds bite harder there.</p>`:''}
-    <div class="row">${won?'<button class="btn" id="on">Keep going</button>':''}<button class="btn ${won?'alt':''}" id="again">Play again</button><button class="btn alt" id="hm">Home</button></div></div></div></div>`;el.hidden=false;$('hud').hidden=true;
-  portrait(el.querySelector('canvas'),lookNow(S.evo,S.gene,S.full),[26,20]);$('again').onclick=()=>{el.hidden=true;start();};$('hm').onclick=()=>{el.hidden=true;home();};$('pic').onclick=()=>savePic(SV.album[0]);
+function finish(won){if(S.shown)return;S.shown=1;S.over=1;paused=true;dropRun();const nm=nameOf(S.evo,S.cat,S.full);let fresh=0;if(!S.booked){S.booked=1;SV.runs++;if(won){SV.wins++;if(S.life>SV.clear){fresh=SV.clear=S.life;SV.life=Math.min(STAGES,SV.clear+1);SV.pick=SV.life;S.unl=SV.clear;}}}SV.best=Math.max(SV.best,Math.floor(S.time));
+  if(S.pic!==undefined&&SV.album[S.pic])SV.album.splice(S.pic,1);SV.album.unshift({n:nm,e:wear(S.evo,S.eq),g:S.gene,f:S.full,l:S.life,t:Math.floor(S.time),w:won||S.endless?1:0,b:S.bosses,lv:S.lvl});SV.album=SV.album.slice(0,24);S.pic=0;keep();
+  const el=$('end');el.innerHTML=`<div class="panel"><div class="two"><div><canvas></canvas><div class="row" style="margin-top:10px">${won?'<button class="btn" id="on">Keep going</button>':''}<button class="btn ${won?'alt':''}" id="again">${fresh&&fresh<STAGES?'Stage '+(fresh+1):'Play again'}</button><button class="btn alt" id="hm">Home</button><button class="btn alt" id="pic">Save picture</button></div></div><div style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:26px">${won?`Stage ${S.life} cleared`:S.endless?'What a life':'Back to the soup'}</h2><p>You ended up as: <b>${esc(nm)}</b></p>
+    <div class="stat"><span>Stage</span><b>${S.life}, round ${Math.min(ROUNDS,S.bossN+1)}</b><span>Lasted</span><b>${mmss(S.time)}</b><span>Level</span><b>${S.lvl}</b><span>Animals beaten</span><b>${S.kills}</b><span>Bosses beaten</span><b>${S.bosses}</b><span>Catness</span><b>${Math.round(S.cat/10)} / 10</b></div>
+    ${fresh?unlocked(fresh):''}
+</div></div></div>`;el.hidden=false;$('hud').hidden=true;
+  portrait(el.querySelector('canvas'),lookNow(wear(S.evo,S.eq),S.gene,S.full),[26,20]);el.querySelectorAll('[data-u]').forEach(c=>{const k=c.dataset.u;portrait(c,KIND[k]?lookOf(KIND[k].v):tryOn(k),'#4B3F66');});$('again').onclick=()=>{el.hidden=true;start();};$('hm').onclick=()=>{el.hidden=true;home();};$('pic').onclick=()=>savePic(SV.album[0]);
   if(won)$('on').onclick=()=>{el.hidden=true;Object.assign(S,{over:0,won:0,shown:0,endless:1,nextB:S.time+70,queue:['boss']});P.hp=P.st.hp;paused=false;$('hud').hidden=false;};}
+/* what clearing a stage gives you: an evolution, and an animal that starts turning up */
+const newEvo=n=>Object.keys(EVO).find(k=>EVO[k].st===n),newKind=n=>Object.keys(KIND).find(k=>KIND[k].st===n);
+const tryOn=k=>{const e={ears:1,tail:1,tum:1};e[k]=Math.min(3,EVO[k].m);return lookNow(e,'blob',0);};
+function unlocked(n){const e=newEvo(n),k=newKind(n);return `<div class="new">${e?`<figure><canvas data-u="${e}"></canvas><b>${EVO[e].n}</b>New ${EVO[e].t==='p'?'evolution':TYPE[EVO[e].t].toLowerCase()}</figure>`:''}${k?`<figure><canvas data-u="${k}"></canvas><b>${KIND[k].n}</b>New animal</figure>`:''}</div>`;}
 function savePic(a){const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const q=8,L=lookNow(a.e,a.g,a.f),X0=Math.round(CX*K)-75,Y0=Math.round(CY*K)-70;
   for(let j=Math.floor(Y0/CH);j<=Math.floor((Y0+100)/CH);j++)for(let i=Math.floor(X0/CH);i<=Math.floor((X0+150)/CH);i++)x.drawImage(chunk(i,j,true),(i*CH-X0)*q,(j*CH-Y0)*q,CH*q,CH*q);
   const {s}=sprite(L,1,0,1.7,true),z=Math.floor(Math.min(1000/s.w,680/s.h)),px=Math.round(600-s.w*z/2),py=Math.round(730-s.h*z);shadowAt(x,px+s.ax*z,py+s.ay*z,s.w*z*.3,s.w*z*.1);x.drawImage(s.c,px,py,s.w*z,s.h*z);
   x.fillStyle='#231B33';x.fillRect(0,766,1200,134);x.textAlign='center';x.fillStyle='#FFF4E8';let fs=66;do{x.font=`400 ${fs}px "Jersey 10",sans-serif`;fs-=2;}while(x.measureText(a.n).width>1120);x.fillText(a.n,600,828);x.font='500 25px "DM Sans",sans-serif';x.fillStyle='#C4B6D0';x.fillText(`Everything Is Cat · lasted ${mmss(a.t)} · level ${a.lv}`,600,872);
   c.toBlob(async b=>{const f=new File([b],'everything-is-cat.png',{type:'image/png'});if(touch&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){}return;}const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);});}
-const chips=(evo,all)=>`<div class="build">${Object.keys(EVO).filter(k=>all||evo[k]).map(k=>evo[k]?`<span class="chip" style="--k:var(--r${EVO[k].r})">${EVO[k].n} <small>${evo[k]>1||!all?evo[k]:''}</small></span>`:`<span class="chip no">${EVO[k].need?'Needs '+EVO[k].need:'???'}</span>`).join('')}</div>`;
+const chips=(evo,all)=>`<div class="build">${Object.keys(EVO).filter(k=>all||evo[k]).map(k=>evo[k]?`<span class="chip" style="--k:var(--r${EVO[k].r})">${EVO[k].n} <small>${evo[k]>1||!all?evo[k]:''}</small></span>`:`<span class="chip no">${(EVO[k].st||0)>SV.clear?'Clear stage '+EVO[k].st:EVO[k].need?'Needs '+EVO[k].need:'???'}</span>`).join('')}</div>`;
 function sheet(html){const el=$('sheet');el.innerHTML=`<div class="panel">${html}</div>`;el.hidden=false;return el;}
 const toggles=()=>`<button class="btn alt" id="snd">Sound: ${SV.mute?'off':'on'}</button><button class="btn alt" id="aut">Fight back by itself: ${SV.auto?'on':'off'}</button>`;
 function wireToggles(again){$('snd').onclick=()=>{SV.mute=SV.mute?0:1;keep();wake();again();};$('aut').onclick=()=>{SV.auto=SV.auto?0:1;keep();again();};}
 function pause(){if(demo||S.over||!$('choose').hidden||!$('end').hidden)return;paused=true;joy.x=joy.y=0;joy.atk=joy.atk2=false;saveRun();
   const n=P.n,sets=Object.keys(SETS).filter(a=>n[a]).map(a=>`<span>${AFF[a]} ${n[a]}</span><span>${n[a]>=3?`<b>${SETS[a][n[a]>=6?1:0]}</b>`:`${3-n[a]} more: ${SETS[a][0]}`}</span>`).join('');
-  sheet(`<div class="hd"><h2>${esc(nameOf(S.evo,S.cat,S.full))}</h2><button class="btn" id="res">Carry on</button></div><div class="row">${toggles()}<button class="btn alt" id="quit">Home</button></div>${chips(S.evo)}${sets?`<h4>Instincts</h4><div class="stat">${sets}</div>`:''}`);
-  $('res').onclick=resume;$('quit').onclick=()=>{$('sheet').hidden=true;home();};wireToggles(pause);}
+  sheet(`<div class="hd"><h2>${esc(nameOf(S.evo,S.cat,S.full))}</h2><button class="btn" id="res">Carry on</button></div><div class="row"><button class="btn alt" id="lo">Loadout</button>${toggles()}<button class="btn alt" id="quit">Home</button></div>${chips(S.evo)}${sets?`<h4>Instincts</h4><div class="stat">${sets}</div>`:''}`);
+  $('lo').onclick=loadout;$('res').onclick=resume;$('quit').onclick=()=>{$('sheet').hidden=true;home();};wireToggles(pause);}
+/* the loadout: pick a slot, then what goes in it */
+let slotAt=0;
+function loadout(){if(demo||S.over||!$('choose').hidden||!$('end').hidden)return;paused=true;joy.x=joy.y=0;joy.atk=joy.atk2=false;
+  const q=S.eq,SL=[['Attack 1','a',q.a[0]],['Attack 2','a',q.a[1]],['Dash','m',q.m],['Buff','u',q.u]],[,t,cur]=SL[slotAt],own=Object.keys(EVO).filter(k=>S.evo[k]&&EVO[k].t===t);
+  sheet(`<div class="hd"><h2>Loadout</h2><button class="btn" id="res">Carry on</button></div><div class="lo"><canvas></canvas><div><div class="slots">${SL.map(([n,,k],i)=>`<button class="slot${i===slotAt?' on':''}" data-s="${i}" aria-pressed="${i===slotAt}"><small>${n}</small>${k?EVO[k].n:'Empty'}</button>`).join('')}</div>
+    <div class="opts">${own.map(k=>`<button class="opt${k===cur?' on':''}" data-o="${k}" style="--k:var(--r${EVO[k].r})"><b>${EVO[k].n} <small>${S.evo[k]}</small>${k===cur?'<i>In use</i>':t==='a'&&q.a.includes(k)?`<i>In attack ${q.a.indexOf(k)+1}</i>`:''}</b>${esc(EVO[k].d(S.evo[k]).trim())}</button>`).join('')||'<p>No buffs yet. Eat fruit and what animals drop to level up, and pick one when it comes.</p>'}</div></div></div>`);
+  const el=$('sheet');portrait(el.querySelector('canvas'),P.look,[Math.floor(P.x*K/CH),Math.floor(P.y*K/CH)]);$('res').onclick=resume;el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{slotAt=+b.dataset.s;loadout();});
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{equip(slotAt,b.dataset.o);sfx('hop');loadout();});}
+function equip(i,k){const q=S.eq;if(i<2){const o=q.a.indexOf(k);if(o===i)return;if(o>=0){if(q.a.length<2)return;q.a=[q.a[1],q.a[0]];}else q.a[Math.min(i,q.a.length)]=k;P.cds=[.4,.4];}else if(i===2)q.m=k;else{if(q.u!==k){P.ucd=Math.max(P.ucd,6);P.ucd0=Math.max(P.ucd,6);}q.u=k;}tune();saveRun();}
 function resume(){$('sheet').hidden=true;paused=false;}
-function album(){sheet(`<div class="hd"><h2>Album</h2><button class="btn" id="cl">Done</button></div>${SV.album.length?`<p style="color:var(--soft)">Tap one to save its picture.</p><div class="alb">${SV.album.map((a,i)=>`<figure data-i="${i}" role="button" tabindex="0"><canvas></canvas><b>${esc(a.n)}</b>${a.w?'Won · ':''}${mmss(a.t)} · Life ${a.l}</figure>`).join('')}</div>`:'<p style="color:var(--soft)">Everyone you become ends up here.</p>'}
-  <h4>Evolutions, ${Object.keys(SV.evo).filter(k=>EVO[k]).length} of ${Object.keys(EVO).length}</h4>${chips(SV.evo,true)}<h4>Animals beaten</h4><div class="alb">${Object.keys(KIND).map(k=>`<figure class="an"><canvas data-m="${k}"></canvas><b>${SV.met[k]?mobName(k,SV.met[k]-1):'???'}</b></figure>`).join('')}</div>`);
+function album(){sheet(`<div class="hd"><h2>Album</h2><button class="btn" id="cl">Done</button></div>${SV.album.length?`<p style="color:var(--soft)">Tap one to save its picture.</p><div class="alb">${SV.album.map((a,i)=>`<figure data-i="${i}" role="button" tabindex="0"><canvas></canvas><b>${esc(a.n)}</b>${a.w?'Won · ':''}${mmss(a.t)} · Stage ${a.l}</figure>`).join('')}</div>`:'<p style="color:var(--soft)">Everyone you become ends up here.</p>'}
+  <h4>Evolutions, ${Object.keys(SV.evo).filter(k=>EVO[k]).length} of ${Object.keys(EVO).length}</h4>${chips(SV.evo,true)}<h4>Animals beaten</h4><div class="alb">${Object.keys(KIND).filter(k=>k!=='kitten').map(k=>`<figure class="an"><canvas data-m="${k}"></canvas><b>${SV.met[k]?mobName(k,SV.met[k]-1):(KIND[k].st||0)>SV.clear?'Clear stage '+KIND[k].st:'???'}</b></figure>`).join('')}</div>`);
   const el=$('sheet');el.querySelectorAll('[data-i]').forEach(f=>{const a=SV.album[f.dataset.i];portrait(f.firstElementChild,lookNow(a.e,a.g,a.f),[26,20]);f.onclick=()=>savePic(a);});
   el.querySelectorAll('[data-m]').forEach(c=>{const k=c.dataset.m,met=SV.met[k];portrait(c,lookOf(met?evolved(k,met-1):{...KIND[k].v,c:'#3A2F52',c2:'#3A2F52'}),'#4B3F66');if(!met)c.style.filter='brightness(.45) saturate(.3)';});$('cl').onclick=()=>{el.hidden=true;};}
 
@@ -1092,9 +1241,9 @@ function home(){demo=true;paused=false;later=[];boss=null;arena=null;$('hud').hi
 function drawHome(){const r=keptRun(),ge=GENES[SV.gene],gs=Object.keys(GENES),ws=Object.keys(WORLDS),wOpen=SV.bosses>0,el=$('home');if(!ge||!ge.ok(SV))SV.gene='blob';if(!WORLDS[SV.world])SV.world='isle';el.hidden=false;
   const G=GENES[SV.gene],Wd=WORLDS[SV.world]||WORLDS.isle;
   el.innerHTML=`<div class="in"><h1>Everything<br> is <em>c<span class="a">a<svg viewBox="0 0 40 22" fill="currentColor" aria-hidden="true"><path d="M1 22 5 1q1-1 2 0l13 15zM39 22 35 1q-1-1-2 0L20 16z"/></svg></span>t</em></h1><p>Eat, evolve, survive. Somehow you always end up cat.</p>
-    ${r?`<button class="btn" id="cont">Carry on, ${mmss(r.s.time)} in</button>`:''}<button class="btn ${r?'alt':''}" id="play">${r?'Start again':'Play'}</button>
+    ${r?`<button class="btn" id="cont">Carry on, stage ${r.life} round ${Math.min(ROUNDS,r.s.bossN+1)}</button>`:''}<button class="btn ${r?'alt':''}" id="play">${r?'Start again':'Play'}</button>
     <div class="row nw"><div class="step"><button data-g="-1" aria-label="Previous gene">‹</button><span>${G.n}<small>${G.d}</small></span><button data-g="1" aria-label="Next gene">›</button></div></div>
-    <div class="row nw"><div class="step"><button data-l="-1" ${SV.pick<2?'disabled':''} aria-label="Easier">‹</button><span>Life ${SV.pick} of 9<small>${SV.pick===1?'The gentle one':SV.pick<SV.life?'Harder':'Your hardest yet'}</small></span><button data-l="1" ${SV.pick>=SV.life?'disabled':''} aria-label="Harder">›</button></div>
+    <div class="row nw"><div class="step"><button data-l="-1" ${SV.pick<2?'disabled':''} aria-label="Easier">‹</button><span>Stage ${SV.pick} of ${STAGES}<small>${SV.pick<=SV.clear?'Cleared':ROUNDS+' rounds, '+ROUNDS+' bosses'}</small></span><button data-l="1" ${SV.pick>=SV.life?'disabled':''} aria-label="Harder">›</button></div>
     ${wOpen?`<div class="step"><button data-w="-1" aria-label="Previous world">‹</button><span>${Wd.n}<small>${Wd.d}</small></span><button data-w="1" aria-label="Next world">›</button></div>`:''}</div>
     <div class="row"><button class="btn alt" id="alb">Album</button><button class="btn alt" id="snd2">Sound: ${SV.mute?'off':'on'}</button></div></div><a class="home2" href="../">‹ All games</a>`;
   $('play').onclick=start;if(r)$('cont').onclick=()=>start(r);$('alb').onclick=album;$('snd2').onclick=()=>{SV.mute=SV.mute?0:1;keep();wake();drawHome();};
@@ -1102,7 +1251,7 @@ function drawHome(){const r=keptRun(),ge=GENES[SV.gene],gs=Object.keys(GENES),ws
   el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{SV.pick=clamp(SV.pick+ +b.dataset.l,1,SV.life);keep();drawHome();});
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{SV.world=ws[(ws.indexOf(SV.world)+ +b.dataset.w+ws.length)%ws.length];keep();drawHome();});}
 function toastHome(s){const p=$('home').querySelector('p');p.className='say';p.textContent='Open another gene: '+s[0].toLowerCase()+s.slice(1)+'.';}
-function start(from){wake();demo=false;later=[];const r=from&&from.v?from:null;if(!r)dropRun();newRun(r);if(!r&&world==='cats')toast('Something is very wrong here',4);$('home').hidden=true;$('hud').hidden=false;paused=false;T=0;last=performance.now();}
+function start(from){wake();demo=false;later=[];const r=from&&from.v?from:null;if(!r)dropRun();newRun(r);if(!r&&world==='cats')toast('Something is very wrong here',4);$('home').hidden=true;$('hud').hidden=false;$('toast').style.opacity=$('banner').style.opacity=0;paused=false;T=0;last=performance.now();}
 
 /* ---------- thumbs, mouse and keys ---------- */
 let stick=null;const pad=$('pad'),sk=$('stick');
@@ -1112,11 +1261,11 @@ pad.addEventListener('pointermove',e=>{if(!stick||e.pointerId!==stick.id)return;
 const lift=e=>{if(e.pointerType==='mouse'){if(joy.mouse){joy.mouse=0;joy.atk=false;}return;}if(stick&&e.pointerId===stick.id){stick=null;joy.x=joy.y=0;sk.hidden=true;}};
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 function hold(b,dn,up){b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');try{b.setPointerCapture(e.pointerId);}catch(_){}dn();});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{b.classList.remove('dn');up&&up();});}
-hold($('bA'),()=>{if(!paused){joy.atk=true;joy.tap=.25;}},()=>{joy.atk=false;});hold($('bB'),()=>{if(!paused){joy.atk2=true;joy.tap2=.25;}},()=>{joy.atk2=false;});hold($('bD'),()=>{if(!paused)dodge();});hold($('bU'),()=>{if(!paused)ult();});$('pause').addEventListener('click',pause);
+hold($('bA'),()=>{if(!paused){joy.atk=true;joy.tap=.25;}},()=>{joy.atk=false;});hold($('bB'),()=>{if(!paused){if(!P.atks[1])toast('Level up by eating to find a second attack');joy.atk2=true;joy.tap2=.25;}},()=>{joy.atk2=false;});hold($('bD'),()=>{if(!paused)dodge();});hold($('bU'),()=>{if(!paused)ult();});$('pause').addEventListener('click',pause);$('swap').addEventListener('click',loadout);
 const keys={};const KEYDIR={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
 function keyMove(){let x=0,y=0;for(const k in KEYDIR)if(keys[k]){x+=KEYDIR[k][0];y+=KEYDIR[k][1];}const d=Math.hypot(x,y)||1;joy.x=clamp(x,-1,1)/(d>1?d/Math.max(1,Math.abs(clamp(x,-1,1))):1);joy.y=y/d;joy.x=x/d;}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('choose').hidden){if(/^[1-4]$/.test(k)&&hand[k-1])take(hand[k-1]);return;}if(k==='escape'||k==='p'){if(!demo)$('sheet').hidden?pause():resume();else $('sheet').hidden=true;return;}
-  if(demo||paused)return;if(KEYDIR[k]){keys[k]=1;keyMove();e.preventDefault();}if(k===' '||k==='j'){joy.atk=true;if(!e.repeat)joy.tap=.25;e.preventDefault();}if(k==='i'||k==='q'){joy.atk2=true;joy.tap2=.25;}if(e.repeat)return;if(k==='shift'||k==='k')dodge();if(k==='l'||k==='e')ult();});
+  if(demo||paused)return;if(KEYDIR[k]){keys[k]=1;keyMove();e.preventDefault();}if(k===' '||k==='j'){joy.atk=true;if(!e.repeat)joy.tap=.25;e.preventDefault();}if(k==='i'||k==='q'){joy.atk2=true;joy.tap2=.25;}if(e.repeat)return;if(k==='shift'||k==='k')dodge();if(k==='l'||k==='e')ult();if(k==='o')loadout();});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KEYDIR[k]){keys[k]=0;if(!demo&&!stick)keyMove();}if(k===' '||k==='j')joy.atk=false;if(k==='i'||k==='q')joy.atk2=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy.x=joy.y=0;joy.atk=false;});
 addEventListener('contextmenu',e=>e.preventDefault());for(const n of['gesturestart','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
@@ -1131,10 +1280,10 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden||window.__hold
 home();requestAnimationFrame(frame);
 
 /* open copies refresh themselves when there's a newer version, but only from the title */
-const BUILD='2026-12-25b';
+const BUILD='2026-12-25c';
 async function newer(){if(!demo)return;try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&demo&&!location.search.includes(m[1]))location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(newer,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer();});}
-window.__eic={get S(){return S;},get P(){return P;},get mobs(){return mobs;},get boss(){return boss;},EVO,KIND,BOSS,BOSS_AT,SV,step,draw,hud,start,home,choose,take,deal,tune,finish,startBoss,lookNow,lookOf,evolved,mobName,bossDown,portrait,sprite,paint,model,chunk,prop,get foods(){return foods;},get pois(){return pois;},biome,joy,dodge,ult,get paused(){return paused;},set paused(v){paused=v;},get hand(){return hand;},get turned(){return turned;}};
+window.__eic={get S(){return S;},get P(){return P;},get mobs(){return mobs;},get boss(){return boss;},EVO,KIND,BOSS,BOSS_AT,SV,step,draw,hud,start,home,choose,take,deal,tune,finish,startBoss,equip,loadout,wear,tryOn,lookNow,lookOf,evolved,mobName,bossDown,portrait,sprite,paint,model,chunk,prop,get foods(){return foods;},get pois(){return pois;},biome,joy,dodge,ult,get paused(){return paused;},set paused(v){paused=v;},get hand(){return hand;},get turned(){return turned;}};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 </script>
 </body>
