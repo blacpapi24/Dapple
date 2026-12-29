@@ -273,7 +273,10 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .sizes button+button{border-left:1px solid var(--line)}
 .sizes button[aria-pressed=true]{background:var(--ink);color:#fff}
 .pic.sel{outline:3px solid var(--cherry);outline-offset:1px}
-.startbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid}.startbar .btn{min-height:50px;box-shadow:0 6px 18px rgba(20,30,28,.3)}.startbar .btn[disabled]{opacity:1;background:#A9B5B0}
+.startbar{gap:8px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid}.startbar .btn{min-height:50px;box-shadow:0 6px 18px rgba(20,30,28,.3)}.startbar .btn.alt{background:var(--card)}.startbar .btn[disabled]{opacity:1;background:#A9B5B0}
+.ours{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:11px}.ours>button:first-child{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;gap:12px;align-items:center}.ours>button:first-child:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}.ours img{width:84px;height:64px;object-fit:cover;border-radius:6px;flex:none}.ours>button>span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.ours b{line-height:1.2}
+.pic{position:relative}.tick{position:absolute;right:5px;bottom:5px;width:24px;height:24px;border-radius:50%;background:#fff;color:#2F7A55;display:grid;place-items:center}.tick svg{width:16px;height:16px}
+#nudge{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;z-index:55;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;min-height:44px;font-size:15px;line-height:1.25;box-shadow:0 8px 24px rgba(0,0,0,.35)}#nudge b{color:var(--cherry);white-space:nowrap}#nudge:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* keeping a picture */
 .kv{background:#24312D;display:grid;place-items:center;padding:16px}
 .kv canvas{display:block;max-width:100%;max-height:min(52dvh,520px);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:grab}
@@ -344,6 +347,48 @@ const LEVELS=[
  ["modernrome", "d", 43, 34, 1462, 2781, 2150, "Modern Rome", "Giovanni Paolo Panini", "1757", "A gallery that never existed, hung with real views of Rome. There are dozens of pictures inside this picture.", 437245],
  ["ancientrome", "d", 50, 30, 1500, 2800, 2069, "Ancient Rome", "Giovanni Paolo Panini", "1757", "The partner to Modern Rome. A whole gallery put back on the walls, which seems right for the last one.", 437244]
 ].map(([slug,kind,c,r,n,w,h,title,artist,year,note,met],i)=>({i,slug,kind,c,r,n,w,h,title,artist,year,note,met}));
+/* Co-op has paintings of its own, never the campaign's. The size of the jigsaw is chosen when it's started. */
+const PAIR=[
+ ["sunflowers", 2400, 1699, "Sunflowers", "Vincent van Gogh", "1887", "Two cut flower heads, painted in Paris the summer before he made his famous vases of them in Arles.", 436524],
+ ["piano", 1884, 2400, "Two Young Girls at the Piano", "Pierre-Auguste Renoir", "1892", "The French government asked Renoir for a painting, and this is one of the versions he made while getting it right.", 459112],
+ ["plumgarden", 1570, 2400, "Plum Garden at Kamata", "Utagawa Hiroshige", "1857", "Plum blossom under a bright pink sky, from his One Hundred Famous Views of Edo. Edo is now Tokyo.", 53681],
+ ["seaside", 2400, 1441, "At the Seaside", "William Merritt Chase", "about 1892", "A breezy beach day on Long Island, New York, near the art school Chase ran every summer.", 10464],
+ ["chrysanths", 2030, 2400, "Bouquet of Chrysanthemums", "Pierre-Auguste Renoir", "1881", "Renoir found flowers restful to paint. If one went wrong, it didn't matter much.", 438012],
+ ["pitcher", 2135, 2400, "Young Woman with a Water Pitcher", "Johannes Vermeer", "about 1662", "A quiet moment by the window at the start of the day. It was the first Vermeer to go to America.", 437881],
+ ["appleblossom", 2400, 2078, "Hummingbird and Apple Blossoms", "Martin Johnson Heade", "1875", "Heade loved hummingbirds all his life and painted them again and again.", 11051],
+ ["naples", 2400, 1748, "The Bay of Naples", "Pierre-Auguste Renoir", "1881", "Painted from a balcony in southern Italy, with Mount Vesuvius smoking in the distance.", 437427],
+ ["teatime", 1747, 2400, "Tea", "James Tissot", "1872", "Tea by a window over the Thames. Tissot had only moved to London the year before.", 438098],
+ ["shower", 1561, 2400, "Sudden Shower over Shin-Ōhashi Bridge", "Utagawa Hiroshige", "1857", "People run for it as the sky opens. Van Gogh liked this print so much that he copied it in oils.", 37094],
+ ["charpentier", 1841, 1484, "Madame Charpentier and Her Children", "Pierre-Auguste Renoir", "1878", "The portrait that made Renoir's name. It hung in a very good spot at the Paris Salon of 1879.", 438815],
+ ["chestnuts", 2400, 1961, "Allée of Chestnut Trees", "Alfred Sisley", "1878", "A walk beside the Seine at Sèvres, near Paris, where Sisley was living with his family.", 459121],
+ ["vegetables", 2400, 1826, "Balsam Apple and Vegetables", "James Peale", "about the 1820s", "Cabbages, tomatoes and an aubergine, painted as grandly as if they were jewels.", 11734],
+ ["iaorana", 1887, 2400, "Ia Orana Maria (Hail Mary)", "Paul Gauguin", "1891", "Gauguin's first big painting in Tahiti. The title means Hail Mary in Tahitian.", 438821],
+ ["greendancers", 2211, 2400, "Dancers, Pink and Green", "Edgar Degas", "about 1890", "Waiting in the wings at the Paris Opéra, straightening straps before going on.", 436140],
+ ["glories", 2400, 1119, "Morning Glories", "Suzuki Kiitsu", "early 1800s", "One of a pair of gold folding screens, each nearly four metres wide.", 48982],
+ ["cypresses", 1426, 1797, "Cypresses", "Vincent van Gogh", "1889", "Van Gogh thought cypresses were as beautiful as an Egyptian obelisk, and was amazed nobody had painted them properly.", 437980],
+ ["estaque", 1841, 1344, "The Gulf of Marseille Seen from L'Estaque", "Paul Cézanne", "about 1885", "A fishing village he loved for its strong sun and its red roofs against blue sea.", 435872],
+ ["loveletter", 1946, 2400, "The Love Letter", "Jean Honoré Fragonard", "early 1770s", "She's got a bunch of flowers, a note and a very pleased look. Nobody knows who sent them.", 436322],
+ ["parkstudy", 1893, 1286, "Study for A Sunday on La Grande Jatte", "Georges Seurat", "1884", "The last practice run for his most famous painting, which is about three times as wide and hangs in Chicago.", 437658],
+ ["matterhorn", 1755, 2400, "Sunrise on the Matterhorn", "Albert Bierstadt", "after 1875", "The most famous mountain in Switzerland, catching the first light of the day.", 10158],
+ ["gingerjar", 2400, 1908, "Still Life with a Ginger Jar and Eggplants", "Paul Cézanne", "1893–94", "Cézanne had his favourite props. This ginger jar is in more than a dozen of his paintings.", 435881],
+ ["parasols", 2002, 2400, "Two Girls with Parasols", "John Singer Sargent", "1888 or 1889", "The one in front is his sister Violet, on a country walk in Berkshire.", 12447],
+ ["whirlpools", 2400, 1148, "The Whirlpools of Awa", "Utagawa Hiroshige", "1857", "The tide races through a narrow strait in Japan and spins into whirlpools. It still does, every day.", 45025],
+ ["bouquet", 1789, 2400, "Vase of Flowers (Pink Background)", "Odilon Redon", "about 1906", "Half real flowers and half daydream, floating on a pink cloud.", 437382],
+ ["parthenon", 2400, 1484, "The Parthenon", "Frederic Edwin Church", "1871", "Church spent several weeks in Athens in 1869, drawing the ruins over and over.", 10482],
+ ["calves", 2400, 1945, "Weaning the Calves", "Rosa Bonheur", "1879", "A mother and her calves, on opposite sides of the fence for the first time.", 435703],
+ ["firststeps", 1865, 1479, "First Steps, after Millet", "Vincent van Gogh", "1890", "A toddler's first walk, from mum to dad. He painted it as his own brother was about to become a father.", 436526],
+ ["bievre", 2012, 2400, "The Banks of the Bièvre near Bicêtre", "Henri Rousseau", "about 1908–09", "A little river on the southern edge of Paris. These days it runs underground.", 437512],
+ ["hummingbird", 1480, 2400, "Hummingbird and Passionflowers", "Martin Johnson Heade", "about 1875–85", "A tiny bird and a huge red flower, both from the Amazon.", 11052],
+ ["maeda", 1780, 2400, "Mäda Primavesi", "Gustav Klimt", "1912–13", "She was nine, strong-willed and always on the go. Klimt made lots of drawings before he settled on this pose.", 436819],
+ ["rouen", 1942, 2400, "Rue de l'Épicerie, Rouen", "Camille Pissarro", "1898", "Friday market in Rouen, seen from above, with the cathedral towers behind.", 437311],
+ ["irisbridge", 1904, 882, "Irises at Yatsuhashi (Eight Bridges)", "Ogata Kōrin", "after 1709", "One of a pair of gold screens. The zigzag bridge comes from a story a thousand years old.", 39664],
+ ["countrydance", 2400, 1515, "A Dance in the Country", "Giovanni Domenico Tiepolo", "about 1755", "Travelling actors entertain Venetians on their summer holiday. Nearly everyone is in costume.", 437812],
+ ["delaware", 1871, 1097, "Washington Crossing the Delaware", "Emanuel Leutze", "1851", "Christmas night, 1776: General Washington's army slips across an icy river to make a surprise attack.", 11417],
+ ["haystacks", 2400, 1875, "Haystacks: Autumn", "Jean-François Millet", "about 1874", "The harvest is over, the workers have gone and the sheep have been let in to tidy up.", 437097],
+ ["salisbury", 1889, 1489, "Salisbury Cathedral from the Bishop's Grounds", "John Constable", "about 1825", "The spire is the tallest in England. Constable painted it for his friend, the bishop.", 435922],
+ ["joan", 1632, 1470, "Joan of Arc", "Jules Bastien-Lepage", "1879", "The moment she first hears the voices, in her parents' garden.", 435621]
+].map(([slug,w,h,title,artist,year,note,met])=>({i:-1,slug,kind:'c',c:0,r:0,n:0,w,h,title,artist,year,note,met,pair:true}));
+const picOf=slug=>LEVELS.find(l=>l.slug===slug)||PAIR.find(l=>l.slug===slug);
 /* ---------- the stories behind the pictures ----------
    LORE: slug → [the story, something to look for]. It carries on from the picture's one-line note, so it doesn't repeat it.
    ARTISTS: name → [where and when, their life]. Checked against The Met's own pages for each work. */
@@ -397,7 +442,45 @@ grandejatte:["The Grande Jatte is an island in the Seine, and it's where Seurat 
 lilies:["Monet was nearly eighty, and cataracts were clouding his sight. He almost never let go of his late water lilies, but in 1919 he painted four to sell and told his dealers he was working on them passionately. They bought all four straight away. There's no bank and no horizon, so you can't quite tell what's water and what's sky.","The clouds. They're floating upside down in the pond, among the lilies."],
 andes:["Church went to South America twice, following in the footsteps of the explorer Alexander von Humboldt. The place isn't real. He built it from his sketches of Ecuador so that you travel from hot jungle to frozen peaks in one picture. He showed it by itself, curtained and framed like a window, and more than 12,000 people came in under a month.","The cross by the path on the left, with two people beside it. Church signed his name on the lit tree trunk nearby."],
 modernrome:["Before cameras, this was how you took Rome home with you. The first version was made for the French ambassador, the comte de Stainville, who is sitting in the armchair. Modern meant anything since the Renaissance, so the pictures on the walls show the churches, fountains and squares of the popes, and the statues are by Michelangelo and Bernini.","Michelangelo's Moses, the big seated figure with a long beard."],
-ancientrome:["This time the paintings on the walls show the ruins: the Pantheon, the Colosseum, Trajan's Column and dozens more. The statues around the floor were the most famous in Rome. The ambassador is in the middle with a guidebook in his hand, and young artists are busy copying everything they can see.","Panini himself. He's standing behind the chair, keeping an eye on his gallery. Mr Thimble would understand."]
+ancientrome:["This time the paintings on the walls show the ruins: the Pantheon, the Colosseum, Trajan's Column and dozens more. The statues around the floor were the most famous in Rome. The ambassador is in the middle with a guidebook in his hand, and young artists are busy copying everything they can see.","Panini himself. He's standing behind the chair, keeping an eye on his gallery. Mr Thimble would understand."],
+sunflowers:["He painted four pictures of cut sunflowers that late summer. Gauguin got hold of two of the smaller ones and hung them above his bed in Paris. He kept them there until the mid-1890s, then sold them to help pay for his trip to the South Seas.", "The blue behind the flowers. It's made of short, quick strokes, and they all seem to swirl around the petals."],
+piano:["It was meant for the Musée du Luxembourg, the Paris museum for living artists. Renoir chose two girls at a piano, then worked the idea out over five canvases, softening and changing it each time. This one and its near twin, once owned by the painter Gustave Caillebotte, are thought to be the most finished of the set.", "The hand on the back of the chair. One girl plays, and the other leans in to follow the music with her."],
+plumgarden:["Plum trees flower at the very end of winter, before the cherries, and people went to Kamata specially to see them. Hiroshige puts a big trunk right up close and lets the garden run away behind it. European painters had never seen anything like that, and they started doing it too.", "The thing poking in at the right. It's a travelling chair, set down while its passenger goes to look at the blossom."],
+seaside:["From 1891 to 1902 Chase was in charge of the Shinnecock Hills Summer School, where everyone painted outdoors. He taught two days a week and spent the rest of his time painting and being with his family. This is probably the shore of Shinnecock Bay. Half the picture is sky, which is just how a beach feels.", "The big red parasol. It's the loudest thing on the beach, and your eye keeps going back to it."],
+chrysanths:["He told a friend that painting flowers let him try out colours boldly, without worrying about ruining the canvas. He'd never dare do that with a person, he said, because he'd mind too much if he spoiled it. You can feel him enjoying himself here, with petals flicked on wet and thick.", "His signature. It's small and thin, down in the right-hand corner of the table."],
+pitcher:["She's about to wash, using a silver-gilt jug and basin, and the white linen is there to keep her hair and dress dry. Nothing else happens. Vermeer makes it feel important with light alone: it comes through the glass, slides over the linen and lands on the metal. Only about three dozen of his paintings are known.", "The underside of the basin. The red pattern of the table rug is reflected in it."],
+appleblossom:["He began painting apple blossom around 1865, and put it together with a hummingbird as part of a long series set in different places. The flowers were painted from life. He made them look even more delicate by setting them against heavy storm clouds.", "The bird. It's easy to miss, sitting quite still on the lowest branch."],
+naples:["Renoir went to Italy to look at the old masters and was bowled over by the light. He painted this view twice, at different times of day. In 1883 this one was bought by James Duncan, a rich sugar refiner, which makes it the first Impressionist painting known to have been bought by a collector in Scotland.", "The plume of smoke at the top of the volcano, so soft it could be a cloud."],
+teatime:["It's half of another picture. In Bad News, which is now in Cardiff, a ship's captain and his girlfriend have just heard that he must sail, while a friend makes the tea. This is that friend again, on her own. Degas knew Tissot well, and owned a pencil study for this one.", "The world outside the window. The river and the crowded city are painted almost as carefully as the tea things."],
+shower:["This is one of the last great sets Hiroshige made, One Hundred Famous Views of Edo, published in the final years of his life. The rain is made of hundreds of fine black lines, and each one had to be left standing when the woodblock was carved. Van Gogh owned a copy and painted his version in 1887.", "The man on the log raft, out in the middle of the river and getting soaked."],
+charpentier:["Marguerite Charpentier was married to a publisher and gave parties for famous writers, Flaubert and Zola among them. She used her friends to get the picture noticed. The child next to her is her son Paul, who was three. Boys that age often wore their hair long and dressed just like their sisters.", "The dog. Georgette is using it as a seat, and it doesn't seem to mind a bit."],
+chestnuts:["He liked to paint outdoors, right in front of the thing itself, and kept doing it long after some of his friends had gone back to the studio. The path curves with the river, and he uses the row of trees to pull you along it. You can almost hear the leaves.", "The carriage in the distance, with a couple out for a stroll close by."],
+vegetables:["Peale mostly painted fruit in neat, dark, careful arrangements, so this one is a surprise. The colours are bright and the brush is loose, and it may have been an experiment. He was in his seventies at the time. In the pile are okra, three kinds of cabbage, a squash, an aubergine, tomatoes and a balsam apple.", "The balsam apple. It's the knobbly yellow fruit that has burst open to show its red seeds."],
+iaorana:["He took a Christian story and moved it to the island: Mary and Jesus are Tahitian, and so are the two women greeting them. Their poses come from somewhere else again. Gauguin had a photograph of carvings at Borobudur, a great temple in Java, and he borrowed from it.", "The angel. It has yellow wings and is half hidden behind the flowering branches on the left."],
+greendancers:["Degas put the paint on in thick layers with brushes and with his fingers. He mixed his colours with white so they'd look chalky, trying to make oil paint behave like the pastels he loved. The result is crusty and glowing, more like a memory of the theatre than a view of it.", "The man in the top hat, just a shadow by the pillar. Rich patrons were allowed backstage."],
+glories:["Kiitsu trained as a textile dyer before he became a painter, and it shows: the flowers spread like a pattern on cloth, with no ground and no sky. The blue and green are ground-up minerals, laid thickly on gold leaf. The vines climb up on one screen and tumble down on the other.", "The straight lines running down through the picture. Those are the folds between the six panels."],
+cypresses:["He painted it in late June, soon after he arrived at the asylum in Saint-Rémy, where he'd stay for a year. He called the tree a dark note in a sunny landscape, and one of the hardest to get right. The paint is so thick in places that the leaves stand up like real ones.", "The moon. It's a thin crescent, up in the corner of a bright sky."],
+estaque:["Cézanne wrote to Pissarro in 1876 to say how much he liked the colours here. Over the next ten years he painted about twenty views of it, a dozen or so looking out over the bay. He left out the waves and the glitter, and made the sea one solid slab of blue.", "The hill across the water, on the right. The tiny towers on top are the church of Notre-Dame de la Garde in Marseille."],
+loveletter:["It isn't thought to be a portrait of anyone. It's a little story, and you get to make up the ending. Fragonard painted at high speed and left the brown underneath showing in places. Collectors at the time loved that, because it felt like watching an artist think. Nothing is known about where the picture was for its first eighty years or so.", "The dog. It's a scruffy bundle of just a few strokes, and it's looking straight at you."],
+parkstudy:["La Grande Jatte is an island in the Seine where Parisians went on Sundays. In the final picture Seurat used thousands of tiny dots. Here the strokes are looser and criss-crossed, and one writer said they looked like chopped straw. There's no plain green on the grass at all: he put colours side by side and let your eye mix them.", "The lady with the umbrella on the right. In the finished painting she has a monkey on a lead."],
+matterhorn:["Bierstadt first went sketching in Switzerland in the summer of 1856, while he was studying in Europe. He's better known for the American West, but he went back to the Alps many times until 1897. He liked to put something dark and close in front, so the peak behind it seems to float.", "The belt of cloud. It cuts the mountain off from the ground, which makes it look even higher."],
+gingerjar:["Everything seems about to slide: the plate tips, the cloth pours off the table, and nothing quite lines up. He did that on purpose. He was painting what it's like to look at things from more than one place at once, and it's one of the ideas that led to Cubism. An eggplant is what Americans call an aubergine.", "The three aubergines, hanging up at the top like dark lamps."],
+parasols:["Sargent was a friend of Monet's and used to visit him at Giverny. He came home and tried out Monet's way of painting outdoors, in the dappled shade around Calcot Mill. He never finished this canvas. He just caught the light moving on their dresses and stopped.", "Their faces. There's hardly anything there, and you still know exactly how they're standing and where they're looking."],
+whirlpools:["It's three separate sheets that join up into one wide view. Hiroshige made three of these big sets around the old theme of snow, moon and flowers. This one is the flowers: the white foam on the water stands in for blossom. He made it near the end of his life.", "The pine trees, hanging on to the rocks while the sea boils round them."],
+bouquet:["For more than twenty years Redon worked almost only in black and white, drawing strange creatures and giant eyes. Then, in his fifties, he turned to colour and hardly looked back. He knew his flowers well, and you can pick out poppies and cornflowers, but he let them drift into pure colour.", "The table. There isn't one. The vase just stands in the pink."],
+parthenon:["He turned those sketches into this painting when he got home. The temple was more than 2,300 years old by then, and most of the damage was done in 1687, when gunpowder stored inside it blew up. He even designed the frame for the picture himself.", "The tiny figure among the stones. It shows you how huge everything else is."],
+calves:["It's probably a high pasture in the Pyrenees. Bonheur went there in 1850 and came home with piles of drawings, and she was still using them nearly thirty years later. She studied animals the way other painters studied people, and each calf here has its own character.", "The cow's face. She's watching from behind the fence, and she isn't happy about it."],
+firststeps:["Van Gogh was in the asylum at Saint-Rémy and short of people to paint, so he worked from pictures of paintings by Millet, one of his heroes. All he had for this was a black-and-white photo. He made up the colours himself, and said it was like a musician playing somebody else's tune. Theo's baby was born that same month and named Vincent.", "The father's arms. He's dropped his spade and is reaching out as wide as he can."],
+bievre:["It was a working-class area and the Bièvre was badly polluted, but a few corners were still pretty, and that's what Rousseau painted. He wrote the name of the place on the back himself. In 1909 he handed the picture to Ambroise Vollard, who also sold Cézanne, Gauguin and Picasso.", "The arches in the background, on the right. They're part of an aqueduct from the 1600s."],
+hummingbird:["Heade made three trips to South America and once planned a whole book about hummingbirds. This one is called a black-eared fairy. He'd read Charles Darwin, and he shows how the plant and the bird belong together, all tangled up in the same steamy forest.", "The curling tendrils, winding their way right round the branches."],
+maeda:["Her parents were keen supporters of modern art in Vienna. The white dress was made by Emilie Flöge, a fashion designer and the most important person in Klimt's life. The Nazis took the painting from its owner, Jenny Steiner, in 1938, and she got it back in 1951. Mäda herself lived to be 96 or 97.", "Her feet, planted wide apart. No meek little portrait for her."],
+rouen:["It was his fourth visit to the city. He wrote to his son Lucien in August, delighted to have found such a good place to paint the street. He painted it three times, and this is the only one with the market going on. Monet had painted the same cathedral a few years before, but he left the people out.", "The crowd. Each person is just two or three dabs, and they still look busy."],
+irisbridge:["In The Ise Stories, a man sent away from Kyoto over a love affair stops where a stream splits into eight, with a bridge over each. He sees the irises and writes a poem to the woman he misses, and the first sounds of its lines spell out the Japanese word for iris. Kōrin leaves the man out. You're the one standing there.", "The irises themselves. There are no outlines, just patches of blue and green."],
+countrydance:["The players come from the commedia dell'arte, a kind of comedy with stock characters that everybody knew. The man in red is Mezzetin, showing off on one leg. The couple dancing the minuet may be Lelio and Isabella, the young lovers, who were the only ones without masks. Tiepolo's father painted gods and heroes. The son preferred this.", "The chair on the right with its back to you. It's as if there's a seat in the audience waiting."],
+delaware:["It was a turning point in America's war against Britain. Leutze painted it in Germany 75 years later, and it was a hit in both countries. The canvas is enormous, more than six metres across. He got some things wrong, too. That flag hadn't been designed yet, and nobody would stand up in a boat like that.", "The rowers. Leutze gave each of them different clothes, to show people from all over the colonies pulling together."],
+haystacks:["It's one of a set of the four seasons, ordered in 1868 by a businessman called Frédéric Hartmann. Millet worked on them on and off for seven years. Behind the stacks is the plain near Barbizon, the village where he lived. Bits of the lilac-pink underneath still show, because he left the paint loose and open.", "The shepherd. He's standing in the shadow of the stacks, almost the same colour as they are."],
+salisbury:["The first version had a dark cloud over the cathedral, and the bishop wasn't keen. So Constable opened up the trees and put in a sunnier sky, and this is the full-size practice for the new one. The finished painting is in New York too, at the Frick Collection, just down the road.", "The two figures on the path at the lower left. That's the bishop, showing the view to his wife."],
+joan:["Joan was a teenager from Lorraine who led a French army in the Hundred Years War. When Germany took part of Lorraine in 1871 she became a heroine all over again. Bastien-Lepage came from there too. At the 1880 Salon people loved her face, but some thought the saints didn't belong in such a real-looking garden.", "The three saints floating behind her, by the house. Michael is in golden armour, and they're so faint that you can miss them."]
 };
 const ARTISTS={
 "Vincent van Gogh":["Dutch, 1853 to 1890","He tried being an art dealer, a teacher and a preacher before he started painting at 27. In ten years he made about 900 paintings, helped all the way by his younger brother Theo, who sent money and never stopped believing in him. He struggled badly with his mental health and died at 37, with hardly anything sold. Theo's widow, Jo, spent the rest of her life making sure the world saw his work."],
@@ -430,15 +513,32 @@ const ARTISTS={
 "Georges Seurat":["French, 1859 to 1891","He studied the science of colour and worked out his own way of painting with thousands of small dots. He was private and very hard-working, and his biggest picture took him about two years. He died suddenly at 31. In that short time he had changed painting, and Signac carried on where he left off."],
 "Made in the South Netherlands":["Weavers whose names are lost, about 1500","The design was probably drawn in Paris and then woven in the area that's now Belgium, by a workshop of very skilled people. They worked from the back, thread by thread, and a tapestry this size took many months. The letters A and E, tied together with a cord, appear on it, and nobody knows for certain who they were."],
 "Frederic Edwin Church":["American, 1826 to 1900","He was Thomas Cole's only real pupil, starting at 18. He went a long way for his pictures: to the Andes, to icebergs off Newfoundland, to the Middle East. For a while he was the most famous painter in America. He spent his later years on Olana, the Persian-style house he designed on a hill above the Hudson River."],
-"Giovanni Paolo Panini":["Italian, 1691 to 1765","He trained as a stage designer in Piacenza and went to Rome at about 20. He became the great painter of its ruins, its ceremonies and its parties, and taught perspective to other artists. Travellers on the Grand Tour queued up for his work. The painted galleries like this one were the cleverest thing he did."]
+"Giovanni Paolo Panini":["Italian, 1691 to 1765","He trained as a stage designer in Piacenza and went to Rome at about 20. He became the great painter of its ruins, its ceremonies and its parties, and taught perspective to other artists. Travellers on the Grand Tour queued up for his work. The painted galleries like this one were the cleverest thing he did."],
+"Utagawa Hiroshige":["Japanese, 1797 to 1858", "The son of a fire warden in Edo, he took over the job himself at about 12, when both his parents died. He studied printmaking in his spare time. A trip along the great road to Kyoto gave him his first big hit, and he spent the rest of his life drawing places, weather and people caught out in it. His prints were cheap and sold in huge numbers. Van Gogh collected them."],
+"William Merritt Chase":["American, 1849 to 1916", "He came from Indiana, trained in Munich and became one of the best-loved art teachers in America. He was known for his smart clothes, his studio full of treasures and his quick, confident brush. Georgia O'Keeffe and Edward Hopper were both his pupils."],
+"Johannes Vermeer":["Dutch, 1632 to 1675", "He lived his whole life in Delft, had fifteen children and worked very slowly. He sold art as well as making it, and died in debt at 43. After that he was nearly forgotten for two hundred years, until a French critic went looking for his paintings in the 1860s. Now he's one of the most loved painters of all."],
+"Martin Johnson Heade":["American, 1819 to 1904", "He grew up in the Pennsylvania countryside and never stayed anywhere for long. He painted salt marshes, storms at sea, orchids and hummingbirds. At 64 he got married, moved to Florida and started painting magnolias. Hardly anyone remembered him when he died, and he was only rediscovered in the 1940s."],
+"James Tissot":["French, 1836 to 1902", "Born Jacques Joseph in the port of Nantes, to parents in the clothing trade, which may be why he painted dresses so well. He moved to London in 1871 and did very nicely there. He lived with Kathleen Newton, whom he painted again and again, and went straight back to Paris when she died in 1882. In later life he painted the Bible."],
+"James Peale":["American, 1749 to 1831", "One of a whole family of painters. His older brother Charles taught him, and named his own children after artists such as Rembrandt and Raphaelle. James fought in the War of Independence and then painted tiny portraits for years. When his eyes got too weak for those, he turned to still life. His daughters became painters too."],
+"Suzuki Kiitsu":["Japanese, 1796 to 1858", "He was the star pupil of Sakai Hōitsu in Edo, and carried on the Rinpa style: bold shapes, strong colour and plenty of gold. The style goes back to Ogata Kōrin, a hundred years earlier, whose irises are here in co-op too. Kiitsu made it crisper and brighter, and to modern eyes he looks surprisingly up to date."],
+"Jean Honoré Fragonard":["French, 1732 to 1806", "Born in Grasse, the perfume town, where his father made gloves. He painted gardens, flirting and stolen kisses for rich Parisians, faster and more loosely than anybody. Then came the Revolution, and his customers fled or lost their heads. He was given a job helping to run the new museum at the Louvre, and died almost forgotten."],
+"John Singer Sargent":["American, born in Florence, 1856 to 1925", "His American parents wandered round Europe, and he hardly saw the United States until he was 20. He became the most wanted portrait painter of his day. A portrait of a woman in a black dress caused such a scandal in Paris that he moved to London. By his fifties he was tired of portraits and mostly painted for himself, outdoors, in watercolour."],
+"Odilon Redon":["French, 1840 to 1916", "A shy, dreamy boy from Bordeaux who was sent to live with his uncle in the country. He drew what he saw in his imagination: floating heads, smiling spiders, eyes like balloons. People began to notice him when he was over forty. Then he discovered colour, and his flowers made him successful at last."],
+"Gustav Klimt":["Austrian, 1862 to 1918", "The son of a gold engraver, which shows. He began by painting ceilings for theatres, then broke away with a group of friends to make something new in Vienna. He worked in a long blue smock, kept a lot of cats and hardly ever talked about himself. The Kiss is his best known picture. He died after a stroke at 55."],
+"Ogata Kōrin":["Japanese, 1658 to 1716", "He was born into a family that made expensive cloth for the ladies of Kyoto. He spent his inheritance having a good time, and took up painting seriously in his forties because he needed the money. He used shapes almost like stencils, set on plain gold. The Rinpa style is named after the last part of his name."],
+"Giovanni Domenico Tiepolo":["Italian, 1727 to 1804", "He worked beside his famous father, Giovanni Battista, from his teens, and travelled with him to Germany and Spain to paint palace ceilings. His own taste was funnier and more down to earth. When he was old he made more than a hundred drawings of the life of Punchinello, the hook-nosed clown we call Mr Punch."],
+"Emanuel Leutze":["American, born in Germany, 1816 to 1868", "He grew up in Philadelphia, then went back to Germany to study and stayed for almost twenty years. He used American visitors and friends as models for this painting. The first version was damaged in a studio fire and later destroyed in the Second World War. Another of his big scenes covers a wall in the US Capitol."],
+"Jean-François Millet":["French, 1814 to 1875", "A farmer's son from Normandy who never lost touch with the fields. In 1849 he moved to Barbizon, a village by a forest, and painted the people who worked the land as if they were heroes. Some people found that alarming. Van Gogh thought the world of him, and copied his pictures again and again."],
+"John Constable":["English, 1776 to 1837", "The son of a Suffolk mill owner. He painted the places he knew and loved best, and once said he should paint his own places best. He studied clouds like a scientist and noted the weather on the back. The French admired him before the English did. He wasn't made a full member of the Royal Academy until he was 52."],
+"Jules Bastien-Lepage":["French, 1848 to 1884", "He came from a village in Lorraine and kept going home to paint it. He worked outdoors in cool, grey light and gave farm workers the kind of close attention other people gave to kings. Painters all over Europe copied him. He died of cancer at 36."]
 };
 
-const BUILD='2026-12-25e';
+const BUILD='2026-12-29a';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,fmt=n=>n.toLocaleString('en-GB');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const ICON={x:'<path d="M6 6l12 12M18 6L6 18"/>',eye:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+const ICON={tick:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',eye:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  pic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1.3"/>',ghost:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
  bulb:'<path d="M9 17h6M10 20h4M8.5 14a6 6 0 1 1 7 0c-.7.6-.9 1.5-.9 3h-5.200c0-1.5-.2-2.4-.9-3z"/>',brush:'<path d="M14.5 4.500l5 5L11 18l-5-5zM6 13l-2 7 7-2"/>',
@@ -611,7 +711,7 @@ function buy(x){ // true once it's yours
 /* ---------- saving ---------- */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mp:'+k))||d;}catch(e){return d;}};
 const store=(k,v)=>{try{localStorage.setItem('mp:'+k,JSON.stringify(v));return true;}catch(e){return false;}};
-const S=Object.assign({done:{},acorns:0,own:[],use:{wall:'w-mint',frame:'f-oak',cloth:'t-green'},seen:{},snd:true,prog:{}},load('shop',{}));
+const S=Object.assign({done:{},acorns:0,own:[],use:{wall:'w-mint',frame:'f-oak',cloth:'t-green'},seen:{},snd:true,prog:{}},load('shop',{}));S.pair=S.pair||{}; // co-op's own paintings that have been finished: slug → {t, at, n}
 const saveS=()=>store('shop',S);
 const nDone=()=>LEVELS.filter(l=>S.done[l.slug]).length;
 const isOpen=l=>S.done[l.slug]||l.i<=nDone()+2;   // three jobs on the go at once, so one hard picture never blocks the way
@@ -658,7 +758,7 @@ function menuPage(){
   const n=nDone(),part=LEVELS.some(l=>S.prog[l.slug]);
   return `<h1 class="logo big"><svg class="pc" viewBox="3 1 18 20" aria-hidden="true"><path d="${PIECE}"/></svg>Master Pieces</h1>${scene(false)}
    <button class="mode" data-nav="shop">${critter('thimble')}<span><b>Campaign</b><span>${n>=50?'Every picture is home. Visit the gallery, or do your favourites again.':n||part?`${n} of 50 pictures back on the wall. Chapter ${chNow()+1}: ${CH[chNow()].name}.`:"Mr Thimble's paintings have been stolen, and they're turning up in bits."}</span></span></button>
-   <button class="mode co" data-nav="co"><span class="pair">${critter('hazel')}${critter('quill')}</span><span><b>Co-op</b><span>${CO?`You have a room open: ${CO.code}.`:'Do one jigsaw together on two phones. Any picture you like.'}</span></span></button>
+   <button class="mode co" data-nav="co"><span class="pair">${critter('hazel')}${critter('quill')}</span><span><b>Co-op</b><span>${CO?`You have a room open: ${CO.code}.`:'Do one jigsaw together on two phones, from a set of paintings all its own.'}</span></span></button>
    <div class="foot"><button class="btn alt" data-snd>${I(S.snd?'snd':'mute')}Sounds ${S.snd?'on':'off'}</button><span>Paintings from The Met's Open Access collection.</span><a href="../">‹ All games on Dapple</a></div>`;
 }
 function render(){
@@ -693,15 +793,15 @@ $('#home').addEventListener('click',e=>{
 });
 $('#home').addEventListener('submit',e=>{e.preventDefault();coJoin($('#cc').value);});
 function showPic(l,atTable){
-  const d=$('#show'),r=S.done[l.slug],[tale,look]=LORE[l.slug],[life,bio]=ARTISTS[l.artist],k=floorOf(l),also=LEVELS.filter(x=>x.artist===l.artist&&x.slug!==l.slug),made=l.artist.startsWith('Made');
+  const d=$('#show'),r=S.done[l.slug],[tale,look]=LORE[l.slug],[life,bio]=ARTISTS[l.artist],k=l.pair?0:floorOf(l),also=(l.pair?PAIR:LEVELS).filter(x=>x.artist===l.artist&&x.slug!==l.slug),got=x=>S.done[x.slug]||S.pair[x.slug],made=l.artist.startsWith('Made');
   d.innerHTML=`<button class="ib xx" data-x="close" aria-label="Close" autofocus>${I('x')}</button><div class="big ${S.use.frame}"><img src="art/${l.slug}.webp" alt="${l.title}"></div><div class="pad"><div><h2>${l.title}</h2><p class="small">${l.artist}, ${l.year}</p></div>
     <p class="first">${l.note}</p><p>${tale}</p>
     <div class="look">${I('eye')}<p><b>Look for this.</b> ${look}</p></div>
     <h3>${made?'The weavers':l.artist}</h3><p class="small life">${life}</p><p>${bio}</p>
-    ${also.length?`<p class="small">${also.length===1?'One more picture':`${also.length} more pictures`} by the same artist</p><div class="also">${also.map(x=>S.done[x.slug]?`<button data-also="${x.slug}" aria-label="${x.title}"><img src="thumb/${x.slug}.webp" alt="" loading="lazy"></button>`:'<span aria-label="Still in bits">?</span>').join('')}</div>`:''}
+    ${also.length?`<p class="small">${also.length===1?'One more picture':`${also.length} more pictures`} by the same artist</p><div class="also">${also.map(x=>got(x)?`<button data-also="${x.slug}" aria-label="${x.title}"><img src="thumb/${x.slug}.webp" alt="" loading="lazy"></button>`:'<span aria-label="Not done yet">?</span>').join('')}</div>`:''}
     ${r?`<p class="small">${fmt(LEVELS[l.i].n)} pieces, mended in ${mins(r.t)}. It hangs in ${ROOMS[k].name.replace('The ','the ')}.</p>`:''}
     <div class="row"><button class="btn alt" data-x="phone">${I('phone')}Phone background</button><button class="btn alt" data-x="share">${I('share')}Share</button></div><div class="row">${r&&!atTable?'<button class="btn alt" data-x="again">Do it again</button>':''}<button class="btn" data-x="close">Close</button></div></div>`;
-  d.onclick=e=>{const o=e.target.closest('[data-also]');if(o)return showPic(LEVELS.find(x=>x.slug===o.dataset.also),atTable);const b=e.target.closest('[data-x]'),x=b&&b.dataset.x;if(x==='phone'||x==='share')return keep(l,x);if(e.target===d||x)d.close();if(x==='again')location.hash='#/'+l.slug;};
+  d.onclick=e=>{const o=e.target.closest('[data-also]');if(o)return showPic(picOf(o.dataset.also),atTable);const b=e.target.closest('[data-x]'),x=b&&b.dataset.x;if(x==='phone'||x==='share')return keep(l,x);if(e.target===d||x)d.close();if(x==='again')location.hash='#/'+l.slug;};
   if(!d.open)d.showModal();d.scrollTop=0;
 }
 const mins=s=>{const m=Math.round(s/60);return m<1?'under a minute':m<60?`${m} minute${m===1?'':'s'}`:`${Math.floor(m/60)} hour${m<120?'':'s'}${m%60?` ${m%60} min`:''}`;};
@@ -755,18 +855,18 @@ function damagedLook(i){
 }
 
 const nextFrame=()=>new Promise(r=>document.hidden?setTimeout(r,8):requestAnimationFrame(()=>r()));
-async function openTable(l,co){
+async function openTable(l,co,game){
   closeTable();closeGallery();document.body.classList.add('playing');$('#home').inert=true;
   const el=$('#table');el.hidden=false;el.className=S.use.cloth;
   const mid=l.kind==='m',dm=l.kind==='d';
-  el.innerHTML=`<div class="bar"><button class="ib" id="exit" aria-label="Back to the shop">${I('back')}</button><div class="nm"><b>${l.title}</b><span id="cnt"></span></div>
+  el.innerHTML=`<div class="bar"><button class="ib" id="exit" aria-label="${co?'Back to co-op':'Back to the shop'}">${I('back')}</button><div class="nm"><b>${l.title}</b><span id="cnt"></span></div>
      ${dm?`<button class="ib txt" id="mendb" aria-label="Mending bench">${I('brush')}<span></span></button>`:''}<button class="ib txt" id="hintb" aria-label="Hint">${I('bulb')}<span></span></button></div>
    <div id="stage" tabindex="0" aria-label="Jigsaw table"><canvas></canvas><div class="tools"><button class="ib" id="zin" aria-label="Zoom in">${I('plus')}</button><button class="ib" id="zout" aria-label="Zoom out">${I('minus')}</button><button class="ib" id="zfit" aria-label="See the whole table">${I('fit')}</button><button class="ib" id="refb" aria-label="Show the picture">${I('pic')}</button><button class="ib" id="gst" aria-label="Faint guide on the board">${I('ghost')}</button></div>
      <img id="ref" alt="${l.title}" src="thumb/${l.slug}.webp" hidden><div id="tip" role="status"></div></div>
    <div class="box"><div class="chips">${(mid?[['all','All']]:[['all','All'],['edge','Edges'],['mid','Middles']]).map(([a,b])=>`<button class="chip" data-f="${a}">${b}</button>`).join('')}<button class="chip" id="colb">${I('pal')}By colour</button><span class="sp"></span><button class="chip" id="bigb" aria-label="Bigger tray" aria-pressed="false">${I('grow')}</button></div><div id="tray"><div><canvas></canvas></div></div></div>
    <div id="load">${critter('thimble')}<p>Tipping out ${fmt(l.n)} pieces…</p><div class="meter"><i style="transform:scaleX(0)"></i></div></div>`;
   $('#exit').onclick=()=>{location.hash=co?'#/co':'#/shop';};
-  const me=T={l,co,key:co?'co:s':'p:'+l.slug,by:[0,0],far:null,ready:false};
+  const me=T={l,co,game,key:co?'co:'+co:'p:'+l.slug,by:[0,0],far:null,ready:false};
   const img=new Image();img.src=`art/${l.slug}.webp`;
   try{await img.decode();}catch(e){if(T!==me)return;$('#load').innerHTML=`<p>The picture didn't arrive. Check your signal and try again.</p><button class="btn" onclick="location.reload()">Try again</button>`;return;}
   if(T!==me)return;
@@ -793,19 +893,21 @@ async function openTable(l,co){
   wire();T.ready=true;resize();fit();refreshTray();counts();$('#load').remove();
   T.tick=setInterval(()=>{if(!document.hidden&&!$('#done')){T.time++;if(T.time%20===0)saveT();}},1000);
   const tip=k=>{if(S.seen[k])return false;S.seen[k]=1;saveS();return true;};
-  if(co){counts();if(CO.host)tell({t:'all',s:serial(true)});else tell({t:'need'});}
+  if(co){here(true);counts();}
+  if(T.placed>=l.n)return finish();
   if(tip('how'))talk([['thimble',"Drag pieces from the tray up onto the cloth. Pinch to zoom, or use the wheel on a mouse, and drag the empty cloth to look around."],['thimble',"Stuck? You've five hints, up in the corner. Use one, and every eight pieces you fit earns it back."]]);
   else if(mid&&tip('tm'))talk([['thimble',"Ah. The edge of this one is gone for good, I'm afraid. You'll only have the middle pieces to go on."],['thimble',"Build outwards from anything you recognise, and I'll paint a new edge at the end."]]);
   else if(dm&&tip('td'))talk([['thimble',"This poor thing is in a state. Some pieces are filthy, some are torn, and some are missing altogether."],['thimble',"Tap the brush at the top to go to the mending bench. Clean them, join them up, and paint in what's lost. Then they'll fit."]]);
 }
-function closeTable(){if(!T)return;if(T.co&&T.hold)tell({t:'free'});if(T.ready&&!T.over)saveT();clearInterval(T.tick);T.ro&&T.ro.disconnect();if(T.pages)[...T.pages,T.board,T.cv,T.tc].forEach(c=>{if(c)c.width=c.height=0;});if(T.img&&T.img.close)T.img.close();
+function closeTable(){if(!T)return;if(T.co&&T.hold)tell({t:'free'});if(T.ready&&!T.over)saveT();if(T.co)here(false);clearInterval(T.tick);T.ro&&T.ro.disconnect();if(T.pages)[...T.pages,T.board,T.cv,T.tc].forEach(c=>{if(c)c.width=c.height=0;});if(T.img&&T.img.close)T.img.close();
   $('#held')?.remove();if($('#bench').open)$('#bench').close();T=null;$('#table').hidden=true;$('#table').innerHTML='';document.body.classList.remove('playing');$('#home').inert=false;}
 
 /* ---------- saving a half-done picture ---------- */
 function saveT(){
   if(!T||!T.ready||T.over)return;const ok=store(T.key,serial());
   if(!ok&&!T.warned){T.warned=1;tipUp("Your browser is out of storage, so this picture can't be saved.");}
-  if(T.co)return;if(T.placed||T.order.length)S.prog[T.l.slug]=T.placed;else delete S.prog[T.l.slug];saveS();
+  if(T.co){if(T.game){T.game.k=T.placed;T.game.at=Date.now();saveGames();}if(linked()&&!NET.at&&coT())sync();return;}
+  if(T.placed||T.order.length)S.prog[T.l.slug]=T.placed;else delete S.prog[T.l.slug];saveS();
 }
 function serial(swap){const bits=[];for(let i=0;i<T.N;i+=4){let v=0;for(let k=0;k<4;k++)if(T.st[i+k]===2)v|=1<<k;bits.push(v.toString(16));}
   return {l:bits.join(''),g:T.order.map(g=>{const p=T.groups.get(g);return [Math.round(T.ox[p[0]]),Math.round(T.oy[p[0]]),...p];}),f:T.fixed||[],h:T.hints,m:T.meter,t:T.time,c:+T.colour,gh:+T.ghost,b:swap?[T.by[1],T.by[0]]:T.by};}
@@ -882,7 +984,7 @@ function fitIn(ps){
 }
 const hurt=()=>{let n=0;for(let i=0;i<T.N;i++)if(T.dmg[i])n++;return n;};
 function counts(){
-  $('#cnt').textContent=`${fmt(T.placed)} of ${fmt(T.l.n)}`+(T.co&&CO?linked()?' · together':` · on your own for now, room ${CO.code}`:'');const h=$('#hintb');$('span',h).textContent=T.hints;h.setAttribute('aria-label',`Hint, ${T.hints} left`);h.style.setProperty('--p',T.hints<5?T.meter/8:0);
+  $('#cnt').textContent=`${fmt(T.placed)} of ${fmt(T.l.n)}`+(T.co&&CO?linked()?NET.at?' · together':' · your partner is away':` · on your own for now, room ${CO.code}`:'');const h=$('#hintb');$('span',h).textContent=T.hints;h.setAttribute('aria-label',`Hint, ${T.hints} left`);h.style.setProperty('--p',T.hints<5?T.meter/8:0);
   const m=$('#mendb');if(m){const k=hurt();$('span',m).textContent=k||'';m.disabled=!k;m.setAttribute('aria-label',`Mending bench, ${k} to mend`);}
   $$('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===T.filter));$('#colb').classList.toggle('on',T.colour);$('#gst').classList.toggle('on',T.ghost);
 }
@@ -1064,7 +1166,7 @@ function openBench(i){
 /* ---------- finished ---------- */
 function finish(){
   if(T.over)return;T.over=true;const l=T.l,co=T.co,first=!co&&!S.done[l.slug],pay=first?Math.round(l.n/10):Math.round(l.n/25),me=T;clearInterval(T.tick);clearTimeout(saveSoon);
-  if(co){S.acorns+=pay;S.pairs=(S.pairs||0)+1;saveS();if(CO){CO.g=null;saveCO();}try{localStorage.removeItem('mp:co:s');}catch(e){}}
+  if(co){S.acorns+=pay;S.pairs=(S.pairs||0)+1;if(l.pair)S.pair[l.slug]={t:T.time,at:Date.now(),n:l.n};saveS();endGame(co);}
   else{S.done[l.slug]=first?{t:T.time,at:Date.now()}:{...S.done[l.slug],t:Math.min(T.time,S.done[l.slug].t)};S.acorns+=pay;delete S.prog[l.slug];saveS();try{localStorage.removeItem('mp:p:'+l.slug);}catch(e){}}
   T.hint=-1;fit();
   // the seams melt away (and a lost edge is painted back in)
@@ -1275,12 +1377,29 @@ function decoBar(){const b=$('#dbar');if(!b)return;const o=V.sel;b.innerHTML=o?`
    Co-op: two phones, one jigsaw, nothing to do with the story.
    Phones find each other through PeerJS's free public broker, with the four-letter room code as the host's address.
    Moves go straight from one phone to the other: "I'm holding these", "they're here now", "I put them there".
-   The host's copy is the one that counts: it is sent whole when somebody (re)joins or if the two ever drift apart.
+   Both phones keep the whole jigsaw, always. Whenever they meet again, or if they ever drift apart, the guest sends what it has,
+   the host adds anything new to its own (see blend), and sends the result back. So nothing fitted or joined is ever lost,
+   whoever was away, whoever lost signal and whatever either of them did in between.
    ====================================================================== */
 const PEER='mp-w6t4-',peerOpts=()=>Object.assign({debug:0},window.MP_PEER_SERVER||{});
 const ME=load('device','')||(()=>{const d='d'+Math.random().toString(36).slice(2,12);store('device',d);return d;})();
 let CO=load('co',null); // {code, host, guest, g:{id, slug, c, r, n}}
-const NET={peer:null,conn:null,timer:null,fails:0,err:''};
+const NET={peer:null,conn:null,timer:null,fails:0,err:'',at:false,seen:0,beat:false};
+/* Every co-op jigsaw is kept until it's finished or thrown away: GAMES [{id, slug, c, r, n, k: pieces fitted, at}], each table in mp:co:<id>.
+   DONE remembers the ones that were finished, so a phone that missed the end can be told. */
+let GAMES=load('games',[]),DONE=load('ended',[]);
+const saveGames=()=>store('games',GAMES),newId=()=>Math.random().toString(36).slice(2,10),bare=g=>g&&{id:g.id,slug:g.slug,c:g.c,r:g.r,n:g.n};
+const levelOf=g=>{const l=picOf(g.slug);return l&&{...l,kind:'c',c:g.c,r:g.r,n:g.n};};
+const tidyG=m=>{if(!m)return null;const g={id:String(m.id).replace(/\W/g,''),slug:String(m.slug),c:clamp(m.c|0,4,80),r:clamp(m.r|0,4,80)};g.n=g.c*g.r;return g.id&&g.n<=1600&&levelOf(g)?g:null;};
+const keepGame=g=>{let o=GAMES.find(x=>x.id===g.id);if(!o){o={...bare(g),k:0,at:Date.now()};GAMES.push(o);saveGames();}return o;};
+const dropGame=id=>{GAMES=GAMES.filter(x=>x.id!==id);saveGames();try{localStorage.removeItem('mp:co:'+id);}catch(e){}};
+function endGame(id){
+  const g=GAMES.find(x=>x.id===id);if(g){tell({t:CO&&CO.host?'all':'sync',id,s:fullOf(g)});DONE=[...DONE.filter(x=>x.id!==id),bare(g)].slice(-40);store('ended',DONE);}
+  dropGame(id);if(CO&&CO.g&&CO.g.id===id){CO.g=null;saveCO();}
+}
+const fullOf=g=>{let l='';for(let i=0;i<g.n;i+=4)l+=((1<<Math.min(4,g.n-i))-1).toString(16);return {l,g:[],f:[],b:[0,0]};};
+if(CO&&CO.g){const s=load('co:s',null),g=tidyG(CO.g);CO.g=g&&keepGame(g);if(g&&s){store('co:'+g.id,s);CO.g.k=[...s.l].reduce((n,h)=>n+[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][parseInt(h,16)],0);saveGames();}store('co',CO);} // from before there could be several
+try{localStorage.removeItem('mp:co:s');}catch(e){}
 const saveCO=()=>{if(CO)store('co',CO);else try{localStorage.removeItem('mp:co');}catch(e){}};
 const linked=()=>!!(NET.conn&&NET.conn.open);
 const tell=m=>{if(linked())try{NET.conn.send(JSON.stringify(m));}catch(e){}};
@@ -1288,9 +1407,9 @@ const coT=()=>!!(T&&T.ready&&T.co&&CO&&CO.g&&T.co===CO.g.id);
 let peerJS;const getPeer=()=>peerJS||(peerJS=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/peerjs.min.js';s.onload=ok;s.onerror=()=>{peerJS=null;no();};document.head.append(s);}));
 function coChanged(){if(view==='co')render();if(T&&T.ready)counts();}
 function wireConn(c){
-  c.on('open',()=>{if(!CO){c.close();return;}if(!CO.host){NET.conn=c;NET.fails=0;NET.err='';const h={t:'hello',id:ME};if(coT()){h.g=CO.g.id;h.l=serial().l;}tell(h);}awake();coChanged();});
-  c.on('data',d=>{let m;try{m=JSON.parse(d);}catch(e){return;}if(m&&CO)got(c,m);});
-  c.on('close',()=>{if(NET.conn===c){NET.conn=null;if(T&&T.far){T.far=null;need();}coChanged();rejoin();}});c.on('error',()=>{});
+  c.on('open',()=>{if(!CO){c.close();return;}if(!CO.host){NET.conn=c;NET.fails=0;NET.err='';NET.at=false;NET.seen=Date.now();NET.beat=false;tell({t:'hello',id:ME});if(CO.g)sync();here(coT());}awake();coChanged();});
+  c.on('data',d=>{let m;try{m=JSON.parse(d);}catch(e){return;}if(m&&CO){if(c===NET.conn)NET.seen=Date.now();got(c,m);}});
+  c.on('close',()=>{if(NET.conn===c){NET.conn=null;NET.at=false;if(T&&T.far){T.far=null;need();}coChanged();rejoin();}});c.on('error',()=>{});
 }
 async function hostRoom(){
   if(!CO||!CO.host||NET.peer&&!NET.peer.destroyed&&(NET.peer.open||NET.opening))return;NET.opening=true;
@@ -1313,26 +1432,74 @@ function joinRoom(){ // resolves to a message when it fails
 function rejoin(ms=2500){if(!CO||CO.host||NET.timer||linked())return;NET.timer=setTimeout(async()=>{const e=CO?await joinRoom():'';NET.timer=null;NET.err=e;NET.fails=e?NET.fails+1:0;coChanged();if(e&&CO)rejoin(Math.min(15000,2500+NET.fails*1500));},ms);}
 function wakeNet(){if(!CO)return;awake();if(CO.host){if(!NET.peer||NET.peer.destroyed)hostRoom();else if(NET.peer.disconnected&&!NET.opening)try{NET.peer.reconnect();}catch(e){}}else if(!linked())rejoin(0);}
 let lampOn=null;async function awake(){try{if('wakeLock'in navigator&&!lampOn){lampOn=await navigator.wakeLock.request('screen');lampOn.addEventListener('release',()=>lampOn=null);}}catch(e){}}
-function leaveRoom(say=true){if(say)tell({t:'bye'});const c=NET.conn,p=NET.peer;NET.conn=NET.peer=null;NET.opening=false;clearTimeout(NET.timer);NET.timer=null;NET.err='';CO=null;saveCO();try{localStorage.removeItem('mp:co:s');}catch(e){}setTimeout(()=>{try{c&&c.close();p&&p.destroy();}catch(e){}},300);}
+function leaveRoom(say=true){if(say)tell({t:'bye'});const c=NET.conn,p=NET.peer;NET.conn=NET.peer=null;NET.opening=false;clearTimeout(NET.timer);NET.timer=null;NET.err='';NET.at=false;CO=null;saveCO();setTimeout(()=>{try{c&&c.close();p&&p.destroy();}catch(e){}},300);}
 function got(c,m){
   if(m.t==='hello'&&CO.host){
     if(CO.guest&&CO.guest!==m.id&&linked()&&NET.conn!==c){try{c.send(JSON.stringify({t:'full up'}));}catch(e){}setTimeout(()=>c.close(),400);return;}
-    if(NET.conn&&NET.conn!==c){const o=NET.conn;NET.conn=null;o.close();}NET.conn=c;CO.guest=m.id;saveCO();
-    if(coT()&&m.g===CO.g.id&&typeof m.l==='string'){const extra=[];for(let i=0;i<T.N;i++)if(T.st[i]<2&&parseInt(m.l[i>>2]||'0',16)>>(i&3)&1)extra.push(i);if(extra.length)farSet({k:'lock',p:extra});} // whatever they fitted while apart still counts
-    tell({t:'room',g:CO.g});if(coT())tell({t:'all',s:serial(true)});coChanged();return;}
+    if(NET.conn&&NET.conn!==c){const o=NET.conn;NET.conn=null;o.close();}NET.conn=c;NET.at=false;NET.seen=Date.now();NET.beat=false;CO.guest=m.id;saveCO();
+    tell({t:'room',g:bare(CO.g)});here(coT());coChanged();return;}
   if(c!==NET.conn)return;
   if(m.t==='full up'){leaveRoom(false);NET.err='That room already has two people in it.';location.hash='#/co';render();return;}
-  if(m.t==='bye'){if(CO.host){CO.guest=null;saveCO();NET.conn=null;c.close();NET.err='Your partner has left the room.';if(T&&T.ready)tipUp(NET.err);}else{const over=T&&T.over;leaveRoom(false);NET.err='Your partner has closed the room.';if(!over)location.hash='#/co';}coChanged();return;}
-  if(m.t==='room'&&!CO.host){if(m.g)m.g={id:String(m.g.id),slug:String(m.g.slug),c:clamp(m.g.c|0,4,80),r:clamp(m.g.r|0,4,80),n:clamp(m.g.n|0,16,1600)};const old=CO.g&&CO.g.id;CO.g=m.g;saveCO();if(m.g&&m.g.id!==old){try{localStorage.removeItem('mp:co:s');}catch(e){}if(T&&T.over)T.next=true;else if(location.hash==='#/co/play')route();else location.hash='#/co/play';}else if(!m.g&&T&&T.co&&!T.over)location.hash='#/co';coChanged();return;}
+  if(m.t==='hi'){NET.beat=true;tell({t:'ho'});return;}if(m.t==='ho'){NET.beat=true;return;}
+  if(m.t==='bye'){if(CO.host){CO.guest=null;saveCO();NET.conn=null;NET.at=false;c.close();NET.err='Your partner has left the room.';if(T&&T.ready)tipUp(NET.err);}else{const over=T&&T.over;leaveRoom(false);NET.err='Your partner has closed the room. Your jigsaw is safe, and you can carry on with it any time.';if(!over&&T&&T.co)location.hash='#/co';}coChanged();return;}
+  if(m.t==='room'&&!CO.host){
+    const g=tidyG(m.g),old=CO.g&&CO.g.id;
+    if(g&&DONE.some(x=>x.id===g.id)){tell({t:'sync',id:g.id,s:fullOf(g)});return;} // this phone finished it while they were apart
+    CO.g=g&&keepGame(g);saveCO();if(g){sync();if(g.id!==old)arrive();}else if(T&&T.co&&!T.over)location.hash='#/co';coChanged();return;}
+  if(m.t==='bring'&&CO.host){const g=tidyG(m.g);if(!g)return;if(!DONE.some(x=>x.id===g.id))keepGame(g);absorb(g.id,m.s);if(!GAMES.some(x=>x.id===g.id))return;CO.g=keepGame(g);saveCO();tell({t:'room',g:bare(g)});arrive();coChanged();return;}
+  if(m.t==='at'){const was=NET.at;NET.at=!!m.v;if(!NET.at&&T&&T.far){T.far=null;need();needTray();}if(NET.at&&!was)nudge();coChanged();return;}
+  if(m.t==='sync'){if(CO.host)absorb(String(m.id),m.s);return;}
+  if(m.t==='need'){if(!CO.host)sync();return;}
+  if(m.t==='all'){if(!CO.host)take(String(m.id),m.s);return;}
   if(!coT()||T.over)return;
-  if(m.t==='need'){if(CO.host)tell({t:'all',s:serial(true)});}
-  else if(m.t==='all'&&!CO.host){if(T.hold)putDown(true);adopt(m.s);}
-  else if(m.t==='grab'){if(!Array.isArray(m.p))return;if(T.hold&&T.hold.ps.some(i=>m.p.includes(i))){if(CO.host)return;putDown(true);}T.far={p:m.p,has:new Set(m.p),x:m.x,y:m.y};if(m.p.includes(T.sel))T.sel=-1;need();needTray();}
+  if(m.t==='grab'){if(!Array.isArray(m.p))return;if(T.hold&&T.hold.ps.some(i=>m.p.includes(i))){if(CO.host)return;putDown(true);}T.far={p:m.p,has:new Set(m.p),x:m.x,y:m.y};if(m.p.includes(T.sel))T.sel=-1;need();needTray();}
   else if(m.t==='mv'){if(T.far){T.far.x=m.x;T.far.y=m.y;need();}}
   else if(m.t==='free'){T.far=null;need();needTray();}
   else if(m.t==='set'){if(!Array.isArray(m.p))return;if(T.hold&&T.hold.ps.some(i=>m.p.includes(i)))putDown(true);farSet(m);}
   else if(m.t==='hint'){T.hint=m.i;T.hints=m.h;T.meter=m.m;counts();need();needTray();sound('hint');tipUp('Your partner asked for a hint. Look for the glow.');}
-  else if(m.t==='sum'&&!CO.host){if(T.hold||T.far)return;T.bad=m.s===sum()?0:(T.bad||0)+1;if(T.bad>1){T.bad=0;tell({t:'need'});}}
+  else if(m.t==='sum'&&!CO.host){if(T.hold||T.far)return;T.bad=m.s===sum()?0:(T.bad||0)+1;if(T.bad>1){T.bad=0;sync();}}
+}
+/* ---------- nothing gets lost ----------
+   Two copies of a jigsaw can drift apart while one phone is away or has no signal. blend(a, b) takes a and adds whatever b has
+   that a hasn't: pieces in their places, groups that were joined, and pieces laid out on the cloth. */
+const swapB=s=>({...s,b:[...(s.b||[0,0])].reverse()}),EMPTY=()=>({l:'',g:[],f:[],b:[0,0]});
+const goodS=s=>s&&typeof s.l==='string'&&/^[0-9a-f]*$/.test(s.l)&&Array.isArray(s.g)&&s.g.every(a=>Array.isArray(a)&&a.length>2&&a.every(Number.isFinite));
+function blend(a,b,N){
+  const bit=(s,i)=>parseInt(s.l[i>>2]||'0',16)>>(i&3)&1,on=new Uint8Array(N);let add=0,ch=false,l='';
+  for(let i=0;i<N;i++){on[i]=bit(a,i)|bit(b,i);if(on[i]&&!bit(a,i))add++;}
+  for(let i=0;i<N;i+=4){let v=0;for(let k=0;k<4;k++)if(on[i+k])v|=1<<k;l+=v.toString(16);}
+  const free=p=>p.filter(i=>i>=0&&i<N&&!on[i]),gs=a.g.map(([x,y,...p])=>({x,y,p:free(p)})).filter(g=>g.p.length),of=new Map();gs.forEach(g=>g.p.forEach(i=>of.set(i,g)));
+  for(const [x,y,...q] of b.g){const p=free(q);if(!p.length)continue;const hit=[...new Set(p.map(i=>of.get(i)).filter(Boolean))];
+    if(p.length===1&&hit.length||hit.length===1&&p.every(i=>of.get(i)===hit[0]))continue;
+    const big=hit.sort((m,n)=>n.p.length-m.p.length)[0],g={x,y,p:[...new Set([...p,...hit.flatMap(h=>h.p)])]};if(big&&big.p.length>=p.length){g.x=big.x;g.y=big.y;}
+    hit.forEach(h=>gs.splice(gs.indexOf(h),1));gs.push(g);g.p.forEach(i=>of.set(i,g));ch=true;}
+  const bb=[...(a.b||[0,0])];bb[1]+=add;return {s:{...a,l,g:gs.map(g=>[g.x,g.y,...g.p]),b:bb,t:Math.max(a.t||0,b.t||0)},ch:ch||add>0,k:on.reduce((n,v)=>n+v,0)};
+}
+const live=id=>!!(T&&T.ready&&!T.over&&T.co===id);
+const mine=id=>live(id)?serial():load('co:'+id,null)||EMPTY();
+function keepS(g,b){store('co:'+g.id,b.s);g.k=b.k;saveGames();if(view==='co'&&!T)render();}
+/* guest: here's what I've got */
+function sync(){if(!CO||!CO.g)return;if(CO.host)tell({t:'all',id:CO.g.id,s:swapB(mine(CO.g.id))});else tell({t:'sync',id:CO.g.id,s:mine(CO.g.id)});}
+/* host: add it to mine, and send the lot back */
+function absorb(id,s){
+  const d=DONE.find(x=>x.id===id);if(d){tell({t:'all',id,s:fullOf(d)});return;}
+  const g=GAMES.find(x=>x.id===id);if(!g||!goodS(s))return;const b=blend(mine(id),s,g.c*g.r);
+  if(b.ch){if(live(id)){if(T.hold)putDown(true);adopt(b.s);if(!live(id))return;}else keepS(g,b);}
+  tell({t:'all',id,s:swapB(mine(id))});
+}
+/* guest: what we have between us */
+function take(id,s){const g=GAMES.find(x=>x.id===id);if(!g||!goodS(s))return;const m=mine(id),b=blend(s,m,g.c*g.r);b.s.b=s.b||[0,0];if(live(id)){if(T.hold)putDown(true);adopt(b.s);}else keepS(g,b);}
+/* tell the other phone whether I'm at our table, and catch up with what happened while I wasn't */
+function here(v){if(!CO||!linked())return;tell({t:'at',v});if(v){if(CO.host)tell({t:'need'});else sync();}}
+/* a different jigsaw is on our table: go to it, unless this player is busy with something else */
+function arrive(){if(T&&T.over&&T.co)T.next=true;else if(location.hash==='#/co/play')route();else if(view==='co'&&!T)location.hash='#/co/play';else nudge(true);}
+function nudge(force){const l=CO&&CO.g&&levelOf(CO.g);if(!l||coT()||!force&&location.hash==='#/co/play'||view==='co'&&!T)return;let e=$('#nudge');if(!e){e=document.createElement('button');e.id='nudge';document.body.append(e);}e.innerHTML=`<span>Your partner is at the co-op table: ${l.title}</span><b>Join in</b>`;e.onclick=()=>{e.remove();location.hash='#/co/play';};clearTimeout(nudge.t);nudge.t=setTimeout(()=>e.remove(),12000);}
+/* put one of our jigsaws on the shared table */
+function together(g){
+  if(g.k>=g.n){location.hash='#/co/see/'+g.id;return;} // finished by the other phone: just look at it
+  if(!CO){NET.err='';CO={code:newCode(),host:true,guest:null,g:null};saveCO();}
+  if(!CO.host&&(!CO.g||CO.g.id!==g.id)){if(!linked())return note("Your partner isn't here yet. Try again when you're connected.");tell({t:'bring',g:bare(g),s:mine(g.id)});return;}
+  if(CO.host){CO.g=g;saveCO();hostRoom();tell({t:'room',g:bare(g)});}location.hash='#/co/play';
 }
 /* take a group of pieces out of wherever they are, and put them where the other phone says */
 function farSet(m){
@@ -1342,12 +1509,14 @@ function farSet(m){
   if(p.length){if(m.k==='lock'){T.by[1]+=p.length;fitIn(p);}else if(m.k==='grp')newGroup(p,m.x,m.y);}
   if(T&&!T.over){refreshTray();need();later();}
 }
-function adopt(s){ // the host's whole table
+function adopt(s){ // a whole table
   T.far=null;T.groups.clear();T.order=[];T.placed=0;T.hint=-1;T.bg.clearRect(0,0,T.G.W,T.G.H);for(let i=0;i<T.N;i++)if(T.st[i]!==3){T.st[i]=0;T.grp[i]=-1;T.ox[i]=T.oy[i]=0;}
   const mine={c:+T.colour,gh:+T.ghost};unpack({...s,...mine});T.by=[...(s.b||[0,0])];refreshTray();counts();need();later();if(T.placed>=T.l.n)finish();
 }
 function sum(){let h=T.placed;for(const g of T.order){const p=T.groups.get(g);for(const i of p)h=(h+Math.imul(i+1,Math.round(T.ox[i])*31+Math.round(T.oy[i])*17+7))|0;}return h;}
-setInterval(()=>{if(!CO)return;if(!document.hidden){if(CO.host){if(!NET.peer||NET.peer.destroyed)hostRoom();}else if(!linked())rejoin();}if(CO.host&&coT()&&linked()&&!T.hold&&!T.far&&!T.over)tell({t:'sum',s:sum()});},4000);
+setInterval(()=>{if(!CO)return;
+  if(linked()){if(NET.beat&&Date.now()-NET.seen>15000){const c=NET.conn;NET.conn=null;NET.at=false;if(T&&T.far){T.far=null;need();needTray();}try{c.close();}catch(e){}coChanged();}else tell({t:'hi'});} // a dead line can look open for minutes
+  if(!document.hidden){if(CO.host){if(!NET.peer||NET.peer.destroyed)hostRoom();}else if(!linked())rejoin();}if(CO.host&&coT()&&linked()&&!T.hold&&!T.far&&!T.over)tell({t:'sum',s:sum()});},4000);
 
 /* ---------- the co-op room ---------- */
 const SIZES=[200,500,1000,1500];let coSize=200,coPick='';
@@ -1355,28 +1524,35 @@ function gridFor(l,n){let b=null;const asp=l.w/l.h;for(let c=8;c<70;c++)for(let 
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
 function coPage(){
   const top=`<div class="top"><button class="btn alt" data-nav="">${I('back')}Menu</button><h1 class="logo2">Co-op</h1><span></span></div>`,err=NET.err?`<p class="err" role="alert">${NET.err}</p>`:'';
-  if(!CO)return `${top}<div class="duo">${critter('thimble')}${critter('quill')}</div><p class="lead">One jigsaw, two phones. You both see the same table and can move pieces at the same time.</p>${err}
+  const cur=CO&&CO.g&&CO.g.id,rows=GAMES.filter(g=>g.id!==cur&&levelOf(g)).sort((a,b)=>b.at-a.at);
+  const shelf=rows.length?`<div class="panel"><h2>Carry on with one of yours</h2><p>Every jigsaw you've started together stays here until it's finished, whatever you do in between.</p>${rows.map(g=>{const l=levelOf(g);return `<div class="ours"><button data-co="carry" data-id="${g.id}"><img src="thumb/${l.slug}.webp" alt=""><span><b>${l.title}</b><span class="small">${g.k>=g.n?'Finished! Open it to see':`${fmt(g.k||0)} of ${fmt(g.n)} pieces`}</span><span class="meter"><i style="transform:scaleX(${(g.k||0)/g.n})"></i></span></span></button><button class="ib" data-co="bin" data-id="${g.id}" aria-label="Throw away ${l.title}">${I('x')}</button></div>`;}).join('')}</div>`:'';
+  if(!CO)return `${top}<div class="duo">${critter('thimble')}${critter('quill')}</div><p class="lead">One jigsaw, two phones. You both see the same table and can move pieces at the same time.</p>${err}${shelf}
     <div class="panel"><h2>Start a room</h2><p>You'll get a code to give your partner, and you choose the picture.</p><button class="btn" data-co="start">Start a room</button></div>
     <form class="panel" id="cj"><h2>Join a room</h2><label for="cc">The four letters on your partner's screen</label><div class="row"><input id="cc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="btn" id="cg">Join</button></div></form>`;
-  const g=CO.g,gl=g&&LEVELS.find(l=>l.slug===g.slug),on=linked();
+  const g=CO.g,gl=g&&levelOf(g),on=linked();
   const stat=`<div class="panel room"><div><span class="small">Room code</span><b class="code">${CO.code}</b></div><p class="stat ${on?'on':''}">${on?'Your partner is here':CO.host?(CO.guest?'Waiting for your partner to come back':'Waiting for your partner'):'Finding the room…'}</p>${CO.host&&!on?`<button class="btn alt" data-co="invite">${I('share')}Send an invite</button>`:''}<button class="btn alt" data-co="leave">Leave the room</button></div>${err}`;
-  const cont=gl?`<button class="job" data-nav="co/play"><img src="thumb/${gl.slug}.webp" alt=""><div><h3>${gl.title}</h3><span class="small">${fmt(g.n)} pieces</span><span class="kind c">Carry on with this one</span></div></button>`:'';
-  if(!CO.host)return top+stat+(cont||'<p class="lead">Your partner is choosing a picture. It will open here by itself.</p>');
-  const p=LEVELS.find(l=>l.slug===coPick);
-  return `${top}${stat}${cont}<div class="panel"><h2>${gl?'Or start a new one':'Choose a picture'}</h2><div class="sizes" role="group" aria-label="How many pieces">${SIZES.map(n=>`<button data-size="${n}" aria-pressed="${coSize===n}">${fmt(n)}</button>`).join('')}</div><p class="small">About ${fmt(coSize)} pieces</p>
-    <div class="wall">${LEVELS.map(l=>`<button class="pic ${coPick===l.slug?'sel':''}" data-pick="${l.slug}" aria-label="${l.title}" aria-pressed="${coPick===l.slug}"><img src="thumb/${l.slug}.webp" alt="" loading="lazy"></button>`).join('')}</div></div>
-    <div class="startbar"><button class="btn" data-co="go" ${p?'':'disabled'}>${p?`Start ${p.title}`:'Pick a picture to start'}</button></div>`;
+  const cont=gl?`<button class="job" data-nav="co/play"><img src="thumb/${gl.slug}.webp" alt=""><div><h3>${gl.title}</h3><span class="small">${fmt(g.k||0)} of ${fmt(g.n)} pieces</span><span class="meter"><i style="transform:scaleX(${(g.k||0)/g.n})"></i></span><span class="kind c">${g.k>=g.n?'Finished! Open it to see':'Carry on with this one'}</span></div></button>`:'';
+  if(!CO.host)return top+stat+(cont||'<p class="lead">Your partner is choosing a picture. It will open here by itself.</p>')+shelf;
+  const p=PAIR.find(l=>l.slug===coPick);
+  return `${top}${stat}${cont}${shelf}<div class="panel"><h2>${gl||rows.length?'Or start a new one':'Choose a picture'}</h2><div class="sizes" role="group" aria-label="How many pieces">${SIZES.map(n=>`<button data-size="${n}" aria-pressed="${coSize===n}">${fmt(n)}</button>`).join('')}</div><p class="small">About ${fmt(coSize)} pieces</p>
+    <div class="wall">${PAIR.map(l=>`<button class="pic ${coPick===l.slug?'sel':''}" data-pick="${l.slug}" aria-label="${l.title}, ${l.artist}${S.pair[l.slug]?', finished':''}" aria-pressed="${coPick===l.slug}"><img src="thumb/${l.slug}.webp" alt="" loading="lazy">${S.pair[l.slug]?`<i class="tick">${I('tick')}</i>`:''}</button>`).join('')}</div></div>
+    <div class="startbar">${p&&S.pair[p.slug]?`<button class="btn alt" data-co="read">${I('book')}Read its story</button>`:''}<button class="btn" data-co="go" ${p?'':'disabled'}>${p?`Start ${p.title}`:'Pick a picture to start'}</button></div>`;
 }
+let BIN='';
 async function coClick(d){
   if(d.size){coSize=+d.size;return render();}
   if(d.pick){coPick=d.pick;return render();}
   if(d.co==='start'){NET.err='';CO={code:newCode(),host:true,guest:null,g:null};saveCO();hostRoom();render();scrollTo(0,0);}
   else if(d.co==='leave'){leaveRoom();render();}
   else if(d.co==='invite'){const u=location.origin+location.pathname+'#/join/'+CO.code,m={title:'Master Pieces',text:`Come and do a jigsaw with me. The room code is ${CO.code}.`,url:u};try{if(navigator.share)await navigator.share(m);else{await navigator.clipboard.writeText(u);note('Invite link copied.');}}catch(e){}}
-  else if(d.co==='go'){const l=LEVELS.find(x=>x.slug===coPick),q=gridFor(l,coSize);CO.g={id:Math.random().toString(36).slice(2,10),slug:l.slug,c:q.c,r:q.r,n:q.n};saveCO();try{localStorage.removeItem('mp:co:s');}catch(e){}tell({t:'room',g:CO.g});location.hash='#/co/play';}
+  else if(d.co==='go'){const l=PAIR.find(x=>x.slug===coPick),q=gridFor(l,coSize);together(keepGame({id:newId(),slug:l.slug,c:q.c,r:q.r,n:q.n}));}
+  else if(d.co==='read')showPic(picOf(coPick),true);
+  else if(d.co==='carry')together(GAMES.find(g=>g.id===d.id));
+  else if(d.co==='bin'){if(BIN!==d.id){BIN=d.id;setTimeout(()=>BIN='',4000);return note('Tap the cross again to throw this jigsaw away.');}dropGame(d.id);render();}
 }
 async function coJoin(code){
   code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){NET.err='Room codes are four letters.';return render();}
+  if(CO&&CO.code===code){wakeNet();return render();}
   if(CO)leaveRoom();NET.err='';CO={code,host:false,g:null};saveCO();render();const e=await joinRoom();
   if(e&&CO&&CO.code===code&&!linked()){leaveRoom(false);NET.err=e;if(view==='co')render();}
 }
@@ -1386,7 +1562,7 @@ let noteT;function note(s){let e=$('#note');if(!e){e=document.createElement('div
    Keeping a picture: a phone background, or something to send.
    The museum's own large photograph is fetched for this when there's signal; otherwise the game's copy does the job.
    ====================================================================== */
-const CROP={wave:[.3,.3,.3,.3],mannen:[.3,.3,.3,.3],redfuji:[3.4,3,3.2,3.4],horsefair:[3.6,7.4,3.4,7.4],unicorn:[4,2.6,4,2.6],ancientrome:[1.7,3.6,1.7,4]};
+const CROP={wave:[.3,.3,.3,.3],mannen:[.3,.3,.3,.3],redfuji:[3.4,3,3.2,3.4],horsefair:[3.6,7.4,3.4,7.4],plumgarden:[4.5,4,5.2,3.6],shower:[7,6.5,7,4.5],glories:[2.4,5,2.4,5],whirlpools:[2.2,4,2.2,4],irisbridge:[2.4,4.5,2.4,4.5],unicorn:[4,2.6,4,2.6],ancientrome:[1.7,3.6,1.7,4]};
 async function bigPicture(l){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
   try{const r=await fetch(`https://storage.googleapis.com/storage/v1/b/gcs-public-data--met/o/${l.met}%2F0.jpg?alt=media`,{signal:ctl.signal,referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob()),m=await loadImg(u);URL.revokeObjectURL(u);if(!m)throw 0;
@@ -1430,7 +1606,8 @@ async function send(k){
 function route(){
   const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/'),l=LEVELS.find(x=>x.slug===a);K=null;$$('dialog[open]').forEach(d=>{d.onclick=d.oncancel=null;d.close();});
   if(l&&isOpen(l)){view='shop';openTable(l);return;}
-  if(a==='co'&&b==='play'&&CO&&CO.g){const p=LEVELS.find(x=>x.slug===CO.g.slug);if(p){view='co';wakeNet();openTable({...p,kind:'c',c:CO.g.c,r:CO.g.r,n:CO.g.n},CO.g.id);return;}}
+  if(a==='co'&&b==='play'&&CO&&CO.g&&levelOf(CO.g)){$('#nudge')?.remove();view='co';wakeNet();openTable(levelOf(CO.g),CO.g.id,CO.g);return;}
+  const see=a==='co'&&b==='see'&&GAMES.find(g=>g.id===c);if(see){view='co';openTable(levelOf(see),see.id,see);return;}
   if(a==='gallery'){closeTable();view='shop';openGallery(clamp(+b||0,0,7),c);return;}
   const was=T&&!T.co;closeTable();closeGallery();view=a==='co'||a==='join'?'co':a==='shop'||l?'shop':'menu';if(was)tab='jobs';render();scrollTo(0,0);
   if(a==='join'){history.replaceState(null,'','#/co');coJoin(b||'');}
@@ -1448,7 +1625,7 @@ async function checkUpdate(boot){
     if(updShown||T)return;updShown=true;const b=document.createElement('button');b.className='btn';b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=go;document.body.append(b);}catch(e){}
 }
 setTimeout(()=>checkUpdate(true),400);
-window.__mp={LEVELS,CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits,get V(){return V;},drawRoom,goPic,decorate,floorOpen,keep,get K(){return K;},get CO(){return CO;},NET,sum,lock,place,showPic};
+window.__mp={LEVELS,PAIR,LORE,ARTISTS,blend,sync,get GAMES(){return GAMES;},get DONE(){return DONE;},CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits,get V(){return V;},drawRoom,goPic,decorate,floorOpen,keep,get K(){return K;},get CO(){return CO;},NET,sum,lock,place,showPic};
 if(CO)setTimeout(wakeNet,300);
 route();
 })();
