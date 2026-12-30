@@ -153,7 +153,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .bar{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));background:var(--deep);z-index:2}
 .bar .nm{flex:1;min-width:0}
 .bar .nm b{display:block;font-family:var(--display);font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .nm span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+.bar .nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
 .ib{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;border:1px solid transparent}
 .ib.txt{padding:0 11px;border-color:rgba(255,255,255,.28)}
 .ib.on{background:rgba(255,255,255,.18)}
@@ -174,6 +174,8 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .chip.on{background:#F2F6F3;color:#1F2B28;border-color:#F2F6F3}
 .chip .i{width:16px;height:16px}
 .chips .sp{flex:1;min-width:2px}
+.trays{display:flex;gap:6px;padding:4px 8px 3px;flex:none}.tabs2{flex:1;min-width:0;display:flex;border:1px solid rgba(255,255,255,.22);border-radius:9px;overflow:hidden}.tabs2 button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 auto;min-width:0;height:38px;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap}.tabs2 button+button{border-left:1px solid rgba(255,255,255,.16)}.tabs2 button span{font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}.tabs2 button[aria-pressed=true]{background:#F2F6F3;color:#1F2B28}.tabs2 button.drop{background:var(--honey);color:#2A1E06}.tabs2 button[hidden]{display:none}.tabs2 button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}#sortb{height:40px;padding:0 9px;gap:4px}
+#clk{position:absolute;left:8px;top:8px;z-index:2;pointer-events:none;background:var(--deep);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:6px 11px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#clk[hidden]{display:none}#ref:not([hidden])~#clk{left:calc(min(38%,260px) + 18px)}#ref.full:not([hidden])~#clk{display:none}
 #tray{position:relative;height:148px;overflow-x:auto;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;cursor:grab;scrollbar-color:rgba(255,255,255,.35) transparent;scrollbar-width:thin;transition:height .2s}
 .box.big #tray{height:min(46dvh,436px)}
 #tray>div{height:100%;min-width:100%}
@@ -533,12 +535,12 @@ const ARTISTS={
 "Jules Bastien-Lepage":["French, 1848 to 1884", "He came from a village in Lorraine and kept going home to paint it. He worked outdoors in cool, grey light and gave farm workers the kind of close attention other people gave to kings. Painters all over Europe copied him. He died of cancer at 36."]
 };
 
-const BUILD='2026-12-29a';
+const BUILD='2026-12-30a';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,fmt=n=>n.toLocaleString('en-GB');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const ICON={tick:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',eye:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+const ICON={clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.500 2"/>',swap:'<path d="M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500"/>',tick:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',eye:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/>',book:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  pic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1.3"/>',ghost:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
  bulb:'<path d="M9 17h6M10 20h4M8.5 14a6 6 0 1 1 7 0c-.7.6-.9 1.5-.9 3h-5.200c0-1.5-.2-2.4-.9-3z"/>',brush:'<path d="M14.5 4.500l5 5L11 18l-5-5zM6 13l-2 7 7-2"/>',
@@ -860,10 +862,10 @@ async function openTable(l,co,game){
   const el=$('#table');el.hidden=false;el.className=S.use.cloth;
   const mid=l.kind==='m',dm=l.kind==='d';
   el.innerHTML=`<div class="bar"><button class="ib" id="exit" aria-label="${co?'Back to co-op':'Back to the shop'}">${I('back')}</button><div class="nm"><b>${l.title}</b><span id="cnt"></span></div>
-     ${dm?`<button class="ib txt" id="mendb" aria-label="Mending bench">${I('brush')}<span></span></button>`:''}<button class="ib txt" id="hintb" aria-label="Hint">${I('bulb')}<span></span></button></div>
+     ${dm?`<button class="ib txt" id="mendb" aria-label="Mending bench">${I('brush')}<span></span></button>`:''}<button class="ib" id="clkb" aria-label="Timer" aria-pressed="false">${I('clock')}</button><button class="ib txt" id="hintb" aria-label="Hint">${I('bulb')}<span></span></button></div>
    <div id="stage" tabindex="0" aria-label="Jigsaw table"><canvas></canvas><div class="tools"><button class="ib" id="zin" aria-label="Zoom in">${I('plus')}</button><button class="ib" id="zout" aria-label="Zoom out">${I('minus')}</button><button class="ib" id="zfit" aria-label="See the whole table">${I('fit')}</button><button class="ib" id="refb" aria-label="Show the picture">${I('pic')}</button><button class="ib" id="gst" aria-label="Faint guide on the board">${I('ghost')}</button></div>
-     <img id="ref" alt="${l.title}" src="thumb/${l.slug}.webp" hidden><div id="tip" role="status"></div></div>
-   <div class="box"><div class="chips">${(mid?[['all','All']]:[['all','All'],['edge','Edges'],['mid','Middles']]).map(([a,b])=>`<button class="chip" data-f="${a}">${b}</button>`).join('')}<button class="chip" id="colb">${I('pal')}By colour</button><span class="sp"></span><button class="chip" id="bigb" aria-label="Bigger tray" aria-pressed="false">${I('grow')}</button></div><div id="tray"><div><canvas></canvas></div></div></div>
+     <img id="ref" alt="${l.title}" src="thumb/${l.slug}.webp" hidden><div id="clk" role="timer" aria-label="Time on this jigsaw" hidden></div><div id="tip" role="status"></div></div>
+   <div class="box"><div class="chips">${(mid?[['all','All']]:[['all','All'],['edge','Edges'],['mid','Middles']]).map(([a,b])=>`<button class="chip" data-f="${a}">${b}</button>`).join('')}<button class="chip" id="colb">${I('pal')}By colour</button><span class="sp"></span><button class="chip" id="bigb" aria-label="Bigger tray" aria-pressed="false">${I('grow')}</button></div>${co?`<div class="trays"><div class="tabs2" role="group" aria-label="Which tray">${['Shared','Mine','Theirs'].map((n,k)=>`<button data-tray="${k}" title="${['The tray you both use','Your own tray',"Your partner's tray"][k]}" aria-pressed="${k===0}">${n}<span></span></button>`).join('')}</div><button class="chip" id="sortb" title="Tap pieces to move them between trays" aria-pressed="false">${I('swap')}Move</button></div>`:''}<div id="tray"><div><canvas></canvas></div></div></div>
    <div id="load">${critter('thimble')}<p>Tipping out ${fmt(l.n)} pieces…</p><div class="meter"><i style="transform:scaleX(0)"></i></div></div>`;
   $('#exit').onclick=()=>{location.hash=co?'#/co':'#/shop';};
   const me=T={l,co,game,key:co?'co:'+co:'p:'+l.slug,by:[0,0],far:null,ready:false};
@@ -873,7 +875,7 @@ async function openTable(l,co,game){
   T.img=img;try{T.img=await createImageBitmap(img);}catch(e){}
   if(T!==me)return;
   const G=T.G=geometry(l),N=G.C*G.R,q=rng(l.met*31+7);
-  Object.assign(T,{N,st:new Uint8Array(N),ox:new Float32Array(N),oy:new Float32Array(N),grp:new Int32Array(N).fill(-1),dmg:new Uint8Array(N),groups:new Map(),order:[],gid:0,alt:new Map(),
+  Object.assign(T,{N,st:new Uint8Array(N),ox:new Float32Array(N),oy:new Float32Array(N),grp:new Int32Array(N).fill(-1),dmg:new Uint8Array(N),own:new Uint8Array(N),tab:0,sort:false,groups:new Map(),order:[],gid:0,alt:new Map(),
     v:{x:0,y:0,z:1},hints:5,meter:0,time:0,filter:'all',colour:false,ghost:!co&&l.i<5,placed:0,flash:[],hint:-1,sel:-1,hold:null});
   const edge=T.edge=i=>{const r=i/G.C|0,c=i%G.C;return r===0||c===0||r===G.R-1||c===G.C-1;};
   T.perm=Array.from({length:N},(_,i)=>i);for(let i=N-1;i>0;i--){const j=q()*(i+1)|0;[T.perm[i],T.perm[j]]=[T.perm[j],T.perm[i]];}
@@ -890,8 +892,8 @@ async function openTable(l,co,game){
   T.board=canvas(G.W,G.H);T.bg=T.board.getContext('2d');
   restore();for(let i=0;i<N;i++)if(T.dmg[i]===1||T.dmg[i]===2)T.alt.set(i,damagedLook(i));
   T.cv=$('#stage canvas');T.g=T.cv.getContext('2d');T.tc=$('#tray canvas');T.tg=T.tc.getContext('2d');
-  wire();T.ready=true;resize();fit();refreshTray();counts();$('#load').remove();
-  T.tick=setInterval(()=>{if(!document.hidden&&!$('#done')){T.time++;if(T.time%20===0)saveT();}},1000);
+  wire();T.ready=true;tock();resize();fit();refreshTray();counts();$('#load').remove();
+  T.tick=setInterval(()=>{if(!document.hidden&&!$('#done')){T.time++;tock();if(T.time%20===0)saveT();}},1000);
   const tip=k=>{if(S.seen[k])return false;S.seen[k]=1;saveS();return true;};
   if(co){here(true);counts();}
   if(T.placed>=l.n)return finish();
@@ -910,12 +912,14 @@ function saveT(){
   if(T.placed||T.order.length)S.prog[T.l.slug]=T.placed;else delete S.prog[T.l.slug];saveS();
 }
 function serial(swap){const bits=[];for(let i=0;i<T.N;i+=4){let v=0;for(let k=0;k<4;k++)if(T.st[i+k]===2)v|=1<<k;bits.push(v.toString(16));}
-  return {l:bits.join(''),g:T.order.map(g=>{const p=T.groups.get(g);return [Math.round(T.ox[p[0]]),Math.round(T.oy[p[0]]),...p];}),f:T.fixed||[],h:T.hints,m:T.meter,t:T.time,c:+T.colour,gh:+T.ghost,b:swap?[T.by[1],T.by[0]]:T.by};}
+  return {l:bits.join(''),g:T.order.map(g=>{const p=T.groups.get(g);return [Math.round(T.ox[p[0]]),Math.round(T.oy[p[0]]),...p];}),f:T.fixed||[],a:inTray(swap?2:1),z:inTray(swap?1:2),h:T.hints,m:T.meter,t:T.time,c:+T.colour,gh:+T.ghost,b:swap?[T.by[1],T.by[0]]:T.by};}
+const inTray=w=>{const o=[];if(T.co)for(let i=0;i<T.N;i++)if(T.st[i]===0&&T.own[i]===w)o.push(i);return o;};
 function restore(){const s=load(T.key,null);T.fixed=[];if(s)unpack(s);}
 function unpack(s){
   T.fixed=s.f||[];T.fixed.forEach(i=>T.dmg[i]=0);T.hints=s.h??5;T.meter=s.m||0;T.time=s.t||0;T.colour=!!s.c;T.ghost=!!s.gh;T.by=s.b||[0,0];
   for(let i=0;i<T.N;i++)if(T.st[i]!==3&&parseInt(s.l[i>>2]||'0',16)>>(i&3)&1){T.st[i]=2;T.placed++;stamp(i);}
   for(const [x,y,...p] of s.g||[]){const ps=p.filter(i=>T.st[i]===0);if(ps.length)newGroup(ps,x,y);}
+  T.own.fill(0);if(T.co)[s.a,s.z].forEach((l,k)=>Array.isArray(l)&&l.forEach(i=>{if(T.st[i]===0)T.own[i]=k+1;}));
 }
 let saveSoon;const later=()=>{clearTimeout(saveSoon);saveSoon=setTimeout(saveT,900);};
 
@@ -958,7 +962,7 @@ function glide(x,y,z,now){const v=T.v,me=T,a={...v},t0=performance.now();cancelA
 function lookAt(i){const G=T.G,x=(i%G.C+.5)*G.cw,y=((i/G.C|0)+.5)*G.ch,z=Math.max(T.v.z,46/Math.min(G.cw,G.ch));glide(T.w/2-x*z,T.h/2-y*z,z);}
 
 /* ---------- groups, joining and fitting ---------- */
-function newGroup(ps,ox,oy){const g=++T.gid;for(const i of ps){T.st[i]=1;T.grp[i]=g;T.ox[i]=ox;T.oy[i]=oy;}T.groups.set(g,ps);T.order.push(g);return g;}
+function newGroup(ps,ox,oy){const g=++T.gid;for(const i of ps){T.st[i]=1;T.own[i]=0;T.grp[i]=g;T.ox[i]=ox;T.oy[i]=oy;}T.groups.set(g,ps);T.order.push(g);return g;}
 function dropGroup(g){T.groups.delete(g);T.order=T.order.filter(o=>o!==g);}
 const around=i=>{const C=T.G.C,c=i%C,o=[];if(c)o.push(i-1);if(c<C-1)o.push(i+1);if(i>=C)o.push(i-C);if(i<T.N-C)o.push(i+C);return o;};
 function settle(g){
@@ -977,26 +981,34 @@ function place(g){const co=T.co,ps=settle(g);if(co&&T)tell(T.st[ps[0]]===2?{t:'s
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
 function lock(g){const ps=T.groups.get(g);dropGroup(g);T.by[0]+=ps.length;fitIn(ps);}
 function fitIn(ps){
-  for(const i of ps){T.st[i]=2;T.grp[i]=-1;T.ox[i]=T.oy[i]=0;stamp(i);if(T.hint===i)T.hint=-1;}
+  for(const i of ps){T.st[i]=2;T.own[i]=0;T.grp[i]=-1;T.ox[i]=T.oy[i]=0;stamp(i);if(T.hint===i)T.hint=-1;}
   T.placed+=ps.length;T.flash.push({p:ps,t:performance.now()});sound('snap');buzz(12);
   if(T.hints<5){T.meter+=ps.length;while(T.meter>=8&&T.hints<5){T.meter-=8;T.hints++;}if(T.hints>=5)T.meter=0;}
   counts();need();if(T.placed>=T.l.n)finish();
 }
 const hurt=()=>{let n=0;for(let i=0;i<T.N;i++)if(T.dmg[i])n++;return n;};
 function counts(){
-  $('#cnt').textContent=`${fmt(T.placed)} of ${fmt(T.l.n)}`+(T.co&&CO?linked()?NET.at?' · together':' · your partner is away':` · on your own for now, room ${CO.code}`:'');const h=$('#hintb');$('span',h).textContent=T.hints;h.setAttribute('aria-label',`Hint, ${T.hints} left`);h.style.setProperty('--p',T.hints<5?T.meter/8:0);
+  $('#cnt').textContent=`${fmt(T.placed)} of ${fmt(T.l.n)}`+(T.co&&CO?linked()?NET.at?' · together':' · partner away':` · just you, room ${CO.code}`:'');const h=$('#hintb');$('span',h).textContent=T.hints;h.setAttribute('aria-label',`Hint, ${T.hints} left`);h.style.setProperty('--p',T.hints<5?T.meter/8:0);
   const m=$('#mendb');if(m){const k=hurt();$('span',m).textContent=k||'';m.disabled=!k;m.setAttribute('aria-label',`Mending bench, ${k} to mend`);}
   $$('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===T.filter));$('#colb').classList.toggle('on',T.colour);$('#gst').classList.toggle('on',T.ghost);
 }
 let tipT;function tipUp(s){const e=$('#tip');if(!e)return;e.textContent=s;e.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>e.classList.remove('on'),2800);}
 
 /* ---------- the tray ---------- */
+/* In co-op there are three: own[i] is 0 for the shared tray, 1 for this player's and 2 for their partner's. Only the open one is drawn. */
+const TRAYS=['the shared tray','your tray',"your partner's tray"];
+function trayTabs(){const n=[0,0,0];for(let i=0;i<T.N;i++)if(T.st[i]===0&&T.dmg[i]!==3)n[T.own[i]]++;$$('[data-tray]').forEach((b,k)=>{$('span',b).textContent=n[k]||'';b.setAttribute('aria-pressed',T.tab===k);b.hidden=k===2&&!n[2]&&T.tab!==2;});}
+function openTray(k){T.tab=k;T.sel=-1;$('#tray').scrollTo(0,0);refreshTray();}
+/* put pieces in a tray, wherever they are now, and tell the other phone */
+function toTray(ps,w){for(const i of ps){T.st[i]=0;T.grp[i]=-1;T.own[i]=w;if(T.sel===i)T.sel=-1;}refreshTray();needTray();need();later();if(T.co)tell({t:'set',k:'back',p:ps,w});}
+const tabAt=(x,y)=>{if(!T.co)return -1;const b=$$('[data-tray]').find(b=>{const r=b.getBoundingClientRect();return !b.hidden&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});return b?+b.dataset.tray:-1;};
+function tock(){const e=$('#clk');if(!e||e.hidden)return;const t=T.time,h=t/3600|0,m=(t/60|0)%60,z=n=>String(n).padStart(2,'0');e.textContent=h?`${h}:${z(m)}:${z(t%60)}`:`${m}:${z(t%60)}`;}
 function refreshTray(){
-  let a=T.perm.filter(i=>T.st[i]===0&&T.dmg[i]!==3&&(T.filter==='all'||(T.filter==='edge')===T.edge(i)));
+  let a=T.perm.filter(i=>T.st[i]===0&&T.own[i]===T.tab&&T.dmg[i]!==3&&(T.filter==='all'||(T.filter==='edge')===T.edge(i)));
   if(T.colour)a=a.slice().sort((x,y)=>T.hue[x]-T.hue[y]);T.tray=a;layoutTray();
 }
 function layoutTray(){
-  if(!T.tray)return;const b=$('#tray'),w=b.clientWidth,h=b.clientHeight,side=T.side=innerWidth>=900,d=T.dpr;if(!w||!h)return;
+  if(!T.tray)return;if(T.co)trayTabs();const b=$('#tray'),w=b.clientWidth,h=b.clientHeight,side=T.side=innerWidth>=900,d=T.dpr;if(!w||!h)return;
   if(side){T.tn=Math.max(3,Math.floor(w/80));T.ts=w/T.tn;}else{T.tn=Math.max(1,Math.round(h/72));T.ts=h/T.tn;}
   const len=Math.ceil(T.tray.length/T.tn)*T.ts,sp=b.firstElementChild;if(side){sp.style.width='100%';sp.style.height=Math.max(len,h)+'px';}else{sp.style.height='100%';sp.style.width=Math.max(len,w)+'px';}
   if(T.tw!==w||T.th!==h||!T.tc.style.width){T.tw=w;T.th=h;T.tc.width=w*d;T.tc.height=h*d;T.tc.style.width=w+'px';T.tc.style.height=h+'px';}
@@ -1010,11 +1022,11 @@ function drawTray(t){
     if(i===T.sel||i===T.hint){const p=i===T.hint&&!still?(Math.sin(t/220)+1)/2:.6;g.fillStyle=`rgba(255,210,94,${.25+.35*p})`;g.strokeStyle='#FFD25E';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x+2,y+2,s-4,s-4,9):g.rect(x+2,y+2,s-4,s-4);g.fill();g.stroke();if(i===T.hint&&!still)anim=true;}
     sheet(g,i,x+(s-w)/2,y+(s-h)/2,w,h);
     if(T.dmg[i]){g.fillStyle='#E2A63A';g.beginPath();g.arc(x+s-13,y+13,8,0,7);g.fill();g.fillStyle='#2A1E06';g.font='700 13px "DM Sans",sans-serif';g.textAlign='center';g.fillText('!',x+s-13,y+17.5);}}
-  if(!T.tray.length){g.fillStyle='rgba(255,255,255,.75)';g.font='500 15px "DM Sans",sans-serif';g.textAlign='center';g.fillText(T.placed>=T.l.n?'':T.filter!=='all'?'None of these left in the tray':T.order.length?"They're all out on the table":'Only the mending bench left',T.tw/2,T.th/2);}
+  if(!T.tray.length){g.fillStyle='rgba(255,255,255,.75)';g.font='500 15px "DM Sans",sans-serif';g.textAlign='center';g.fillText(T.placed>=T.l.n?'':T.tab===1&&T.filter==='all'?'Pieces you set aside will wait here':T.tab===2?'Nothing in here now':T.filter!=='all'?'None of these left in the tray':T.order.length?"They're all out on the table":'Only the mending bench left',T.tw/2,T.th/2);}
   if(anim)needTray();
 }
 function trayAt(e){const b=$('#tray'),r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=T.side?Math.floor((y+b.scrollTop)/T.ts)*T.tn+Math.floor(x/T.ts):Math.floor((x+b.scrollLeft)/T.ts)*T.tn+Math.floor(y/T.ts);return (T.tray[n]===undefined||T.far&&T.far.has.has(T.tray[n]))?-1:T.tray[n];}
-function showInTray(i){let n=T.tray.indexOf(i);if(n<0){T.filter='all';refreshTray();counts();n=T.tray.indexOf(i);}if(n<0)return;const b=$('#tray'),p=Math.floor(n/T.tn)*T.ts;b.scrollTo({[T.side?'top':'left']:p-(T.side?T.th:T.tw)/2+T.ts/2,behavior:still?'auto':'smooth'});needTray();}
+function showInTray(i){let n=T.tray.indexOf(i);if(n<0){T.filter='all';T.tab=T.own[i];refreshTray();counts();n=T.tray.indexOf(i);}if(n<0)return;const b=$('#tray'),p=Math.floor(n/T.tn)*T.ts;b.scrollTo({[T.side?'top':'left']:p-(T.side?T.th:T.tw)/2+T.ts/2,behavior:still?'auto':'smooth'});needTray();}
 
 /* ---------- picking up and putting down ---------- */
 function pickUp(gid,one,e,lift){
@@ -1028,16 +1040,18 @@ function pickUp(gid,one,e,lift){
   T.hold={gid,one,ps,c,dx,dy,bx,by,sh,x:e.clientX,y:e.clientY,tall:h*v.z,dy0:dy,sx:e.sx,sy:e.sy,rise:gid&&lift?clamp(76-h*v.z,0,44):0};if(gid)T.order.push(T.order.splice(T.order.indexOf(gid),1)[0]);
   T.sel=-1;moveHeld(e);if(T.co){const w=heldAt(T.hold);tell({t:'grab',p:ps,x:w[0],y:w[1]});}need();needTray();if(!still)T.auto=requestAnimationFrame(autoPan);
 }
-function moveHeld(e){const h=T.hold;h.x=e.clientX;h.y=e.clientY;if(h.rise)h.dy=h.dy0+Math.min(h.rise,hyp(h.x-h.sx,h.y-h.sy)*.6);h.c.style.transform=`translate3d(${h.x-h.dx-h.sh}px,${h.y-h.dy-h.sh}px,0)`;if(T.co&&performance.now()-(h.sent||0)>45){h.sent=performance.now();const w=heldAt(h);tell({t:'mv',x:w[0],y:w[1]});}}
+function moveHeld(e){const h=T.hold;h.x=e.clientX;h.y=e.clientY;if(h.rise)h.dy=h.dy0+Math.min(h.rise,hyp(h.x-h.sx,h.y-h.sy)*.6);if(T.co){const k=tabAt(h.x,h.y);if(k!==h.tab){h.tab=k;$$('[data-tray]').forEach(b=>b.classList.toggle('drop',+b.dataset.tray===k));}}h.c.style.transform=`translate3d(${h.x-h.dx-h.sh}px,${h.y-h.dy-h.sh}px,0)`;if(T.co&&performance.now()-(h.sent||0)>45){h.sent=performance.now();const w=heldAt(h);tell({t:'mv',x:w[0],y:w[1]});}}
 const heldAt=h=>{const r=$('#stage').getBoundingClientRect(),v=T.v;return [Math.round((h.x-h.dx-r.left-v.x)/v.z-h.bx),Math.round((h.y-h.dy-r.top-v.y)/v.z-h.by)];};
 function autoPan(){const h=T&&T.hold;if(!h)return;const r=$('#stage').getBoundingClientRect(),m=34,x=h.x-r.left,y=h.y-r.top;let a=0,b=0;
   if(x>0&&y>0&&x<T.w&&y<T.h&&h.left){if(x<m)a=1;if(x>T.w-m)a=-1;if(y<m)b=1;if(y>T.h-m)b=-1;}
   else if(x>m&&y>m&&x<T.w-m&&y<T.h-m)h.left=true; // only once it has properly come onto the cloth
   if(!a&&!b)h.edge=0;else if(!h.edge)h.edge=performance.now();else if(performance.now()-h.edge>300){T.v.x+=a*5;T.v.y+=b*5;tidy();need();}T.auto=requestAnimationFrame(autoPan);}
 function putDown(cancel){
-  const h=T.hold;if(!h)return;T.hold=null;h.c.remove();const r=$('#stage').getBoundingClientRect(),v=T.v,G=T.G;
+  const h=T.hold;if(!h)return;T.hold=null;h.c.remove();$$('.tabs2 .drop').forEach(b=>b.classList.remove('drop'));
+  const tb=cancel?-1:tabAt(h.x,h.y);if(tb>=0&&h.ps.length<=60){if(h.gid)dropGroup(h.gid);if(h.gid||T.own[h.one]!==tb){toTray(h.ps,tb);tipUp(`Moved to ${TRAYS[tb]}`);}else{if(T.co)tell({t:'free'});need();needTray();}return;}
+  const r=$('#stage').getBoundingClientRect(),v=T.v,G=T.G;
   const py=h.gid?h.y:h.y-h.dy+h.tall/2,over=h.x>=r.left&&h.x<=r.right&&h.y>=r.top-60&&py<=r.bottom;
-  if(cancel||!over){if(h.gid&&!cancel&&h.ps.length<=60){dropGroup(h.gid);for(const i of h.ps){T.st[i]=0;T.grp[i]=-1;}refreshTray();later();if(T.co)tell({t:'set',k:'back',p:h.ps});}else if(T.co)tell({t:'free'});need();return needTray();}
+  if(cancel||!over){if(h.gid&&!cancel&&h.ps.length<=60){dropGroup(h.gid);toTray(h.ps,T.tab);}else if(T.co)tell({t:'free'});need();return needTray();}
   const L=limits();let ox=(h.x-h.dx-r.left-v.x)/v.z-h.bx,oy=(h.y-h.dy-r.top-v.y)/v.z-h.by;
   const [hx,hy]=home(h.ps[0]);ox=clamp(ox,L.x0-hx,L.x1-hx-G.sw);oy=clamp(oy,L.y0-hy,L.y1-hy-G.sh);
   let g=h.gid;if(!g){g=newGroup([h.one],ox,oy);const n=T.tray.indexOf(h.one);if(n>=0)T.tray.splice(n,1);layoutTray();}else for(const i of h.ps){T.ox[i]=ox;T.oy[i]=oy;}
@@ -1055,8 +1069,8 @@ function useHint(){
   if(T.hint>=0)return point(T.hint);
   if(!T.hints)return tipUp(`No hints left. ${8-T.meter} more pieces will earn one.`);
   const ok=i=>T.st[i]<2&&!T.dmg[i]&&!(T.far&&T.far.has.has(i)),free=T.perm.filter(ok);if(!free.length)return hurt()?openBench():0;
-  const score=i=>{let s=0;for(const n of around(i))if(T.st[n]===2)s+=3;if(T.edge(i))s+=1;if(T.st[i]===1)s+=.5;return s;};
-  let best=free[0],b=-1;const from=T.time%free.length;for(let k=0;k<free.length;k++){const i=free[(k+from)%free.length],s=score(i);if(s>b){b=s;best=i;}}
+  const score=i=>{let s=0;for(const n of around(i))if(T.st[n]===2)s+=3;if(T.edge(i))s+=1;if(T.st[i]===1)s+=.5;if(T.st[i]===0&&T.own[i]===2)s-=20;return s;};
+  let best=free[0],b=-99;const from=T.time%free.length;for(let k=0;k<free.length;k++){const i=free[(k+from)%free.length],s=score(i);if(s>b){b=s;best=i;}}
   T.hints--;T.hint=best;if(T.co)tell({t:'hint',i:best,h:T.hints,m:T.meter});sound('hint');counts();point(best);later();
 }
 function point(i){lookAt(i);if(T.st[i]===0)showInTray(i);need();needTray();tipUp('The glowing piece goes in the glowing gap.');}
@@ -1103,7 +1117,7 @@ function wire(){
     if(d.on){putDown();if(!d.held||d.far)return;}
     else if(d.go){let v=e.timeStamp-d.t<60?clamp(d.v,-4,4):0,last=performance.now(),at=tr[key()];if(still||Math.abs(v)<.05)return;const me=T,f=t=>{if(T!==me)return;const dt=Math.min(40,t-last);last=t;at+=v*dt;v*=Math.pow(.9965,dt);tr[key()]=at;roll=Math.abs(v)>.02&&at>0&&at<tr[T.side?'scrollHeight':'scrollWidth']?requestAnimationFrame(f):0;};roll=requestAnimationFrame(f);return;}
     if(e.type==='pointercancel'||d.i<0||d.rolling)return;
-    if(T.dmg[d.i])return openBench(d.i);T.sel=T.sel===d.i?-1:d.i;if(T.sel>=0)tipUp('Now tap where it goes, or drag it there.');needTray();};
+    if(T.dmg[d.i])return openBench(d.i);if(T.sort&&T.co){buzz(8);sound('join');return toTray([d.i],T.tab===1?0:1);}T.sel=T.sel===d.i?-1:d.i;if(T.sel>=0)tipUp('Now tap where it goes, or drag it there.');needTray();};
   tr.addEventListener('pointerup',tup);tr.addEventListener('pointercancel',tup);
   tr.addEventListener('scroll',needTray,{passive:true});
   tr.addEventListener('wheel',e=>{if(!T.side&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){tr.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
@@ -1117,6 +1131,9 @@ function wire(){
   $('#gst').onclick=()=>{T.ghost=!T.ghost;counts();need();later();tipUp(T.ghost?'Faint guide on':'Faint guide off');};
   const ref=$('#ref');$('#refb').onclick=()=>{ref.hidden=!ref.hidden;ref.classList.remove('full');$('#refb').classList.toggle('on',!ref.hidden);};
   ref.onclick=()=>{ref.src=`art/${T.l.slug}.webp`;ref.classList.toggle('full');};
+  $$('[data-tray]').forEach(b=>b.onclick=()=>openTray(+b.dataset.tray));
+  if($('#sortb'))$('#sortb').onclick=()=>{T.sort=!T.sort;T.sel=-1;$('#sortb').classList.toggle('on',T.sort);$('#sortb').setAttribute('aria-pressed',T.sort);needTray();tipUp(T.sort?(T.tab===1?'Tap pieces to put them back in the shared tray.':'Tap pieces to send them to your tray.'):'Tapping picks a piece up again.');};
+  const clk=()=>{$('#clk').hidden=!S.clock;$('#clkb').classList.toggle('on',!!S.clock);$('#clkb').setAttribute('aria-pressed',!!S.clock);tock();};$('#clkb').onclick=()=>{S.clock=!S.clock;saveS();clk();};clk();
   $('#hintb').onclick=useHint;if($('#mendb'))$('#mendb').onclick=()=>openBench();
 }
 
@@ -1457,23 +1474,27 @@ function got(c,m){
   else if(m.t==='free'){T.far=null;need();needTray();}
   else if(m.t==='set'){if(!Array.isArray(m.p))return;if(T.hold&&T.hold.ps.some(i=>m.p.includes(i)))putDown(true);farSet(m);}
   else if(m.t==='hint'){T.hint=m.i;T.hints=m.h;T.meter=m.m;counts();need();needTray();sound('hint');tipUp('Your partner asked for a hint. Look for the glow.');}
-  else if(m.t==='sum'&&!CO.host){if(T.hold||T.far)return;T.bad=m.s===sum()?0:(T.bad||0)+1;if(T.bad>1){T.bad=0;sync();}}
+  else if(m.t==='sum'&&!CO.host){if(m.c>T.time)T.time=m.c;if(T.hold||T.far)return;T.bad=m.s===sum()?0:(T.bad||0)+1;if(T.bad>1){T.bad=0;sync();}}
 }
 /* ---------- nothing gets lost ----------
    Two copies of a jigsaw can drift apart while one phone is away or has no signal. blend(a, b) takes a and adds whatever b has
-   that a hasn't: pieces in their places, groups that were joined, and pieces laid out on the cloth. */
-const swapB=s=>({...s,b:[...(s.b||[0,0])].reverse()}),EMPTY=()=>({l:'',g:[],f:[],b:[0,0]});
+   that a hasn't: pieces in their places, groups that were joined, and pieces laid out on the cloth.
+   Both are told from this player's side. Each player's own tray is as their own phone has it; if both want a piece, the host gets it. */
+const swapB=s=>({...s,a:s.z||[],z:s.a||[],b:[...(s.b||[0,0])].reverse()}),EMPTY=()=>({l:'',g:[],f:[],b:[0,0]});
 const goodS=s=>s&&typeof s.l==='string'&&/^[0-9a-f]*$/.test(s.l)&&Array.isArray(s.g)&&s.g.every(a=>Array.isArray(a)&&a.length>2&&a.every(Number.isFinite));
-function blend(a,b,N){
+function blend(a,b,N,host=true){
   const bit=(s,i)=>parseInt(s.l[i>>2]||'0',16)>>(i&3)&1,on=new Uint8Array(N);let add=0,ch=false,l='';
   for(let i=0;i<N;i++){on[i]=bit(a,i)|bit(b,i);if(on[i]&&!bit(a,i))add++;}
   for(let i=0;i<N;i+=4){let v=0;for(let k=0;k<4;k++)if(on[i+k])v|=1<<k;l+=v.toString(16);}
   const free=p=>p.filter(i=>i>=0&&i<N&&!on[i]),gs=a.g.map(([x,y,...p])=>({x,y,p:free(p)})).filter(g=>g.p.length),of=new Map();gs.forEach(g=>g.p.forEach(i=>of.set(i,g)));
   for(const [x,y,...q] of b.g){const p=free(q);if(!p.length)continue;const hit=[...new Set(p.map(i=>of.get(i)).filter(Boolean))];
-    if(p.length===1&&hit.length||hit.length===1&&p.every(i=>of.get(i)===hit[0]))continue;
+    if(p.length===1&&(hit.length||host&&(a.a||[]).includes(p[0]))||hit.length===1&&p.every(i=>of.get(i)===hit[0]))continue;
     const big=hit.sort((m,n)=>n.p.length-m.p.length)[0],g={x,y,p:[...new Set([...p,...hit.flatMap(h=>h.p)])]};if(big&&big.p.length>=p.length){g.x=big.x;g.y=big.y;}
     hit.forEach(h=>gs.splice(gs.indexOf(h),1));gs.push(g);g.p.forEach(i=>of.set(i,g));ch=true;}
-  const bb=[...(a.b||[0,0])];bb[1]+=add;return {s:{...a,l,g:gs.map(g=>[g.x,g.y,...g.p]),b:bb,t:Math.max(a.t||0,b.t||0)},ch:ch||add>0,k:on.reduce((n,v)=>n+v,0)};
+  const seen=new Set(),pick=l=>Array.isArray(l)?l.filter(i=>Number.isInteger(i)&&i>=0&&i<N&&!on[i]&&!of.has(i)&&!seen.has(i)&&seen.add(i)):[];
+  let mineT,theirs;if(host){mineT=pick(a.a);theirs=pick(b.z);}else{theirs=pick(a.z);mineT=pick(b.a);}
+  const key=l=>[...(l||[])].sort((m,n)=>m-n).join();if(host&&key(theirs)!==key(a.z))ch=true;
+  const bb=[...(a.b||[0,0])];bb[1]+=add;return {s:{...a,a:mineT,z:theirs,l,g:gs.map(g=>[g.x,g.y,...g.p]),b:bb,t:Math.max(a.t||0,b.t||0)},ch:ch||add>0,k:on.reduce((n,v)=>n+v,0)};
 }
 const live=id=>!!(T&&T.ready&&!T.over&&T.co===id);
 const mine=id=>live(id)?serial():load('co:'+id,null)||EMPTY();
@@ -1483,12 +1504,12 @@ function sync(){if(!CO||!CO.g)return;if(CO.host)tell({t:'all',id:CO.g.id,s:swapB
 /* host: add it to mine, and send the lot back */
 function absorb(id,s){
   const d=DONE.find(x=>x.id===id);if(d){tell({t:'all',id,s:fullOf(d)});return;}
-  const g=GAMES.find(x=>x.id===id);if(!g||!goodS(s))return;const b=blend(mine(id),s,g.c*g.r);
+  const g=GAMES.find(x=>x.id===id);if(!g||!goodS(s))return;const b=blend(mine(id),swapB(s),g.c*g.r);if(live(id))T.time=Math.max(T.time,b.s.t);
   if(b.ch){if(live(id)){if(T.hold)putDown(true);adopt(b.s);if(!live(id))return;}else keepS(g,b);}
   tell({t:'all',id,s:swapB(mine(id))});
 }
 /* guest: what we have between us */
-function take(id,s){const g=GAMES.find(x=>x.id===id);if(!g||!goodS(s))return;const m=mine(id),b=blend(s,m,g.c*g.r);b.s.b=s.b||[0,0];if(live(id)){if(T.hold)putDown(true);adopt(b.s);}else keepS(g,b);}
+function take(id,s){const g=GAMES.find(x=>x.id===id);if(!g||!goodS(s))return;const m=mine(id),b=blend(s,m,g.c*g.r,false);b.s.b=s.b||[0,0];if(live(id)){if(T.hold)putDown(true);adopt(b.s);}else keepS(g,b);}
 /* tell the other phone whether I'm at our table, and catch up with what happened while I wasn't */
 function here(v){if(!CO||!linked())return;tell({t:'at',v});if(v){if(CO.host)tell({t:'need'});else sync();}}
 /* a different jigsaw is on our table: go to it, unless this player is busy with something else */
@@ -1506,17 +1527,18 @@ function farSet(m){
   const p=m.p.filter(i=>i>=0&&i<T.N&&T.st[i]<2),P=new Set(p);T.far=null;
   for(const g of [...T.order]){const a=T.groups.get(g),b=a.filter(i=>!P.has(i));if(b.length===a.length)continue;if(b.length)T.groups.set(g,b);else dropGroup(g);}
   for(const i of p){T.st[i]=0;T.grp[i]=-1;}
-  if(p.length){if(m.k==='lock'){T.by[1]+=p.length;fitIn(p);}else if(m.k==='grp')newGroup(p,m.x,m.y);}
+  if(p.length){if(m.k==='lock'){T.by[1]+=p.length;fitIn(p);}else if(m.k==='grp')newGroup(p,m.x,m.y);else for(const i of p){T.own[i]=[0,2,1][m.w|0]||0;if(T.sel===i)T.sel=-1;}}
   if(T&&!T.over){refreshTray();need();later();}
 }
 function adopt(s){ // a whole table
   T.far=null;T.groups.clear();T.order=[];T.placed=0;T.hint=-1;T.bg.clearRect(0,0,T.G.W,T.G.H);for(let i=0;i<T.N;i++)if(T.st[i]!==3){T.st[i]=0;T.grp[i]=-1;T.ox[i]=T.oy[i]=0;}
   const mine={c:+T.colour,gh:+T.ghost};unpack({...s,...mine});T.by=[...(s.b||[0,0])];refreshTray();counts();need();later();if(T.placed>=T.l.n)finish();
 }
-function sum(){let h=T.placed;for(const g of T.order){const p=T.groups.get(g);for(const i of p)h=(h+Math.imul(i+1,Math.round(T.ox[i])*31+Math.round(T.oy[i])*17+7))|0;}return h;}
+function sum(){let h=T.placed;for(const g of T.order){const p=T.groups.get(g);for(const i of p)h=(h+Math.imul(i+1,Math.round(T.ox[i])*31+Math.round(T.oy[i])*17+7))|0;}
+  for(let i=0;i<T.N;i++)if(T.st[i]===0&&T.own[i])h=(h+Math.imul(i+1,(T.own[i]===1)===CO.host?1009:2003))|0;return h;}
 setInterval(()=>{if(!CO)return;
   if(linked()){if(NET.beat&&Date.now()-NET.seen>15000){const c=NET.conn;NET.conn=null;NET.at=false;if(T&&T.far){T.far=null;need();needTray();}try{c.close();}catch(e){}coChanged();}else tell({t:'hi'});} // a dead line can look open for minutes
-  if(!document.hidden){if(CO.host){if(!NET.peer||NET.peer.destroyed)hostRoom();}else if(!linked())rejoin();}if(CO.host&&coT()&&linked()&&!T.hold&&!T.far&&!T.over)tell({t:'sum',s:sum()});},4000);
+  if(!document.hidden){if(CO.host){if(!NET.peer||NET.peer.destroyed)hostRoom();}else if(!linked())rejoin();}if(CO.host&&coT()&&linked()&&!T.hold&&!T.far&&!T.over)tell({t:'sum',s:sum(),c:T.time});},4000);
 
 /* ---------- the co-op room ---------- */
 const SIZES=[200,500,1000,1500];let coSize=200,coPick='';
@@ -1625,7 +1647,7 @@ async function checkUpdate(boot){
     if(updShown||T)return;updShown=true;const b=document.createElement('button');b.className='btn';b.id='upd';b.textContent='New version ready. Tap to update';b.onclick=go;document.body.append(b);}catch(e){}
 }
 setTimeout(()=>checkUpdate(true),400);
-window.__mp={LEVELS,PAIR,LORE,ARTISTS,blend,sync,get GAMES(){return GAMES;},get DONE(){return DONE;},CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits,get V(){return V;},drawRoom,goPic,decorate,floorOpen,keep,get K(){return K;},get CO(){return CO;},NET,sum,lock,place,showPic};
+window.__mp={LEVELS,PAIR,LORE,ARTISTS,blend,swapB,sync,toTray,openTray,get GAMES(){return GAMES;},get DONE(){return DONE;},CH,ITEMS,S,get T(){return T;},saveT,newGroup,settle,fitIn,refreshTray,openBench,useHint,render,critter,draw,home,limits,get V(){return V;},drawRoom,goPic,decorate,floorOpen,keep,get K(){return K;},get CO(){return CO;},NET,sum,lock,place,showPic};
 if(CO)setTimeout(wakeNet,300);
 route();
 })();
