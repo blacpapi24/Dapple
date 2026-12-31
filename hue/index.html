@@ -279,12 +279,33 @@ label:has(>.camin:focus-visible){outline:2px solid var(--p2);outline-offset:3px}
 .pair{display:flex;height:100%;min-height:72px;border-radius:12px;overflow:hidden}
 .pair i{flex:1;display:flex;align-items:flex-end;padding:6px 8px;font-style:normal;font-size:13px;font-weight:600}
 .mode .art svg.snapart{height:92px;width:auto}
+/* Paint Mix: a puddle to mix in, and pots to tap */
+.hurry:not([hidden]) ~ .duo:has(.puddle) :is(.ccard,.puddle){--cw:116px!important}
+.puddle{width:var(--cw,190px);max-width:100%;aspect-ratio:3/4;position:relative;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 18px rgba(30,28,60,.10)}
+.puddle svg{width:92%;height:auto;overflow:visible}
+.puddle .pud{fill:var(--mix,transparent);stroke:rgba(0,0,0,.12);transition:fill .45s .12s}
+.puddle.bare .pud{stroke:var(--line2);stroke-dasharray:5 6}
+.puddle .wob{transform-origin:50px 58px}
+.puddle .splash{animation:splash .75s .1s cubic-bezier(.2,.7,.3,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes splash{0%{opacity:1;transform:scale(.1)}45%{opacity:.95}100%{opacity:0;transform:scale(2.6)}}
+.puddle .say{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18%;font-size:14px;line-height:1.3;color:var(--ink-soft)}
+.pots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px}
+.pot{appearance:none;background:none;border:0;font:inherit;font-size:13px;line-height:1.2;color:var(--ink);cursor:pointer;width:80px;padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pot i{width:54px;height:54px;border-radius:50% 46% 52% 48%/48% 52% 47% 53%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:transform .15s cubic-bezier(.3,1.6,.5,1);display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:700;font-size:19px;color:var(--fg);font-variant-numeric:tabular-nums}
+@media(hover:hover){.pot:hover i{transform:translateY(-2px)}}
+.pot:active i{transform:scale(.88)}
+.drip{position:fixed;z-index:30;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.recipes{padding:14px 18px;display:grid;grid-template-columns:auto auto;gap:10px 16px;align-items:center;font-size:15px}
+.recipes b{font-weight:600;overflow-wrap:anywhere}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dots i{min-width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);font-variant-numeric:tabular-nums}
+.mode .art svg.paintart{height:92px;width:auto;overflow:visible}
 /* computer screens: the games two by two */
 @media (min-width:900px){
   #app:has(>.logo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:3vh}
   #app:has(>.logo)>*{grid-column:1/-1}
   #app:has(>.logo)>.modes{display:contents}
-  #app:has(>.logo)>#m-solo{grid-column:auto}
   #app:has(>.logo)>.online-box{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
   #app:has(>.logo)>.online-box h3{width:100%}
   #app:has(>.logo)>.online-box p{flex:1;max-width:62ch}
@@ -356,6 +377,56 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 function nameFor(hex){const {h,s,v}=rgbToHsv(hexToRgb(hex));
   if(s<0.14)return pickOne(v<0.35?['Midnight Pebble','Charcoal Cat','Inkwell']:v>0.8?['Cloud','Fresh Snow','Marshmallow']:['Pebble','Fog','Rainy Day','Elephant']);
   const noun=pickOne(NOUN.find(n=>h<n[0])[1]);const adj=pickOne(v<0.45?ADJ.dark:(s<0.4&&v>0.7)?ADJ.light:(s>0.7&&v>0.7)?ADJ.vivid:ADJ.dull);return adj+' '+noun;}
+
+/* ---------- paint: mixes the way real paint does, by what each colour soaks up, so blue and yellow make green ----------
+   Each paint has a curve of how much light it bounces back at 31 wavelengths. Mixing averages the paints' absorption
+   (Kubelka-Munk), and the result is turned back into a screen colour. `w` is how strongly one drop tints the rest. */
+const WL=Array.from({length:31},(_,i)=>400+i*10);
+const WAVES=(()=>{
+  const d65=[82.75,91.49,93.43,86.68,104.86,117.01,117.81,114.86,115.92,108.81,109.35,107.8,104.79,107.69,104.41,104.05,100,96.33,95.79,88.69,90.01,89.6,87.7,83.29,83.7,80.03,80.21,82.28,78.28,69.72,71.61];
+  const g=(l,m,a,b)=>Math.exp(-.5*Math.pow((l-m)/(l<m?a:b),2));
+  const cm=[l=>1.056*g(l,599.8,37.9,31)+.362*g(l,442,16,26.7)-.065*g(l,501.1,20.4,26.2),l=>.821*g(l,568.8,46.9,40.5)+.286*g(l,530.9,16.3,31.1),l=>1.217*g(l,437,11.8,36)+.681*g(l,459,26,13.8)];
+  return cm.map((f,k)=>{const v=WL.map((l,i)=>f(l)*d65[i]),t=v.reduce((a,b)=>a+b);return v.map(x=>x/t*[.95047,1,1.08883][k]);});
+})();
+const PIG=(()=>{
+  const up=(l,at,w)=>1/(1+Math.exp((at-l)/w)),hump=(l,at,w)=>Math.exp(-.5*Math.pow((l-at)/w,2));
+  const P=[['white','White',1.5,()=>.94],['lemon','Lemon',1,l=>.06+.85*up(l,492,9)],['gold','Gold',.9,l=>.045+.85*up(l,530,10)],
+    ['orange','Orange',.75,l=>.04+.85*up(l,570,9)],['red','Red',.7,l=>.035+.8*up(l,600,9)],['pink','Magenta',.6,l=>.04+.8*up(l,598,10)+.38*hump(l,435,32)],
+    ['violet','Violet',.45,l=>.05+.42*hump(l,430,34)+.3*up(l,640,14)],['blue','Blue',.45,l=>.035+.62*hump(l,452,36)+.04*hump(l,520,25)],
+    ['sky','Turquoise',.5,l=>.035+.62*hump(l,486,42)],['green','Green',.5,l=>.04+.5*hump(l,528,27)],['brown','Brown',.6,l=>.05+.36*up(l,600,22)],['black','Black',.4,()=>.035]];
+  return Object.fromEntries(P.map(([id,name,w,f])=>[id,{id,name,w,ks:WL.map(l=>{const r=f(l);return (1-r)*(1-r)/(2*r);})}]));
+})();
+/* pal: paint ids. n: drops of each. Returns the colour, or null for an empty puddle */
+function mixPaint(pal,n){
+  let W=0;const ks=new Array(31).fill(0);
+  pal.forEach((id,i)=>{const p=PIG[id],w=(n[i]||0)*p.w;if(w>0){W+=w;for(let j=0;j<31;j++)ks[j]+=w*p.ks[j];}});
+  if(!W)return null;
+  const R=ks.map(k=>{k/=W;return 1+k-Math.sqrt(k*k+2*k);}),[X,Y,Z]=WAVES.map(c=>c.reduce((a,v,j)=>a+v*R[j],0));
+  return rgbToHex([3.2404542*X-1.5371385*Y-.4985314*Z,-.969266*X+1.8760108*Y+.041556*Z,.0556434*X-.2040259*Y+1.0572252*Z]
+    .map(c=>{c=clamp(c);return Math.round(255*(c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055));}));
+}
+for(const p of Object.values(PIG))p.hex=mixPaint([p.id],[1]);
+const PAL_SIZES=[4,5,7];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* a palette and a colour that can be made exactly from it. Every palette has a white, a yellow, a red and a blue of some kind */
+function newPaint(size,last){
+  let best=null;
+  for(let t=0;t<80;t++){
+    const base=['white',pickOne(['lemon','gold']),pickOne(['red','pink']),pickOne(['blue','sky'])];
+    const pal=[...base,...shuffle(Object.keys(PIG).filter(k=>!base.includes(k))).slice(0,size-4)];
+    pal.sort((a,b)=>Object.keys(PIG).indexOf(a)-Object.keys(PIG).indexOf(b));
+    const many=size>=7?(Math.random()<.65?3:4):Math.random()<(size>4?.35:.6)?2:3,use=shuffle(pal.map((_,i)=>i)).slice(0,many);
+    const recipe=pal.map((id,i)=>use.includes(i)?1+Math.floor(Math.random()*(id==='white'?4:id==='black'?1:3)):0);
+    if(many===2&&recipe.filter(Boolean).every((x,_,a)=>x===a[0]))recipe[use[0]]++;
+    const hex=mixPaint(pal,recipe),lab=rgbToLab(hexToRgb(hex));
+    best={pal,recipe,hex};
+    // not mud, not a paint straight from the pot, not last round's colour again
+    if(lab[0]>30&&lab[0]<90&&Math.hypot(lab[1],lab[2])>15&&pal.every(id=>deltaE(PIG[id].hex,hex)>9)&&(!last||deltaE(last,hex)>14))break;
+  }
+  return best;
+}
+const MAXDROPS=60,BARE='#EFEDE6'; // BARE: what you're judged on if time runs out with nothing mixed
+const okDrops=(n,pal)=>Array.isArray(n)&&n.length===pal.length&&n.every(x=>Number.isInteger(x)&&x>=0&&x<=MAXDROPS)?n.slice():null;
 
 /* ---------- little drawings ---------- */
 function faceSVG(kind,fg){
@@ -429,6 +500,53 @@ function mountPicker(root,onChange){
   return {set(hex){Object.assign(hsv,rgbToHsv(hexToRgb(hex)));paint();}};
 }
 
+/* ---------- paint pots ---------- */
+const PUD='M50 14C74 11 93 30 91 56C95 82 77 101 52 99C26 103 6 85 9 58C5 33 25 12 50 14Z';
+const ink=hex=>isLight(hex)?'#282742':'#FFFFFF';
+const puddleHTML=cw=>`<div class="puddle bare" id="mine" style="--cw:${cw}px"><svg viewBox="0 0 100 114" aria-hidden="true"><defs><clipPath id="pudc"><path d="${PUD}"/></clipPath></defs><g class="wob"><path class="pud" d="${PUD}" stroke-width="1.5"/><g clip-path="url(#pudc)" class="spl"></g><g class="fc"></g></g></svg><div class="say">Tap a paint to drop it in</div></div>`;
+/* tap a pot for a drop, hold it to keep pouring. onChange(hex or null, drops) */
+function mountPots(root,puddle,lock,pal,start,onChange){
+  const n=start||pal.map(()=>0),order=[];n.forEach((c,i)=>{for(let k=0;k<c;k++)order.push(i);});
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.innerHTML=`<div class="pots" role="group" aria-label="Paints">${pal.map((id,i)=>`<button type="button" class="pot" data-i="${i}" style="--c:${PIG[id].hex};--fg:${ink(PIG[id].hex)}"><i></i><span>${PIG[id].name}</span></button>`).join('')}</div>
+    <div class="row c"><button type="button" class="btn plain small" id="undo">Undo</button><button type="button" class="btn plain small" id="wipe">Start again</button></div>`;
+  root.querySelector('.row').append(lock); // one row of buttons, so locking in never needs a scroll
+  const pots=[...root.querySelectorAll('.pot')],undo=root.querySelector('#undo'),wipe=root.querySelector('#wipe'),svg=puddle.querySelector('svg'),spl=svg.querySelector('.spl'),fc=svg.querySelector('.fc');
+  let light=null;
+  const paint=()=>{const hex=mixPaint(pal,n);
+    puddle.classList.toggle('bare',!hex);puddle.querySelector('.say').hidden=!!hex;puddle.style.setProperty('--mix',hex||'transparent');
+    const l=hex?isLight(hex):null;if(l!==light){light=l;fc.innerHTML=hex?faceSVG('idle',l?'#282742':'#FFFFFF').replace('<svg ','<svg x="26" y="44" width="48" height="26" '):'';}
+    pots.forEach((b,i)=>{b.firstElementChild.textContent=n[i]||'';b.setAttribute('aria-label',`${PIG[pal[i]].name}, ${n[i]} drop${n[i]===1?'':'s'} in`);});
+    undo.disabled=wipe.disabled=!order.length;onChange(hex,n.slice());};
+  const add=i=>{
+    if(order.length>=MAXDROPS){toast('The puddle is full. Undo a few drops or start again.');return false;}
+    n[i]++;order.push(i);paint();
+    if(!calm){
+      const c=PIG[pal[i]].hex,a=pots[i].firstElementChild.getBoundingClientRect(),b=svg.getBoundingClientRect(),x=30+Math.random()*40,y=38+Math.random()*40;
+      const d=document.createElement('i');d.className='drip';d.style.background=c;d.style.left=a.left+a.width/2+'px';d.style.top=a.top+a.height/2+'px';document.body.appendChild(d);
+      const dx=b.left+b.width*x/100-a.left-a.width/2,dy=b.top+b.height*y/114-a.top-a.height/2;
+      d.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-46}px) scale(1.15)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.7)`}],{duration:230,easing:'ease-in'}).onfinish=()=>{d.remove();
+        if(!svg.isConnected)return;
+        const s=document.createElementNS('http://www.w3.org/2000/svg','circle');s.setAttribute('class','splash');s.setAttribute('cx',x);s.setAttribute('cy',y);s.setAttribute('r',20);s.setAttribute('fill',c);s.addEventListener('animationend',()=>s.remove());spl.appendChild(s);
+        svg.querySelector('.wob').animate([{transform:'none'},{transform:'scale(1.05,.95)'},{transform:'scale(.97,1.03)'},{transform:'none'}],{duration:420,easing:'ease-out'});};
+    }
+    return true;};
+  pots.forEach((b,i)=>{
+    let t=0,poured=false;
+    const stop=()=>{clearTimeout(t);t=0;};
+    const pour=()=>{if(!b.isConnected||!add(i)){stop();return;}poured=true;t=setTimeout(pour,170);};
+    b.addEventListener('pointerdown',e=>{if(e.button)return;poured=false;stop();t=setTimeout(pour,420);});
+    for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,stop);
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    b.addEventListener('click',()=>{if(poured){poured=false;return;}add(i);});
+  });
+  undo.addEventListener('click',()=>{if(!order.length)return;n[order.pop()]--;paint();});
+  wipe.addEventListener('click',()=>{order.length=0;n.fill(0);paint();});
+  paint();
+}
+/* who used what: rows of [name, drops] */
+const recipesHTML=(pal,rows)=>`<div class="sticker ink recipes">${rows.map(([who,n])=>`<b>${esc(who)}</b><div class="dots">${n&&n.some(Boolean)?n.map((c,i)=>c?`<i style="background:${PIG[pal[i]].hex};color:${ink(PIG[pal[i]].hex)}" title="${PIG[pal[i]].name}" role="img" aria-label="${c} ${PIG[pal[i]].name}">${c}</i>`:'').join(''):'<span class="muted">nothing</span>'}</div>`).join('')}</div>`;
+
 /* ---------- shared screens ---------- */
 function passScreen(name,colVar,line,go){
   show(`<section class="sticker ink pass pop">${blobSVG(colVar,'wow')}<h2>Pass to ${esc(name)}</h2><p class="muted">${line}</p>
@@ -444,22 +562,26 @@ function matchScreen(o){
     <div id="hurry" class="sticker ink hurry" hidden role="timer"></div>
     <div class="duo">
       ${o.shot?`<div style="--sw:${Math.min(240,Math.floor((innerWidth-50)*.62))}px">${shotHTML(o.shot,{id:'tcard'})}${o.view==='look'?`<div class="chip" style="background:${o.card.hex}"></div>`:''}<div class="cap">${esc(o.card.label)}</div><div class="timer" id="timer"></div></div>`
-      :`<div>${cardHTML({hex:o.card.hex,label:o.card.label,kind:'idle',nameOnly,id:'tcard',extra:'cardin',cw:Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">The card</div><div class="timer" id="timer"></div></div>`}
-      <div>${cardHTML({hex:'#999999',label:'',id:'mine',cw:o.shot?Math.min(170,Math.floor((innerWidth-50)*.36)):Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">Your mix</div><div class="timer"></div></div>
+      :`<div>${cardHTML({hex:o.card.hex,label:o.card.label,kind:'idle',nameOnly,id:'tcard',extra:'cardin',cw:Math.min(o.paint&&o.paint.pal.length>5?160:190,Math.floor((innerWidth-60)/2))})}<div class="cap">The card</div><div class="timer" id="timer"></div></div>`}
+      <div>${o.paint?puddleHTML(Math.min(o.paint.pal.length>5?160:190,Math.floor((innerWidth-60)/2))):cardHTML({hex:'#999999',label:'',id:'mine',cw:o.shot?Math.min(170,Math.floor((innerWidth-50)*.36)):Math.min(190,Math.floor((innerWidth-60)/2))})}<div class="cap">Your mix</div><div class="timer"></div></div>
     </div>
-    <div class="picker" id="picker"></div>
-    <div class="row c"><button class="btn" id="lock">${o.button||'Lock it in'}</button></div>`);
-  let cur='#999999';
+    <div class="picker" id="picker"></div>${o.paint?`<p class="hint center">This colour uses ${o.paint.recipe.filter(Boolean).length} of these ${o.paint.pal.length} paints. Hold one to pour.</p>`:''}
+    <div class="row c"${o.paint?' hidden':''}><button class="btn" id="lock">${o.button||'Lock it in'}</button></div>`);
+  let cur='#999999',drops=null;
+  if(o.paint){ // half-mixed paint is kept, so a reload doesn't tip it away
+    const was=o.keep&&sess.get('mix');cur=BARE;
+    mountPots(app.querySelector('#picker'),app.querySelector('#mine'),app.querySelector('#lock'),o.paint.pal,was&&was.k===o.keep?okDrops(was.n,o.paint.pal):null,(hex,n)=>{cur=hex||BARE;drops=n;app.querySelector('#lock').disabled=!hex;if(o.keep)sess.set('mix',{k:o.keep,n});});
+  }
   const mine=app.querySelector('#mine .swatch');
   let light=null;
-  mountPicker(app.querySelector('#picker'),hex=>{cur=hex;mine.style.background=hex;const l=isLight(hex);if(l!==light){light=l;mine.innerHTML=faceSVG('idle',l?'#282742':'#FFFFFF');}});
+  if(!o.paint)mountPicker(app.querySelector('#picker'),hex=>{cur=hex;mine.style.background=hex;const l=isLight(hex);if(l!==light){light=l;mine.innerHTML=faceSVG('idle',l?'#282742':'#FFFFFF');}});
   const ms=VIEW_MS[o.view];
   const countdown=()=>{let left=Math.ceil(ms/1000);const t=app.querySelector('#timer');t.textContent=left+'…';
     const tick=()=>{left--;if(left<=0){t.textContent=o.shot?'Hidden. From memory!':'Card hidden. From memory!';app.querySelector('#tcard').classList.add('flipped');}else{t.textContent=left+'…';later(tick,1000);}};later(tick,1000);};
   if(ms&&!o.shot)countdown();
   if(o.shot)fillPhotos(ms?countdown:null); // a glimpse starts when the photo is there to be seen
   let locked=false,hurrying=false;
-  const lock=()=>{if(locked)return;locked=true;o.onLock(cur);};
+  const lock=()=>{if(locked)return;locked=true;o.onLock(cur,drops);};
   on('#lock','click',lock);
   // hurry-up: once the other player has locked in, you get a few seconds before your mix locks itself
   const ctl={hurry(deadline,who){
@@ -501,6 +623,9 @@ function bindLogo(){
   addEventListener('pointermove',look,{passive:true});addEventListener('pointerdown',look,{passive:true});
 }
 
+const PAINTART=(()=>{const P=[['lemon',20,22,15],['sky',22,66,17],['white',62,14,11]];
+  return `<svg class="paintart" viewBox="0 0 112 92" aria-hidden="true">${P.map(([id,x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${PIG[id].hex}" stroke="rgba(0,0,0,.14)"/>`).join('')}<path d="${PUD}" transform="translate(42 20) scale(.7)" fill="${mixPaint(['white','sky','lemon'],[1,1,2])}"/><path d="M54 52q14-10 24 4t22 2" fill="none" stroke="${PIG.lemon.hex}" stroke-width="6" stroke-linecap="round" opacity=".75"/><path d="M58 68q12-6 20 2" fill="none" stroke="${PIG.sky.hex}" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg>`;})();
+
 /* ---------- home ---------- */
 function home(){
   show(`${logoHTML()}
@@ -512,6 +637,8 @@ function home(){
   <div class="modes">
     <button class="mode sticker ink" id="m-vs"><div class="art">${blobSVG('--p1','happy')}${cardHTML({hex:'#F2A65A',cw:62,kind:'happy'})}${blobSVG('--p2','meh')}</div>
       <h3>Colour Duel</h3><p>You both get the same card and mix it from scratch. Closest mix lands a hit. The bigger the gap, the harder it hurts.</p></button>
+    <button class="mode sticker ink" id="m-paint"><div class="art">${PAINTART}${cardHTML({hex:mixPaint(['white','sky','lemon'],[1,1,2]),cw:62,kind:'love'})}</div>
+      <h3>Paint Mix</h3><p>You get a colour and a palette of paints. Drop them in and mix until it matches. Play a duel, or on your own.</p></button>
     <button class="mode sticker ink" id="m-ex"><div class="art">${cardHTML({hex:'#7FC8A9',cw:58,kind:'love'})}${cardHTML({hex:'#B07CC6',cw:58,kind:'happy'})}${cardHTML({hex:'#F06C7E',cw:58,kind:'wow'})}</div>
       <h3>Card Swap</h3><p>Each of you makes a little deck of colour cards for the other. Whoever matches the other's deck best wins.</p></button>
     <button class="mode sticker ink" id="m-snap"><div class="art">${SNAPART}${cardHTML({hex:'#F28C38',cw:58,kind:'love'})}</div>
@@ -521,7 +648,7 @@ function home(){
     <h3>Solo Streak</h3><p>Just you. Match colour after colour until your hearts run out. The further off you are, the more it hurts, and it hurts more every five levels.</p></button>
   <div class="row c"><button class="link" id="open">Got a code from your partner? Open it here</button></div>
   <div class="note sticker ink"><b>How close is close?</b><p>Hugh measures the gap between two colours with CIEDE2000 (ΔE), the colour-difference formula print shops use. A ΔE under about 2.3 is a difference most eyes can't see. A perfect match scores 100, ΔE 5 scores about 83, ΔE 10 about 63, and ΔE 20 about 32.</p></div>`);
-  on('#m-vs','click',vsSetup);on('#m-ex','click',exSetup);on('#m-snap','click',snapSetup);on('#m-solo','click',soloSetup);on('#open','click',()=>pasteScreen());
+  on('#m-vs','click',vsSetup);on('#m-paint','click',paintSetup);on('#m-ex','click',exSetup);on('#m-snap','click',snapSetup);on('#m-solo','click',soloSetup);on('#open','click',()=>pasteScreen());
   on('#host','click',()=>roomName(true));on('#join','click',()=>roomName(false));bindLogo();
 }
 
@@ -546,12 +673,13 @@ function vsSetup(){
 }
 const mult=r=>Math.min(3,1+0.5*Math.floor((r-1)/2));
 const PV=['--p1','--p2'];
+const duelName=()=>VS.paint?'Paint Mix':'Colour Duel';
 function vsRound(){
-  const target=randomColour(),label=nameFor(target),first=(VS.round-1)%2,order=[first,1-first],picks=[null,null];
+  const last=VS.history[VS.history.length-1],mix=VS.paint?newPaint(VS.paint,last&&last.target):null,target=mix?mix.hex:randomColour(),label=nameFor(target),first=(VS.round-1)%2,order=[first,1-first],picks=[null,null],drops=[null,null];
   const top=`Round ${VS.round} · ×${mult(VS.round)}`;
   const turn=i=>{const p=order[i];
     passScreen(VS.names[p],PV[p],i===0?`${esc(VS.names[order[1]])}, look away. A new card is coming.`:`${esc(VS.names[order[0]])} has locked in. No peeking at their mix!`,()=>
-      matchScreen({who:VS.names[p],colVar:PV[p],top,card:{hex:target,label},view:VS.view,hurry:i===1&&VS.hurry?Date.now()+VS.hurry*1000:0,hurryWho:VS.names[order[0]],onLock:hex=>{picks[p]=hex;i===0?turn(1):vsReveal(target,label,picks);}}));};
+      matchScreen({who:VS.names[p],colVar:PV[p],top,card:{hex:target,label},view:VS.view,hurry:i===1&&VS.hurry?Date.now()+VS.hurry*1000:0,hurryWho:VS.names[order[0]],paint:mix,onLock:(hex,n)=>{picks[p]=hex;drops[p]=n;i===0?turn(1):vsReveal(target,label,picks,mix&&{...mix,drops});}}));};
   turn(0);
 }
 function hpBar(p){const pct=Math.max(0,VS.hp[p]/VS.max*100);return `<div class="hp"><i id="hp${p}" style="width:${pct}%;background-color:var(${PV[p]})"></i></div><div class="hpnum" id="hpn${p}">${Math.max(0,Math.round(VS.hp[p]))} / ${VS.max}</div>`;}
@@ -561,7 +689,7 @@ function duelOutcome(target,picks,round){
   let dmg=0,bull=false;if(win>=0){dmg=Math.max(1,Math.round(Math.abs(diff)*m));if(r[win].dE<2){dmg+=10;bull=true;}}
   return {r,m,win,dmg,bull};
 }
-function vsReveal(target,label,picks){
+function vsReveal(target,label,picks,mix){
   const {r,m,win,dmg,bull}=duelOutcome(target,picks,VS.round);
   const cw=Math.min(150,Math.floor((innerWidth-80)/3));
   const col=p=>`<div class="pcol"><div style="position:relative" id="bl${p}">${blobSVG(PV[p],'happy','',hurtLevel(VS.hp[p],VS.max))}</div><div class="pname">${esc(VS.names[p])}</div>${hpBar(p)}
@@ -583,8 +711,8 @@ function vsReveal(target,label,picks){
       msg=`<h3>${esc(VS.names[win])} hits for ${dmg}!</h3><p>${bull?'Bullseye bonus +10. ':''}${r[win].score.toFixed(1)} vs ${r[lose].score.toFixed(1)}${m>1?`, ×${m} damage`:''}.</p>`;}
     VS.history.push({target,label,picks,win});
     const over=VS.hp.some(h=>h<=0);
-    app.querySelector('#out').innerHTML=`<div class="stack" style="align-items:center"><div class="sticker ink banner pop">${msg}</div>
-      <button class="link" ${mvAttr({title:`Colour Duel · round ${VS.round}`,target,label,mixes:[{who:VS.names[0],hex:picks[0]},{who:VS.names[1],hex:picks[1]}]})}>Open and share this round</button>
+    app.querySelector('#out').innerHTML=`<div class="stack" style="align-items:center"><div class="sticker ink banner pop">${msg}</div>${mix?recipesHTML(mix.pal,[['The card',mix.recipe],[VS.names[0],mix.drops[0]],[VS.names[1],mix.drops[1]]]):''}
+      <button class="link" ${mvAttr({title:`${duelName()} · round ${VS.round}`,target,label,mixes:[{who:VS.names[0],hex:picks[0]},{who:VS.names[1],hex:picks[1]}]})}>Open and share this round</button>
       <button class="btn" id="next">${over?'See who won':'Next round'}</button></div>`;
     on('#next','click',()=>{if(VS.online){onlineNext(VS.round,over);return;}if(over)vsOver();else{VS.round++;vsRound();}});
   },2600);
@@ -595,13 +723,49 @@ function vsOver(){
   const w=VS.hp[0]>VS.hp[1]?0:1;
   show(`${confetti()}<section class="sticker ink pass pop">${blobSVG(PV[w],'love','win',hurtLevel(VS.hp[w],VS.max))}<h2>${esc(VS.names[w])} wins the duel!</h2>
     <p class="muted">After ${VS.round} round${VS.round>1?'s':''}, with ${Math.max(0,Math.round(VS.hp[w]))} hearts left.</p>
-    <div class="hist">${VS.history.map((h,i)=>`<button type="button" class="hcell" aria-label="Open round ${i+1}" ${mvAttr({title:`Colour Duel · round ${i+1}`,target:h.target,label:h.label||'',mixes:[{who:VS.names[0],hex:h.picks[0]},{who:VS.names[1],hex:h.picks[1]}]})}><div class="tri"><i style="background:${h.picks[0]}"></i><i style="background:${h.target}"></i><i style="background:${h.picks[1]}"></i></div>
+    <div class="hist">${VS.history.map((h,i)=>`<button type="button" class="hcell" aria-label="Open round ${i+1}" ${mvAttr({title:`${duelName()} · round ${i+1}`,target:h.target,label:h.label||'',mixes:[{who:VS.names[0],hex:h.picks[0]},{who:VS.names[1],hex:h.picks[1]}]})}><div class="tri"><i style="background:${h.picks[0]}"></i><i style="background:${h.target}"></i><i style="background:${h.picks[1]}"></i></div>
       <span>R${i+1} · ${h.win<0?'tie':esc(VS.names[h.win])}</span></button>`).join('')}</div>
     <p class="hint">Each strip is ${esc(VS.names[0])}'s mix, the card, then ${esc(VS.names[1])}'s mix. Tap one to open it and share it.</p>
     <div class="row c">${VS.online?(NET.host?'<button class="btn" id="again">Rematch</button>':'')+'<button class="btn plain" id="room">Back to the room</button><button class="btn plain" id="home">Home</button>':'<button class="btn" id="again">Rematch</button><button class="btn plain" id="home">Home</button>'}</div></section>`);
   if(VS.online){on('#again','click',onlineRematch);on('#room','click',backToRoom);on('#home','click',home);return;}
   on('#again','click',()=>{VS={...VS,hp:[VS.max,VS.max],round:1,history:[]};vsRound();});on('#home','click',home);
 }
+
+/* ---------- Paint Mix: Colour Duel and Solo Streak, mixed from a palette of paints ---------- */
+const PAL_HINT='Every palette has a white, a yellow, a red and a blue of some kind. The bigger ones add more paints to be fooled by.';
+const palSeg=v=>`<div class="stack"><span class="seg-label">Paints on the palette</span>${seg('pal',[['4','4 (easier)'],['5','5'],['7','7 (tricky)']],String(v))}<p class="hint">${PAL_HINT}</p></div>`;
+const PHURRY=[['0','Off'],['20','20 s'],['30','30 s'],['60','60 s']];
+function paintSetup(){
+  const n=store.get('names',['','']),o=Object.assign({who:'two',pal:5,hp:100,view:'look',hurry:30},store.get('paint',{}));
+  show(`<h2>Paint Mix</h2><section class="sticker ink panel">
+    <p>You get a colour and a palette of paints. Drop paints into the puddle until it matches. They blend like real paint, so blue and yellow make green, and every colour can be made exactly.</p>
+    <div class="stack"><span class="seg-label">Who's playing?</span>${seg('who',[['two','Two of us, this phone'],['solo','Just me']],o.who)}</div>
+    <div id="popts" class="stack" style="gap:18px"></div>
+    <div class="row"><button class="btn" id="start">Start mixing</button><button class="link" id="back">Back</button></div></section>`);
+  const sv=()=>store.set('paint',o);
+  const keepNames=()=>{const a=app.querySelector('#n1'),b=app.querySelector('#n2');if(a){n[0]=a.value.trim();n[1]=b.value.trim();}};
+  const views=[['look','Card stays up'],['glimpse','Glimpse (5 s)'],['flash','Flash (2 s)']];
+  const draw=()=>{
+    const best=()=>{const b=store.get('best:paint:'+o.view,0);return b?`Your best with “${VIEW_TEXT[o.view]}”: ${b} nailed.`:'No best score yet for this setting.';};
+    app.querySelector('#popts').innerHTML=o.who==='two'?`<div class="row"><label class="f">Player one<input type="text" id="n1" maxlength="18" placeholder="Player 1" value="${esc(n[0])}"></label>
+      <label class="f">Player two<input type="text" id="n2" maxlength="18" placeholder="Player 2" value="${esc(n[1])}"></label></div>
+      ${palSeg(o.pal)}
+      <div class="stack"><span class="seg-label">Hearts each</span>${seg('hp',[['60','60 (quick)'],['100','100'],['160','160 (long)']],String(o.hp))}</div>
+      <div class="stack"><span class="seg-label">How you see the card</span>${seg('view',views,o.view)}</div>
+      <div class="stack"><span class="seg-label">Hurry-up timer</span>${seg('hurry',PHURRY,String(o.hurry))}<p class="hint">Once the first player locks in, the second player has this long.</p></div>
+      <p class="hint">The closest mix hits for the gap between your scores, and hits get harder as the rounds go on.</p>`:
+      `<div class="stack"><span class="seg-label">How you see the card</span>${seg('view',views,o.view)}</div>
+      <p class="hint">Mix colour after colour until your hearts run out. You start with 4 paints, then 5 from level 6 and 7 from level 11. A score of ${NAILED} or more counts as nailed.</p><p id="best" class="hint">${best()}</p>`;
+    bindSeg('view',v=>{o.view=v;sv();const b=app.querySelector('#best');if(b)b.textContent=best();});
+    if(o.who==='two'){bindSeg('pal',v=>{o.pal=+v;sv();});bindSeg('hp',v=>{o.hp=+v;sv();});bindSeg('hurry',v=>{o.hurry=+v;sv();});}
+  };
+  draw();bindSeg('who',v=>{keepNames();o.who=v;sv();draw();});on('#back','click',home);
+  on('#start','click',()=>{
+    if(o.who==='solo'){SO={hp:100,max:100,level:1,nailed:0,view:o.view,history:[],paint:true};soloLevel();return;}
+    keepNames();store.set('names',n);
+    VS={names:[n[0]||'Player 1',n[1]||'Player 2'],hp:[o.hp,o.hp],max:o.hp,view:o.view,hurry:o.hurry,round:1,history:[],paint:o.pal};vsRound();});
+}
+const soloPal=l=>l>10?7:l>5?5:4;
 
 /* ---------- open a match big, and share it as a picture ---------- */
 let MV=[];
@@ -687,6 +851,7 @@ async function drawShare(o,mixes){
 
 /* ---------- Solo Streak ---------- */
 let SO;
+const soloName=()=>SO.paint?'Paint Mix':'Solo Streak';
 const soloMult=l=>1+0.5*Math.floor((l-1)/5);
 const soloDamage=(score,l)=>Math.round((100-score)*0.4*soloMult(l));
 function soloSetup(){
@@ -703,10 +868,10 @@ function soloSetup(){
   on('#start','click',()=>{SO={hp:100,max:100,level:1,nailed:0,view,history:[]};soloLevel();});
 }
 function soloLevel(){
-  const target=randomColour(),label=nameFor(target);
-  matchScreen({who:`Nailed ${SO.nailed}`,colVar:'--p1',top:`Level ${SO.level} · ×${soloMult(SO.level)}`,card:{hex:target,label},view:SO.view,onLock:hex=>soloReveal(target,label,hex)});
+  const last=SO.history[SO.history.length-1],mix=SO.paint?newPaint(soloPal(SO.level),last&&last.target):null,target=mix?mix.hex:randomColour(),label=nameFor(target);
+  matchScreen({paint:mix,who:`Nailed ${SO.nailed}`,colVar:'--p1',top:`Level ${SO.level} · ×${soloMult(SO.level)}`,card:{hex:target,label},view:SO.view,onLock:(hex,n)=>soloReveal(target,label,hex,mix&&{...mix,drops:n})});
 }
-function soloReveal(target,label,pick){
+function soloReveal(target,label,pick,mix){
   const {dE,score}=judge(target,pick),m=soloMult(SO.level),nailed=score>=NAILED,bull=dE<2;
   let dmg=soloDamage(score,SO.level);const before=SO.hp;
   SO.hp=Math.min(SO.max,SO.hp-dmg+(bull?5:0));if(nailed)SO.nailed++;
@@ -726,22 +891,22 @@ function soloReveal(target,label,pick){
     {const wrap=app.querySelector('#sbl'),hl=hurtLevel(Math.max(0,SO.hp),SO.max);if(dmg>(bull?5:0))ouch(wrap,'--p1',hl,dead?'dizzy':'happy');else wrap.querySelector('.blob').outerHTML=blobSVG('--p1','love','win',hl);}
     const head=nailed?(bull?'Bullseye! Nailed it':'Nailed it!'):dmg<=8?'Close one':'Ouch';
     const line=`${dmg?`You lose ${dmg} heart${dmg>1?'s':''}${m>1?` (×${m})`:''}.`:'No damage.'}${bull?' +5 hearts back for the bullseye.':''}`;
-    app.querySelector('#out').innerHTML=`<div class="stack" style="align-items:center"><div class="sticker ink banner pop"><h3>${head}</h3><p>${line}</p></div>
-      <button class="link" ${mvAttr({title:`Solo Streak · level ${SO.level}`,target,label,mixes:[{who:'My mix',hex:pick}]})}>Open and share this match</button>
+    app.querySelector('#out').innerHTML=`<div class="stack" style="align-items:center"><div class="sticker ink banner pop"><h3>${head}</h3><p>${line}</p></div>${mix?recipesHTML(mix.pal,[['The card',mix.recipe],['Your mix',mix.drops]]):''}
+      <button class="link" ${mvAttr({title:`${soloName()} · level ${SO.level}`,target,label,mixes:[{who:'My mix',hex:pick}]})}>Open and share this match</button>
       <button class="btn" id="next">${dead?'See your score':(SO.level%5===0?`Next colour · damage now ×${soloMult(SO.level+1)}`:'Next colour')}</button></div>`;
     on('#next','click',()=>{if(dead)soloOver();else{SO.level++;soloLevel();}});
   },1900);
 }
 function soloOver(){
-  const key='best:'+SO.view,prev=store.get(key,0),isBest=SO.nailed>prev;if(isBest)store.set(key,SO.nailed);
+  const key='best:'+(SO.paint?'paint:':'')+SO.view,prev=store.get(key,0),isBest=SO.nailed>prev;if(isBest)store.set(key,SO.nailed);
   const avg=SO.history.reduce((a,h)=>a+h.score,0)/SO.history.length;
   show(`${isBest&&SO.nailed?confetti():''}<section class="sticker ink pass pop">${blobSVG('--p1',SO.nailed>=prev&&SO.nailed?'love':'dizzy',isBest?'win':'',3)}
     <h2>${isBest&&SO.nailed?'New best! ':''}You nailed ${SO.nailed} colour${SO.nailed===1?'':'s'}</h2>
     <div class="statrow"><div class="sticker ink stat"><b>${SO.level}</b><span>levels</span></div><div class="sticker ink stat"><b>${avg.toFixed(1)}</b><span>average score</span></div><div class="sticker ink stat"><b>${Math.max(prev,SO.nailed)}</b><span>best nailed</span></div></div>
-    <div class="hist">${SO.history.map((h,i)=>`<button type="button" class="hcell" aria-label="Open level ${i+1}" ${mvAttr({title:`Solo Streak · level ${i+1}`,target:h.target,label:h.label||'',mixes:[{who:'My mix',hex:h.pick}]})}><div class="tri" style="width:64px"><i style="background:${h.target}"></i><i style="background:${h.pick};flex:1;border-inline:0;border-left:2px solid var(--ink)"></i></div><span>${h.score>=NAILED?'★ ':''}${Math.round(h.score)}</span></button>`).join('')}</div>
+    <div class="hist">${SO.history.map((h,i)=>`<button type="button" class="hcell" aria-label="Open level ${i+1}" ${mvAttr({title:`${soloName()} · level ${i+1}`,target:h.target,label:h.label||'',mixes:[{who:'My mix',hex:h.pick}]})}><div class="tri" style="width:64px"><i style="background:${h.target}"></i><i style="background:${h.pick};flex:1;border-inline:0;border-left:2px solid var(--ink)"></i></div><span>${h.score>=NAILED?'★ ':''}${Math.round(h.score)}</span></button>`).join('')}</div>
     <p class="hint">Each pair is the card, then your mix. Stars are colours you nailed. Tap one to open it and share it.</p>
     <div class="row c"><button class="btn" id="again">Go again</button><button class="btn plain" id="home">Home</button></div></section>`);
-  on('#again','click',()=>{SO={hp:100,max:100,level:1,nailed:0,view:SO.view,history:[]};soloLevel();});on('#home','click',home);
+  on('#again','click',()=>{SO={hp:100,max:100,level:1,nailed:0,view:SO.view,history:[],paint:SO.paint};soloLevel();});on('#home','click',home);
 }
 
 /* ---------- Card Swap ---------- */
@@ -1081,7 +1246,7 @@ const PEER_PREFIX='huematchme-r5t8-';
 const peerOpts=()=>Object.assign({debug:0},window.HUGH_PEER_SERVER||{});
 const DEVICE=(()=>{let d=store.get('device','');if(!d){d='d'+Math.random().toString(36).slice(2,12);store.set('device',d);}return d;})();
 const NET={peer:null,conn:null,host:false,code:null,active:false,rejoin:null,doc:null,intents:{},pend:{},key:'',overSeen:''};
-const LOBBY={opts:Object.assign({mode:'duel',hp:100,view:'look',hurry:20,count:5,sview:'look',rounds:3,pview:'photo'},store.get('opts',{}))};
+const LOBBY={opts:Object.assign({mode:'duel',hp:100,view:'look',hurry:20,count:5,sview:'look',rounds:3,pview:'photo',pal:5,phurry:30},store.get('opts',{}))};
 const ME=()=>NET.host?0:1;
 const up=()=>!!(NET.conn&&NET.conn.open);
 const saveDoc=()=>store.set('doc:'+NET.code,NET.doc);
@@ -1125,7 +1290,7 @@ function photoMsg(m){
 function wireConn(conn){
   conn.on('open',()=>{
     if(NET.host){/* the guest says hello first */}
-    else{NET.conn=conn;raw({t:'hello',id:DEVICE,name:store.get('me',''),snap:1});Object.values(NET.intents).forEach(it=>raw({t:'intent',it}));}
+    else{NET.conn=conn;raw({t:'hello',id:DEVICE,name:store.get('me',''),snap:1,paint:1});Object.values(NET.intents).forEach(it=>raw({t:'intent',it}));}
     keepAwake();netStatus();setTimeout(wantPhotos,500);
   });
   conn.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d;}catch(e){return;}if(m&&typeof m==='object')(NET.host?hostGot:guestGot)(conn,m);});
@@ -1178,7 +1343,7 @@ function hostGot(conn,m){
   if(m.t==='hello'){
     if(d.guest&&d.guest!==m.id){raw({t:'full'},conn);setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
     if(NET.conn&&NET.conn!==conn){const old=NET.conn;NET.conn=null;try{old.close();}catch(e){}}
-    NET.conn=conn;conn.guestId=m.id;const snap=!!m.snap,news=!!d.guestSnap!==snap;d.guestSnap=snap; // an older copy of Hugh can't play Snap Match
+    NET.conn=conn;conn.guestId=m.id;const snap=!!m.snap,pots=!!m.paint,news=!!d.guestSnap!==snap||!!d.guestPaint!==pots;d.guestSnap=snap;d.guestPaint=pots; // an older copy of Hugh can't play the newer games
     if(news||!d.guest||d.names[1]!==String(m.name||'').slice(0,18)){d.guest=m.id;d.names[1]=String(m.name||'Partner').slice(0,18)||'Partner';commit();}
     else raw({t:'doc',doc:d});
     netStatus();return;
@@ -1192,8 +1357,9 @@ function newGame(o){
   const gid=newGid();
   if(o.mode==='snap')return newSnap(gid,o);
   if(o.mode==='swap')return {gid,mode:'swap',count:[3,5,7].includes(+o.count)?+o.count:5,view:['look','glimpse','name'].includes(o.sview)?o.sview:'look',decks:[null,null],res:[null,null]};
-  const hp=[60,100,160].includes(+o.hp)?+o.hp:100,target=randomColour();
-  return {gid,mode:'duel',hurry:[0,10,20,30].includes(+o.hurry)?+o.hurry:20,view:['look','glimpse','flash'].includes(o.view)?o.view:'look',max:hp,hp:[hp,hp],hpBefore:[hp,hp],round:1,target,label:nameFor(target),picks:[null,null],revealed:false,ready:[false,false],history:[],over:false};
+  const hp=[60,100,160].includes(+o.hp)?+o.hp:100,paint=o.mode==='paint'?(PAL_SIZES.includes(+o.pal)?+o.pal:5):0,mix=paint?newPaint(paint):null,target=mix?mix.hex:randomColour();
+  // Paint Mix is a duel with a palette: mix is {pal, recipe, hex}, drops[p] is what player p put in
+  return {gid,mode:'duel',...(paint?{paint,mix,drops:[null,null]}:{}),hurry:paint?([0,20,30,60].includes(+o.phurry)?+o.phurry:30):[0,10,20,30].includes(+o.hurry)?+o.hurry:20,view:['look','glimpse','flash'].includes(o.view)?o.view:'look',max:hp,hp:[hp,hp],hpBefore:[hp,hp],round:1,target,label:nameFor(target),picks:[null,null],revealed:false,ready:[false,false],history:[],over:false};
 }
 function apply(seat,it){
   const d=NET.doc,g=d.game;if(!it||typeof it!=='object')return;
@@ -1205,6 +1371,7 @@ function apply(seat,it){
   if(g.mode==='duel'){
     if(it.k==='pick'&&it.round===g.round&&!g.revealed&&!g.picks[seat]&&hexOk(it.hex)){
       g.picks[seat]=it.hex;
+      if(g.paint){const n=okDrops(it.n,g.mix.pal);g.drops[seat]=n;g.picks[seat]=n&&mixPaint(g.mix.pal,n)||BARE;}
       if(g.picks[0]&&g.picks[1]){const o=duelOutcome(g.target,g.picks,g.round);
         g.hpBefore=g.hp.slice();if(o.win>=0)g.hp[1-o.win]-=o.dmg;g.history.push({target:g.target,label:g.label,picks:g.picks.slice(),win:o.win});
         g.revealed=true;g.over=g.hp.some(h=>h<=0);}
@@ -1212,7 +1379,7 @@ function apply(seat,it){
     }
     if(it.k==='ready'&&it.round===g.round&&g.revealed&&!g.over&&!g.ready[seat]){
       g.ready[seat]=true;
-      if(g.ready[0]&&g.ready[1]){g.round++;g.target=randomColour();g.label=nameFor(g.target);g.picks=[null,null];g.revealed=false;g.ready=[false,false];g.hpBefore=g.hp.slice();}
+      if(g.ready[0]&&g.ready[1]){g.round++;if(g.paint){g.mix=newPaint(g.paint,g.target);g.drops=[null,null];}g.target=g.paint?g.mix.hex:randomColour();g.label=nameFor(g.target);g.picks=[null,null];g.revealed=false;g.ready=[false,false];g.hpBefore=g.hp.slice();}
       return commit();
     }
   }else{
@@ -1312,7 +1479,7 @@ function renderOnline(){
     on('#retry','click',reconnectNow);on('#leave','click',leaveRoom);on('#home','click',home);};}
   else if(!d){key='connecting';draw=()=>waitScreen(`Joining room ${esc(NET.code)}…`);}
   else if(!NET.host&&d.guest&&d.guest!==DEVICE){key='full';draw=()=>{show(`<section class="sticker ink pass">${blobSVG('--p2','sad')}<h2>That room is full</h2><p class="muted">Someone else is playing ${esc(d.names[0])} in room ${esc(NET.code)}.</p><button class="btn" id="leave">OK</button></section>`);on('#leave','click',leaveRoom);};}
-  else if(!d.game){key=`lobby|${d.names.join('|')}|${!!d.guest}|${!!d.guestSnap}|${up()}`;draw=lobby;}
+  else if(!d.game){key=`lobby|${d.names.join('|')}|${!!d.guest}|${!!d.guestSnap}|${!!d.guestPaint}|${up()}`;draw=lobby;}
   else{
     const g=d.game,nm=d.names.map(esc);
     if(g.mode==='snap'){
@@ -1330,14 +1497,14 @@ function renderOnline(){
     }else if(g.mode==='duel'){
       const myPick=g.picks[me]||(pending('pick')&&pending('pick').round===g.round&&pending('pick').hex);
       const myReady=g.ready[me]||(pending('ready')&&pending('ready').round===g.round);
-      if(g.revealed&&g.over&&NET.overSeen===g.gid){key=`over|${g.gid}|${d.v}`;draw=()=>{VS={names:d.names,hp:g.hp.slice(),max:g.max,round:g.round,history:g.history,online:true};vsOver();};}
+      if(g.revealed&&g.over&&NET.overSeen===g.gid){key=`over|${g.gid}|${d.v}`;draw=()=>{VS={names:d.names,hp:g.hp.slice(),max:g.max,round:g.round,history:g.history,online:true,paint:g.paint};vsOver();};}
       else if(g.revealed&&myReady){key=`ready|${g.gid}|${g.round}`;draw=()=>waitScreen(`Waiting for ${nm[them]} to be ready…`);}
-      else if(g.revealed){key=`rev|${g.gid}|${g.round}`;draw=()=>{VS={names:d.names,hp:g.hpBefore.slice(),max:g.max,round:g.round,history:g.history.slice(0,-1),online:true};vsReveal(g.target,g.label,g.picks);};}
+      else if(g.revealed){key=`rev|${g.gid}|${g.round}`;draw=()=>{VS={names:d.names,hp:g.hpBefore.slice(),max:g.max,round:g.round,history:g.history.slice(0,-1),online:true,paint:g.paint};vsReveal(g.target,g.label,g.picks,g.paint&&{...g.mix,drops:g.drops});};}
       else if(myPick){key=`lock|${g.gid}|${g.round}`;draw=()=>waitScreen(`Locked in! Waiting for ${nm[them]}…`,myPick);}
       else{key=`match|${g.gid}|${g.round}`;
         if(g.hurry&&g.picks[them])post=()=>{const hk='hurry:'+g.gid+':'+g.round;let dl=store.get(hk,0);if(!dl){dl=Date.now()+g.hurry*1000;store.set(hk,dl);}NET.matchCtl&&NET.matchCtl.hurry(dl,d.names[them]);};
-        draw=()=>NET.matchCtl=matchScreen({who:d.names[me],colVar:PV[me],top:`Round ${g.round} · ×${mult(g.round)}`,card:{hex:g.target,label:g.label},view:g.view,
-        onLock:hex=>act({k:'pick',gid:g.gid,round:g.round,hex})});}
+        draw=()=>NET.matchCtl=matchScreen({who:d.names[me],colVar:PV[me],top:`Round ${g.round} · ×${mult(g.round)}`,card:{hex:g.target,label:g.label},view:g.view,paint:g.mix,keep:g.gid+':'+g.round,
+        onLock:(hex,n)=>act({k:'pick',gid:g.gid,round:g.round,hex,...(g.paint?{n}:{})})});}
     }else{
       const myDeck=g.decks[me]||(pending('deck')&&pending('deck').cards),myRes=g.res[me]||(pending('res')&&pending('res').res);
       const theirDeck=g.decks[them];
@@ -1371,14 +1538,19 @@ function lobby(){
     show(`<h2 class="center">Your room</h2><div class="roomcode" aria-label="Room code ${NET.code}">${[...NET.code].map(c=>`<span>${c}</span>`).join('')}</div>
       <p class="center">Your partner opens Hugh on their phone, taps <b>Join a room</b> and types this code.</p>
       <div class="row c">${d.guest?`${blobSVG('--p2',live?'love':'meh')}<h3>${esc(d.names[1])} ${live?'is here!':'is reconnecting…'}</h3>`:`${blobSVG('--p2','meh','waitblob')}<h3 class="muted">Waiting for your partner…</h3>`}</div>
-      <section class="sticker ink panel"><div class="stack"><span class="seg-label">Game</span>${seg('mode',[['duel','Colour Duel'],['swap','Card Swap'],['snap','Snap Match']],o.mode)}</div>
+      <section class="sticker ink panel"><div class="stack"><span class="seg-label">Game</span>${seg('mode',[['duel','Colour Duel'],['paint','Paint Mix'],['swap','Card Swap'],['snap','Snap Match']],o.mode)}</div>
         <div id="opts" class="stack"></div>
         <div class="row"><button class="btn" id="start" ${d.guest?'':'disabled'}>Start on both phones</button></div></section>
       <div class="row c"><button class="link" id="leave">Close the room</button><button class="link" id="home">Home</button></div>`);
     const opts=()=>{
-      const old=o.mode==='snap'&&d.guest&&!d.guestSnap;app.querySelector('#start').disabled=!d.guest||old;
+      const old=d.guest&&((o.mode==='snap'&&!d.guestSnap)||(o.mode==='paint'&&!d.guestPaint)),oldHTML=old?`<p class="err">${esc(d.names[1])} has an older copy of Hugh. Ask them to open Hugh from Dapple, or close it and open it again.</p>`:'';app.querySelector('#start').disabled=!d.guest||old;
       app.querySelector('#opts').innerHTML=o.mode==='snap'?`${snapOpts(o)}<p class="hint">Each round you both take a photo of a colour, then mix the one the other found. Highest total wins. Photos go straight from phone to phone and delete themselves after the game.</p>
-        ${old?`<p class="err">${esc(d.names[1])} has an older copy of Hugh. Ask them to open Hugh from Dapple, or close it and open it again.</p>`:''}`:o.mode==='duel'?
+        ${oldHTML}`:o.mode==='paint'?
+        `${palSeg(o.pal)}
+         <div class="stack"><span class="seg-label">Hearts each</span>${seg('hp',[['60','60 (quick)'],['100','100'],['160','160 (long)']],String(o.hp))}</div>
+         <div class="stack"><span class="seg-label">How you see the card</span>${seg('view',[['look','Card stays up'],['glimpse','Glimpse (5 s)'],['flash','Flash (2 s)']],o.view)}</div>
+         <div class="stack"><span class="seg-label">Hurry-up timer</span>${seg('phurry',PHURRY,String(o.phurry))}</div>
+         <p class="hint">You both get the same colour and the same paints at the same time. Closest mix hits for the gap between your scores.</p>${oldHTML}`:o.mode==='duel'?
         `<div class="stack"><span class="seg-label">Hearts each</span>${seg('hp',[['60','60 (quick)'],['100','100'],['160','160 (long)']],String(o.hp))}</div>
          <div class="stack"><span class="seg-label">How you see the card</span>${seg('view',[['look','Card stays up'],['glimpse','Glimpse (5 s)'],['flash','Flash (2 s)']],o.view)}</div>
          <div class="stack"><span class="seg-label">Hurry-up timer</span>${seg('hurry',[['0','Off'],['10','10 s'],['20','20 s'],['30','30 s']],String(o.hurry))}</div>
@@ -1387,7 +1559,7 @@ function lobby(){
          <div class="stack"><span class="seg-label">How the matcher sees each card</span>${seg('sview',[['look','Card stays up'],['glimpse','Glimpse (5 s)'],['name','Name only']],o.sview)}</div>
          <p class="hint">You each make a deck at the same time, then play each other's. Best total wins.</p>`;
       const sv=()=>store.set('opts',o);
-      if(o.mode==='snap')bindSnapOpts(o,sv);else if(o.mode==='duel'){bindSeg('hurry',v=>{o.hurry=+v;sv();});bindSeg('hp',v=>{o.hp=+v;sv();});bindSeg('view',v=>{o.view=v;sv();});}else{bindSeg('count',v=>{o.count=+v;sv();});bindSeg('sview',v=>{o.sview=v;sv();});}
+      if(o.mode==='snap')bindSnapOpts(o,sv);else if(o.mode==='paint'){for(const k of ['pal','hp','phurry'])bindSeg(k,v=>{o[k]=+v;sv();});bindSeg('view',v=>{o.view=v;sv();});}else if(o.mode==='duel'){bindSeg('hurry',v=>{o.hurry=+v;sv();});bindSeg('hp',v=>{o.hp=+v;sv();});bindSeg('view',v=>{o.view=v;sv();});}else{bindSeg('count',v=>{o.count=+v;sv();});bindSeg('sview',v=>{o.sview=v;sv();});}
     };
     opts();bindSeg('mode',v=>{o.mode=v;store.set('opts',o);opts();});
     on('#start','click',onlineRematch);
